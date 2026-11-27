@@ -1,0 +1,551 @@
+<title>Иск за 46 секунд</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a 16:9 "screen" (one fixed dark visual world, like a short video) over a quiet themed page; controls and scene list below. */
+:root {
+  --bg: #eef1f5;
+  --surface: #ffffff;
+  --fg: #141b26;
+  --muted: #5b6575;
+  --line: #d6dce5;
+  --accent: #1f4fd1;
+  --focus: #1f4fd1;
+  /* screen palette: fixed in both themes */
+  --scr-bg: #0c1420;
+  --scr-bg2: #16233a;
+  --scr-fg: #f4f6fa;
+  --yellow: #ffd60a;
+  --red: #ff3b30;
+  --ink: #0c1420;
+  --font-display: "Unbounded", "Arial Black", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Golos Text", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --surface: #161c26; --fg: #e8ecf2; --muted: #9aa4b4; --line: #2a3342; --accent: #7aa2ff; --focus: #7aa2ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --surface: #161c26; --fg: #e8ecf2; --muted: #9aa4b4; --line: #2a3342; --accent: #7aa2ff; --focus: #7aa2ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 18px; }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+header.top h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(20px, 3vw, 28px); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+header.top p { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* ---------- screen ---------- */
+.player { display: grid; gap: 10px; }
+.stage {
+  position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9;
+  border-radius: 14px; overflow: hidden; container-type: inline-size;
+  background: radial-gradient(120% 90% at 20% 10%, var(--scr-bg2) 0%, var(--scr-bg) 60%);
+  color: var(--scr-fg); user-select: none; cursor: pointer;
+  box-shadow: 0 10px 30px rgba(10, 20, 40, .25);
+}
+.stage:fullscreen { border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; display: grid; place-items: center; background: #000; }
+.stage:fullscreen .shake-box { width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); position: relative; }
+.shake-box { position: absolute; inset: 0; container-type: inline-size;
+  background: radial-gradient(120% 90% at 20% 10%, var(--scr-bg2) 0%, var(--scr-bg) 60%); }
+.stage:fullscreen .shake-box { position: relative; inset: auto; }
+.grid-bg { position: absolute; inset: 0; opacity: .07;
+  background-image: linear-gradient(var(--scr-fg) 1px, transparent 1px), linear-gradient(90deg, var(--scr-fg) 1px, transparent 1px);
+  background-size: 4cqw 4cqw; mask-image: radial-gradient(80% 70% at 50% 45%, #000 30%, transparent 100%); }
+.hud { position: absolute; top: 2.6cqw; left: 3cqw; right: 3cqw; display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-body); font-weight: 600; font-size: 1.35cqw; letter-spacing: .12em; text-transform: uppercase; opacity: .7; z-index: 3; }
+.hud .num { font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+.scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2.2cqw; padding: 7cqw 6cqw 13cqw; text-align: center; z-index: 2; }
+.big { font-family: var(--font-display); font-weight: 900; line-height: .98; letter-spacing: -0.02em;
+  font-size: 9.5cqw; text-wrap: balance; text-shadow: 0 .4cqw 2cqw rgba(0,0,0,.45); }
+.big.long { font-size: 6.8cqw; }
+.tags { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.6cqw 2.4cqw; }
+.plaque { background: var(--yellow); color: var(--ink); font-family: var(--font-display); font-weight: 800;
+  font-size: 2.9cqw; padding: .55cqw 1.6cqw .7cqw; border-radius: .5cqw; transform: rotate(-2deg);
+  box-shadow: .5cqw .5cqw 0 rgba(0,0,0,.35); }
+.accent { color: var(--red); font-family: var(--font-display); font-weight: 800; font-size: 2.9cqw;
+  text-transform: lowercase; text-shadow: 0 0 1.6cqw rgba(255,59,48,.35); }
+.note { font-size: max(9px, 1.7cqw); opacity: .8; font-weight: 500; }
+
+/* timeline scene */
+.tl { position: relative; width: 82cqw; margin-top: 1.4cqw; }
+.tl-track { position: absolute; left: 4%; right: 4%; top: 1.15cqw; height: .5cqw; background: rgba(255,255,255,.18); border-radius: 1cqw; }
+.tl-fill { position: absolute; inset: 0; background: var(--yellow); transform-origin: left; border-radius: 1cqw; }
+.tl-steps { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); }
+.tl-step { display: grid; justify-items: center; gap: .8cqw; }
+.tl-dot { width: 2.8cqw; height: 2.8cqw; border-radius: 50%; background: var(--scr-bg); border: .45cqw solid rgba(255,255,255,.35); }
+.tl-step b { font-size: 1.75cqw; font-weight: 700; }
+.tl-step span { font-size: 1.45cqw; opacity: .75; }
+
+/* checklist scene */
+.checks { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.3cqw; max-width: 84cqw; }
+.check { display: flex; align-items: center; gap: .9cqw; background: rgba(255,255,255,.08); border: .15cqw solid rgba(255,255,255,.22);
+  border-radius: 5cqw; padding: .7cqw 1.7cqw .8cqw 1cqw; font-weight: 700; font-size: 2.1cqw; }
+.check i { width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center;
+  font-style: normal; font-size: 1.5cqw; font-weight: 900; }
+
+/* subtitles: always on */
+.subs { position: absolute; left: 6cqw; right: 6cqw; bottom: 3.2cqw; z-index: 4; display: flex; justify-content: center; pointer-events: none; }
+.subs p { margin: 0; background: rgba(0,0,0,.72); color: #fff; font-family: var(--font-body); font-weight: 500;
+  font-size: max(10px, 2.05cqw); line-height: 1.35; padding: .6cqw 1.4cqw .7cqw; border-radius: .6cqw; max-width: 80cqw; text-wrap: balance; }
+canvas.sparks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+.big-play { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(5,10,20,.35); border: 0; padding: 0; cursor: pointer; }
+.big-play span { width: 9cqw; height: 9cqw; border-radius: 50%; background: var(--yellow); display: grid; place-items: center; box-shadow: 0 0 0 1.2cqw rgba(255,214,10,.25); }
+.big-play svg { width: 3.6cqw; height: 3.6cqw; margin-left: .5cqw; fill: var(--ink); }
+
+/* entrance animations: delay shifted by local time --lt so seeking lands mid-animation */
+.scene .a { animation-duration: .55s; animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,1.3,.4,1);
+  animation-delay: calc(var(--d, 0s) - var(--lt, 0s)); }
+.a-pop { animation-name: pop; }
+.a-up { animation-name: up; }
+.a-slap { animation-name: slap; }
+.a-fill { animation-name: fill; animation-timing-function: linear !important; animation-duration: var(--fd, 6s) !important; }
+.a-dot { animation-name: dot; animation-duration: .35s !important; }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes up { from { opacity: 0; transform: translateY(2.5cqw); } to { opacity: 1; transform: none; } }
+@keyframes slap { 0% { opacity: 0; transform: rotate(-12deg) scale(1.6); } 70% { opacity: 1; transform: rotate(-1deg) scale(.96); } 100% { opacity: 1; transform: rotate(-2deg) scale(1); } }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes dot { from { background: var(--scr-bg); border-color: rgba(255,255,255,.35); } to { background: var(--yellow); border-color: var(--yellow); transform: scale(1.15); } }
+.stage.paused .scene .a { animation-play-state: paused; }
+.shake { animation: shake .45s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shake {
+  10%, 90% { transform: translate(-.3cqw, .1cqw); } 20%, 80% { transform: translate(.5cqw, -.2cqw); }
+  30%, 50%, 70% { transform: translate(-.8cqw, .3cqw) rotate(-.3deg); } 40%, 60% { transform: translate(.8cqw, -.2cqw) rotate(.3deg); }
+}
+
+/* ---------- controls ---------- */
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 8px 10px; }
+.btn { appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 8px;
+  height: 36px; min-width: 36px; padding: 0 10px; font: 600 13px/1 var(--font-body); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible, .seek:focus-visible, .chip:focus-visible, .sc:focus-visible, .stage:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
+.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); min-width: 84px; text-align: center; }
+.seek { position: relative; flex: 1 1 220px; min-width: 0; height: 36px; cursor: pointer; touch-action: none; }
+.seek .rail { position: absolute; left: 0; right: 0; top: 15px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.seek .prog { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); width: 0; }
+.seek .mark { position: absolute; top: 11px; width: 2px; height: 14px; background: var(--fg); opacity: .5; border-radius: 1px; }
+.seek .knob { position: absolute; top: 10px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface); }
+.spacer { flex: 1 0 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 5px 12px 6px;
+  font: 600 13px/1.2 var(--font-body); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chip em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip.on em { color: inherit; opacity: .7; }
+
+/* ---------- script table ---------- */
+section h2 { font-family: var(--font-display); font-weight: 800; font-size: 18px; margin: 10px 0 10px; }
+.script { display: grid; gap: 8px; }
+.sc { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 14px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 14px; text-align: left; color: inherit; font: inherit; cursor: pointer; width: 100%; }
+.sc:hover { border-color: var(--accent); }
+.sc.on { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.sc .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.sc .t b { display: block; font-family: var(--font-display); color: var(--fg); font-size: 18px; }
+.sc .h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; min-width: 0; }
+.sc .h strong { font-family: var(--font-display); font-weight: 800; font-size: 15px; }
+.sc .y { background: var(--yellow); color: var(--ink); font-weight: 700; font-size: 12px; padding: 1px 7px; border-radius: 4px; }
+.sc .r { color: var(--red); font-weight: 700; font-size: 13px; }
+.sc p { grid-column: 2; margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.foot { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
+.foot p { margin: 0; max-width: 75ch; }
+kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; background: var(--surface); }
+
+@media (max-width: 560px) {
+  .time { min-width: 0; }
+  .seek { order: 10; flex-basis: 100%; }
+  .btn .lbl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shake { animation: none; }
+  .scene .a { animation-duration: .01s !important; }
+}
+</style>
+
+<!--
+  ===== ТЕКСТ СЦЕН =====
+  Правьте только блок ниже (JSON). Поля сцены:
+  dur     — длительность, сек
+  big     — крупный текст
+  plaque  — плашка на жёлтом
+  accent  — второе слово красным
+  sub     — субтитры
+  note    — (необязательно) мелкая строка под плашкой
+  shake   — true: тряска при входе в сцену
+  layout  — "default" | "timeline" (поле steps) | "checklist" (поле items)
+-->
+<script type="application/json" id="scenes">
+{
+  "title": "Иск: что это, почему важно и как поможет сайт",
+  "brand": "ГПК РК · исковое производство",
+  "scenes": [
+    {
+      "dur": 7, "shake": true,
+      "big": "ИСК",
+      "plaque": "требование о защите",
+      "accent": "спор о праве",
+      "sub": "Иск — обращение в суд с требованием защитить нарушенное или оспариваемое право путём разрешения спора о праве."
+    },
+    {
+      "dur": 7, "shake": false,
+      "big": "ПРЕДМЕТ + ОСНОВАНИЕ",
+      "plaque": "что требуем",
+      "accent": "факты и нормы",
+      "sub": "В иске два элемента. Предмет — конкретное требование к ответчику. Основание — факты и ссылки на закон."
+    },
+    {
+      "dur": 7, "shake": true,
+      "big": "ДЕЛО НАЧАТО",
+      "plaque": "истец и ответчик",
+      "accent": "давность прервана",
+      "sub": "Иск предъявлен — возбуждается дело, стороны получают права и обязанности, срок исковой давности прерывается."
+    },
+    {
+      "dur": 8, "shake": false,
+      "big": "1 % · 3 %",
+      "plaque": "до подачи",
+      "accent": "пошлина",
+      "note": "физлицо · юрлицо · неимущественный иск — 0,5 МРП",
+      "sub": "Госпошлину платят до подачи иска: 1 % от суммы для физлица, 3 % — для юрлица. Неимущественный иск — 0,5 МРП."
+    },
+    {
+      "dur": 8, "shake": true, "layout": "timeline",
+      "big": "4 МЕСЯЦА",
+      "plaque": "подача → решение",
+      "accent": "средний срок",
+      "steps": [
+        { "label": "Подача", "time": "день 0" },
+        { "label": "Принятие", "time": "5 раб. дней" },
+        { "label": "Подготовка", "time": "до 20 раб. дней" },
+        { "label": "Разбирательство", "time": "до 2 месяцев" },
+        { "label": "Решение", "time": "5 раб. дней" }
+      ],
+      "sub": "5 рабочих дней на принятие иска, подготовка до 20 рабочих дней, разбирательство до 2 месяцев. В среднем — 4 месяца."
+    },
+    {
+      "dur": 9, "shake": false, "layout": "checklist",
+      "big": "5 ПРОВЕРОК",
+      "plaque": "до подачи",
+      "accent": "без возврата",
+      "items": ["Досудебный порядок", "Сроки", "Цена иска и пошлина", "Подведомственность", "Подсудность"],
+      "sub": "Одна ошибка — и иск вернут. Сайт проверит пять пунктов до подачи в суд или в «Судебный кабинет»."
+    }
+  ]
+}
+</script>
+
+<div class="wrap">
+  <header class="top">
+    <h1 id="title">Иск за 46 секунд</h1>
+    <p>Вводный ролик · 16:9 · 6 сцен · ГПК РК</p>
+  </header>
+
+  <div class="player">
+    <div class="stage paused" id="stage" tabindex="0" aria-label="Видео. Пробел — пауза, стрелки — перемотка">
+      <div class="shake-box" id="shakeBox">
+        <div class="grid-bg"></div>
+        <div class="hud"><span id="brand"></span><span class="num" id="hudNum">1 / 6</span></div>
+        <div class="scene" id="scene"></div>
+        <div class="subs" aria-live="polite"><p id="subs"></p></div>
+        <canvas class="sparks" id="sparks"></canvas>
+      </div>
+      <button class="big-play" id="bigPlay" aria-label="Смотреть"><span><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span></button>
+    </div>
+
+    <div class="controls">
+      <button class="btn primary" id="play" aria-label="Смотреть"><svg viewBox="0 0 24 24" id="playIcon"><path d="M6 4l15 8-15 8z"/></svg><span class="lbl" id="playLbl">Смотреть</span></button>
+      <button class="btn" id="back" aria-label="Назад 5 секунд"><svg viewBox="0 0 24 24"><path d="M11 5v4.2L4 5v14l7-4.2V19l9-7z" transform="rotate(180 12 12)"/></svg><span class="lbl">5 с</span></button>
+      <button class="btn" id="fwd" aria-label="Вперёд 5 секунд"><span class="lbl">5 с</span><svg viewBox="0 0 24 24"><path d="M11 5v4.2L4 5v14l7-4.2V19l9-7z"/></svg></button>
+      <div class="seek" id="seek" role="slider" tabindex="0" aria-label="Перемотка" aria-valuemin="0">
+        <div class="rail"><div class="prog" id="prog"></div></div>
+        <div id="marks"></div>
+        <div class="knob" id="knob"></div>
+      </div>
+      <span class="time" id="time">0:00 / 0:46</span>
+      <button class="btn" id="voice" aria-pressed="false" title="Голос браузера читает субтитры"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M4 9h4l5-4v14l-5-4H4z"/></svg><span class="lbl">Озвучка</span></button>
+      <button class="btn" id="full" aria-label="Во весь экран"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <section>
+    <h2>Сценарий</h2>
+    <div class="script" id="script"></div>
+  </section>
+
+  <div class="foot">
+    <p><kbd>Пробел</kbd> пауза · <kbd>←</kbd> <kbd>→</kbd> ±5 с · <kbd>1</kbd>–<kbd>6</kbd> переход к сцене · <kbd>F</kbd> во весь экран.</p>
+    <p>Чтобы получить MP4: включите полноэкранный режим и запишите экран (Win+G в Windows, Cmd+Shift+5 на Mac или OBS Studio).</p>
+    <p>Данные: лекции по ГПП, темы 12 «Иск» и 13 «Производство в суде 1 инстанции» (2025). Ставки пошлины сверяйте с действующей редакцией НК РК.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var data = JSON.parse(document.getElementById("scenes").textContent);
+  var S = data.scenes;
+  var starts = [], total = 0;
+  S.forEach(function (s) { starts.push(total); total += s.dur; });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $("stage"), shakeBox = $("shakeBox"), sceneEl = $("scene"), subsEl = $("subs");
+  var canvas = $("sparks"), ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  $("brand").textContent = data.brand || "";
+  $("title").textContent = "Иск за " + total + " секунд";
+
+  var t = 0, playing = false, lastIdx = -1, lastLt = 0, lastFrame = 0, ended = false;
+  var voiceOn = false;
+  try { voiceOn = localStorage.getItem("isk-voice") === "1"; } catch (e) {}
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fmt(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+  function idxAt(time) { for (var i = S.length - 1; i >= 0; i--) if (time >= starts[i]) return i; return 0; }
+
+  // per-scene timed events (sparks), seconds from scene start
+  function events(s) {
+    if (s.layout === "checklist") return (s.items || []).map(function (_, i) { return { at: 1.6 + i * 1.25, sel: '[data-k="' + i + '"]' }; });
+    if (s.layout === "timeline") return (s.steps || []).map(function (_, i, a) { return { at: 0.8 + i * (s.dur - 2) / (a.length - 1), sel: '[data-k="' + i + '"] .tl-dot', small: true }; });
+    return [{ at: 0.95, sel: ".plaque", small: true }];
+  }
+
+  function build(i, lt) {
+    var s = S[i];
+    var bigCls = (s.big || "").length > 9 ? "big long" : "big";
+    var h = '<div class="' + bigCls + ' a a-pop" style="--d:.05s">' + esc(s.big) + "</div>";
+    h += '<div class="tags">';
+    if (s.plaque) h += '<span class="plaque a a-slap" style="--d:.8s">' + esc(s.plaque) + "</span>";
+    if (s.accent) h += '<span class="accent a a-up" style="--d:1.3s">' + esc(s.accent) + "</span>";
+    h += "</div>";
+    if (s.note) h += '<div class="note a a-up" style="--d:1.8s">' + esc(s.note) + "</div>";
+    if (s.layout === "timeline" && s.steps) {
+      var n = s.steps.length, span = s.dur - 2;
+      h += '<div class="tl a a-up" style="--d:.4s"><div class="tl-track"><div class="tl-fill a a-fill" style="--d:.8s;--fd:' + span + 's"></div></div><div class="tl-steps">';
+      s.steps.forEach(function (st, k) {
+        var d = 0.8 + k * span / (n - 1);
+        h += '<div class="tl-step" data-k="' + k + '"><div class="tl-dot a a-dot" style="--d:' + d.toFixed(2) + 's"></div><b class="a a-up" style="--d:' + d.toFixed(2) + 's">' + esc(st.label) + '</b><span class="a a-up" style="--d:' + (d + 0.15).toFixed(2) + 's">' + esc(st.time) + "</span></div>";
+      });
+      h += "</div></div>";
+    }
+    if (s.layout === "checklist" && s.items) {
+      h += '<div class="checks">';
+      s.items.forEach(function (it, k) {
+        h += '<span class="check a a-pop" data-k="' + k + '" style="--d:' + (1.6 + k * 1.25).toFixed(2) + 's"><i>✓</i>' + esc(it) + "</span>";
+      });
+      h += "</div>";
+    }
+    sceneEl.innerHTML = h;
+    sceneEl.style.setProperty("--lt", lt.toFixed(3) + "s");
+    subsEl.textContent = s.sub || "";
+    $("hudNum").textContent = (i + 1) + " / " + S.length;
+    document.querySelectorAll(".chip, .sc").forEach(function (el) { el.classList.toggle("on", +el.dataset.i === i); });
+  }
+
+  // ---------- sparks ----------
+  var parts = [];
+  function sizeCanvas() {
+    var r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
+  }
+  if (window.ResizeObserver) new ResizeObserver(sizeCanvas).observe(canvas); else window.addEventListener("resize", sizeCanvas);
+  sizeCanvas();
+  var COLORS = ["#ffd60a", "#ffb703", "#ffffff", "#ff3b30", "#ffe680"];
+  function burst(x, y, n, power) {
+    if (reduced) n = Math.round(n / 4);
+    var w = canvas.width;
+    for (var k = 0; k < n; k++) {
+      var a = Math.random() * Math.PI * 2, v = (0.3 + Math.random()) * power * w / 900;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * w / 2600, life: 1, decay: 0.012 + Math.random() * 0.02,
+        size: (1 + Math.random() * 2.2) * w / 900, c: COLORS[(Math.random() * COLORS.length) | 0] });
+    }
+  }
+  function burstAt(sel, n, power) {
+    var el = sel ? sceneEl.querySelector(sel) : null, cr = canvas.getBoundingClientRect();
+    var sx = canvas.width / (cr.width || 1), sy = canvas.height / (cr.height || 1);
+    if (el) { var r = el.getBoundingClientRect(); burst((r.left + r.width / 2 - cr.left) * sx, (r.top + r.height / 2 - cr.top) * sy, n, power); }
+    else burst(canvas.width / 2, canvas.height * 0.42, n, power);
+  }
+  function drawSparks(dt) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var g = canvas.width / 9000;
+    for (var k = parts.length - 1; k >= 0; k--) {
+      var p = parts[k];
+      if (playing) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += g * dt; p.vx *= 0.985; p.life -= p.decay * dt; }
+      if (p.life <= 0) { parts.splice(k, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.6 + p.life * 0.6), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function shake() {
+    if (reduced) return;
+    shakeBox.classList.remove("shake"); void shakeBox.offsetWidth; shakeBox.classList.add("shake");
+  }
+
+  // ---------- voice (browser speech) ----------
+  var synth = window.speechSynthesis;
+  function speak(text) {
+    if (!synth || !voiceOn) return;
+    try {
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.lang = "ru-RU"; u.rate = 1.12;
+      var v = synth.getVoices().filter(function (x) { return /^ru/i.test(x.lang); })[0]; if (v) u.voice = v;
+      synth.speak(u);
+    } catch (e) {}
+  }
+  function hush() { try { synth && synth.cancel(); } catch (e) {} }
+
+  // ---------- engine ----------
+  function enterScene(i, lt, natural) {
+    build(i, lt);
+    lastIdx = i; lastLt = lt;
+    if (natural || lt < 0.3) {
+      burstAt(null, 70, 1.6);
+      if (S[i].shake) shake();
+      if (playing) speak(S[i].sub);
+    } else hush();
+  }
+  function seek(time) {
+    t = Math.min(Math.max(0, time), total - 0.001);
+    ended = false;
+    var i = idxAt(t);
+    hush();
+    enterScene(i, t - starts[i], false);
+    if (playing && voiceOn) speak(S[i].sub);
+    ui();
+  }
+  function setPlaying(on) {
+    if (on && ended) { t = 0; ended = false; lastIdx = -1; }
+    playing = on;
+    stage.classList.toggle("paused", !on);
+    $("bigPlay").hidden = on;
+    if (on) {
+      if (lastIdx === -1) enterScene(idxAt(t), t - starts[idxAt(t)], true);
+      else if (voiceOn) { try { if (synth.paused) synth.resume(); else speak(S[lastIdx].sub); } catch (e) {} }
+    } else { try { synth && synth.pause(); } catch (e) {} }
+    lastFrame = performance.now();
+    ui();
+  }
+  function ui() {
+    var f = t / total;
+    $("prog").style.width = (f * 100) + "%";
+    $("knob").style.left = (f * 100) + "%";
+    $("time").textContent = fmt(t) + " / " + fmt(total);
+    $("seek").setAttribute("aria-valuemax", String(total));
+    $("seek").setAttribute("aria-valuenow", String(Math.floor(t)));
+    var lbl = playing ? "Пауза" : (ended ? "Повторить" : "Смотреть");
+    $("playLbl").textContent = lbl; $("play").setAttribute("aria-label", lbl);
+    $("playIcon").innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : (ended ? '<path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/>' : '<path d="M6 4l15 8-15 8z"/>');
+  }
+  function frame(now) {
+    var dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
+    if (playing) {
+      t += dt;
+      if (t >= total) { t = total - 0.001; playing = false; ended = true; stage.classList.add("paused"); $("bigPlay").hidden = false; ui(); }
+      var i = idxAt(t), lt = t - starts[i];
+      if (i !== lastIdx) enterScene(i, lt, true);
+      else {
+        events(S[i]).forEach(function (e) { if (lastLt < e.at && lt >= e.at) burstAt(e.sel, e.small ? 26 : 40, e.small ? 0.9 : 1.2); });
+        lastLt = lt;
+      }
+      ui();
+    }
+    drawSparks(dt * 60);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- build UI ----------
+  var marks = "", chips = "", script = "";
+  S.forEach(function (s, i) {
+    if (i > 0) marks += '<span class="mark" style="left:' + (starts[i] / total * 100) + '%"></span>';
+    chips += '<button class="chip" data-i="' + i + '"><em>' + (i + 1) + "</em>" + esc(s.big) + "</button>";
+    script += '<button class="sc" data-i="' + i + '"><span class="t"><b>' + (i + 1) + "</b>" + fmt(starts[i]) + "–" + fmt(starts[i] + s.dur) +
+      '</span><span class="h"><strong>' + esc(s.big) + '</strong><span class="y">' + esc(s.plaque) + '</span><span class="r">' + esc(s.accent) +
+      "</span></span><p>" + esc(s.sub) + "</p></button>";
+  });
+  $("marks").innerHTML = marks; $("chips").innerHTML = chips; $("script").innerHTML = script;
+  document.querySelectorAll(".chip, .sc").forEach(function (el) {
+    el.addEventListener("click", function () {
+      seek(starts[+el.dataset.i]);
+      if (!playing) setPlaying(true);
+      if (el.classList.contains("sc")) stage.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    });
+  });
+
+  $("play").addEventListener("click", function () { setPlaying(!playing); });
+  $("bigPlay").addEventListener("click", function (e) { e.stopPropagation(); setPlaying(true); });
+  stage.addEventListener("click", function () { setPlaying(!playing); });
+  $("back").addEventListener("click", function () { seek(t - 5); });
+  $("fwd").addEventListener("click", function () { seek(t + 5); });
+  function syncVoice() { $("voice").setAttribute("aria-pressed", voiceOn ? "true" : "false"); }
+  syncVoice();
+  if (!synth) $("voice").hidden = true;
+  $("voice").addEventListener("click", function () {
+    voiceOn = !voiceOn; syncVoice();
+    try { localStorage.setItem("isk-voice", voiceOn ? "1" : "0"); } catch (e) {}
+    if (voiceOn && playing) speak(S[lastIdx].sub); else hush();
+  });
+  $("full").addEventListener("click", function () {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (stage.requestFullscreen) { var p = stage.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+    } catch (e) {}
+  });
+  document.addEventListener("fullscreenchange", function () { setTimeout(sizeCanvas, 50); });
+
+  // seek bar: click + drag
+  var seekEl = $("seek"), dragging = false;
+  function seekFromEvent(e) { var r = seekEl.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * total); }
+  seekEl.addEventListener("pointerdown", function (e) { dragging = true; seekEl.setPointerCapture(e.pointerId); seekFromEvent(e); });
+  seekEl.addEventListener("pointermove", function (e) { if (dragging) seekFromEvent(e); });
+  seekEl.addEventListener("pointerup", function () { dragging = false; });
+  seekEl.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { seek(t - 5); e.preventDefault(); e.stopPropagation(); }
+    if (e.key === "ArrowRight") { seek(t + 5); e.preventDefault(); e.stopPropagation(); }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.target.closest && e.target.closest("input, textarea")) return;
+    if (e.key === " " || e.key === "k") { if (e.target.tagName === "BUTTON" && e.target !== stage) return; setPlaying(!playing); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") seek(t - 5);
+    else if (e.key === "ArrowRight") seek(t + 5);
+    else if (e.key === "f" || e.key === "F" || e.key === "а" || e.key === "А") $("full").click();
+    else if (/^[1-9]$/.test(e.key) && +e.key <= S.length) { seek(starts[+e.key - 1]); if (!playing) setPlaying(true); }
+  });
+
+  // first frame: scene 1 fully shown, paused
+  enterScene(0, 3, false);
+  t = 0; ui();
+  lastIdx = 0; lastLt = 0;
+  // keep the poster frame complete; playback restarts scene 1 from its beginning
+  var firstPlay = true;
+  var origSet = setPlaying;
+  setPlaying = function (on) {
+    if (on && firstPlay && t === 0) { firstPlay = false; playing = true; enterScene(0, 0, true); playing = false; }
+    firstPlay = false;
+    origSet(on);
+  };
+  requestAnimationFrame(function (n) { lastFrame = n; frame(n); });
+})();
+</script>
