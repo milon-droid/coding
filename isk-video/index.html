@@ -197,6 +197,7 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
   sub     — субтитры
   note    — (необязательно) мелкая строка под плашкой
   shake   — true: тряска при входе в сцену
+  audio   — (необязательно) путь к MP3 озвучки сцены; dur должен быть не короче файла
   layout  — "default" | "timeline" (поле steps) | "checklist" (поле items)
 -->
 <script type="application/json" id="scenes">
@@ -205,54 +206,88 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
   "brand": "ГПК РК · исковое производство",
   "scenes": [
     {
-      "dur": 7, "shake": true,
+      "dur": 9.5,
+      "shake": true,
       "big": "ИСК",
       "plaque": "требование о защите",
       "accent": "спор о праве",
-      "sub": "Иск — обращение в суд с требованием защитить нарушенное или оспариваемое право путём разрешения спора о праве."
+      "sub": "Иск — обращение в суд с требованием защитить нарушенное или оспариваемое право путём разрешения спора о праве.",
+      "audio": "audio/scene1.mp3"
     },
     {
-      "dur": 7, "shake": false,
+      "dur": 10,
+      "shake": false,
       "big": "ПРЕДМЕТ + ОСНОВАНИЕ",
       "plaque": "что требуем",
       "accent": "факты и нормы",
-      "sub": "В иске два элемента. Предмет — конкретное требование к ответчику. Основание — факты и ссылки на закон."
+      "sub": "В иске два элемента. Предмет — конкретное требование к ответчику. Основание — факты и ссылки на закон.",
+      "audio": "audio/scene2.mp3"
     },
     {
-      "dur": 7, "shake": true,
+      "dur": 9.5,
+      "shake": true,
       "big": "ДЕЛО НАЧАТО",
       "plaque": "истец и ответчик",
       "accent": "давность прервана",
-      "sub": "Иск предъявлен — возбуждается дело, стороны получают права и обязанности, срок исковой давности прерывается."
+      "sub": "Иск предъявлен — возбуждается дело, стороны получают права и обязанности, срок исковой давности прерывается.",
+      "audio": "audio/scene3.mp3"
     },
     {
-      "dur": 8, "shake": false,
+      "dur": 12.5,
+      "shake": false,
       "big": "1 % · 3 %",
       "plaque": "до подачи",
       "accent": "пошлина",
       "note": "физлицо · юрлицо · неимущественный иск — 0,5 МРП",
-      "sub": "Госпошлину платят до подачи иска: 1 % от суммы для физлица, 3 % — для юрлица. Неимущественный иск — 0,5 МРП."
+      "sub": "Госпошлину платят до подачи иска: 1 % от суммы для физлица, 3 % — для юрлица. Неимущественный иск — 0,5 МРП.",
+      "audio": "audio/scene4.mp3"
     },
     {
-      "dur": 8, "shake": true, "layout": "timeline",
+      "dur": 11.5,
+      "shake": true,
+      "layout": "timeline",
       "big": "4 МЕСЯЦА",
       "plaque": "подача → решение",
       "accent": "средний срок",
       "steps": [
-        { "label": "Подача", "time": "день 0" },
-        { "label": "Принятие", "time": "5 раб. дней" },
-        { "label": "Подготовка", "time": "до 20 раб. дней" },
-        { "label": "Разбирательство", "time": "до 2 месяцев" },
-        { "label": "Решение", "time": "5 раб. дней" }
+        {
+          "label": "Подача",
+          "time": "день 0"
+        },
+        {
+          "label": "Принятие",
+          "time": "5 раб. дней"
+        },
+        {
+          "label": "Подготовка",
+          "time": "до 20 раб. дней"
+        },
+        {
+          "label": "Разбирательство",
+          "time": "до 2 месяцев"
+        },
+        {
+          "label": "Решение",
+          "time": "5 раб. дней"
+        }
       ],
-      "sub": "5 рабочих дней на принятие иска, подготовка до 20 рабочих дней, разбирательство до 2 месяцев. В среднем — 4 месяца."
+      "sub": "5 рабочих дней на принятие иска, подготовка до 20 рабочих дней, разбирательство до 2 месяцев. В среднем — 4 месяца.",
+      "audio": "audio/scene5.mp3"
     },
     {
-      "dur": 9, "shake": false, "layout": "checklist",
+      "dur": 9,
+      "shake": false,
+      "layout": "checklist",
       "big": "5 ПРОВЕРОК",
       "plaque": "до подачи",
       "accent": "без возврата",
-      "items": ["Досудебный порядок", "Сроки", "Цена иска и пошлина", "Подведомственность", "Подсудность"],
+      "items": [
+        "Досудебный порядок",
+        "Сроки",
+        "Цена иска и пошлина",
+        "Подведомственность",
+        "Подсудность"
+      ],
       "sub": "Одна ошибка — и иск вернут. Сайт проверит пять пунктов до подачи в суд или в «Судебный кабинет»."
     }
   ]
@@ -262,7 +297,7 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
 <div class="wrap">
   <header class="top">
     <h1 id="title">Иск за 46 секунд</h1>
-    <p>Вводный ролик · 16:9 · 6 сцен · ГПК РК</p>
+    <p>Вводный ролик · 16:9 · 6 сцен · озвучка ElevenLabs · ГПК РК</p>
   </header>
 
   <div class="player">
@@ -286,7 +321,7 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
         <div id="marks"></div>
         <div class="knob" id="knob"></div>
       </div>
-      <span class="time" id="time">0:00 / 0:46</span>
+      <span class="time" id="time">0:00 / 1:02</span>
       <button class="btn" id="voice" aria-pressed="false" title="Голос браузера читает субтитры"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M4 9h4l5-4v14l-5-4H4z"/></svg><span class="lbl">Озвучка</span></button>
       <button class="btn" id="full" aria-label="Во весь экран"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
     </div>
@@ -322,8 +357,12 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
   $("title").textContent = "Иск за " + total + " секунд";
 
   var t = 0, playing = false, lastIdx = -1, lastLt = 0, lastFrame = 0, ended = false;
-  var voiceOn = false;
-  try { voiceOn = localStorage.getItem("isk-voice") === "1"; } catch (e) {}
+  var hasAudio = S.some(function (s) { return !!s.audio; });
+  var voiceKey = hasAudio ? "isk-sound" : "isk-voice";
+  var voiceOn = hasAudio;
+  try { var sv = localStorage.getItem(voiceKey); if (sv !== null) voiceOn = sv === "1"; } catch (e) {}
+  var audios = S.map(function (s) { if (!s.audio) return null; var a = new Audio(); a.preload = "auto"; a.src = s.audio; return a; });
+  var curAudio = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function fmt(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
@@ -421,7 +460,21 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
       synth.speak(u);
     } catch (e) {}
   }
-  function hush() { try { synth && synth.cancel(); } catch (e) {} }
+  function hush() {
+    try { synth && synth.cancel(); } catch (e) {}
+    if (curAudio) { curAudio.pause(); curAudio = null; }
+  }
+  // MP3 for the scene if it has one; browser speech only when the video has no MP3 at all
+  function voice(i, lt) {
+    if (!voiceOn) return;
+    var a = audios[i];
+    hush();
+    if (a) {
+      curAudio = a;
+      try { a.currentTime = Math.max(0, lt || 0); } catch (e) {}
+      var p = a.play(); if (p && p.catch) p.catch(function () {});
+    } else if (!hasAudio && (lt || 0) < 0.5) speak(S[i].sub);
+  }
 
   // ---------- engine ----------
   function enterScene(i, lt, natural) {
@@ -430,7 +483,7 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
     if (natural || lt < 0.3) {
       burstAt(null, 70, 1.6);
       if (S[i].shake) shake();
-      if (playing) speak(S[i].sub);
+      if (playing) voice(i, lt);
     } else hush();
   }
   function seek(time) {
@@ -439,7 +492,7 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
     var i = idxAt(t);
     hush();
     enterScene(i, t - starts[i], false);
-    if (playing && voiceOn) speak(S[i].sub);
+    if (playing && t - starts[i] >= 0.3) voice(i, t - starts[i]);
     ui();
   }
   function setPlaying(on) {
@@ -449,8 +502,14 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
     $("bigPlay").hidden = on;
     if (on) {
       if (lastIdx === -1) enterScene(idxAt(t), t - starts[idxAt(t)], true);
-      else if (voiceOn) { try { if (synth.paused) synth.resume(); else speak(S[lastIdx].sub); } catch (e) {} }
-    } else { try { synth && synth.pause(); } catch (e) {} }
+      else if (voiceOn) {
+        if (audios[lastIdx]) voice(lastIdx, t - starts[lastIdx]);
+        else { try { if (synth && synth.paused) synth.resume(); } catch (e) {} }
+      }
+    } else {
+      try { synth && synth.pause(); } catch (e) {}
+      if (curAudio) curAudio.pause();
+    }
     lastFrame = performance.now();
     ui();
   }
@@ -507,11 +566,12 @@ kbd { font: 600 12px/1 var(--font-body); border: 1px solid var(--line); border-b
   $("fwd").addEventListener("click", function () { seek(t + 5); });
   function syncVoice() { $("voice").setAttribute("aria-pressed", voiceOn ? "true" : "false"); }
   syncVoice();
-  if (!synth) $("voice").hidden = true;
+  if (!synth && !hasAudio) $("voice").hidden = true;
+  if (hasAudio) $("voice").title = "Озвучка ElevenLabs";
   $("voice").addEventListener("click", function () {
     voiceOn = !voiceOn; syncVoice();
-    try { localStorage.setItem("isk-voice", voiceOn ? "1" : "0"); } catch (e) {}
-    if (voiceOn && playing) speak(S[lastIdx].sub); else hush();
+    try { localStorage.setItem(voiceKey, voiceOn ? "1" : "0"); } catch (e) {}
+    if (voiceOn && playing) voice(lastIdx, t - starts[lastIdx]); else hush();
   });
   $("full").addEventListener("click", function () {
     try {
