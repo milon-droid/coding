@@ -185,9 +185,9 @@ body.xeno .mascot { display: grid; gap: 10px; position: sticky; top: 16px; justi
 
 /* mascot parts */
 .x-eye { fill: var(--eye); filter: drop-shadow(0 0 4px var(--eye)); transition: fill .2s; }
-.x-tail { transform-box: view-box; transform-origin: 122px 196px; animation: tail 3.6s ease-in-out infinite; }
-.x-body { transform-box: view-box; transform-origin: 110px 216px; animation: breathe 3.2s ease-in-out infinite; }
-.x-head { transform-box: view-box; transform-origin: 112px 136px; animation: bob 3.2s ease-in-out infinite; transition: transform .3s; }
+.x-tail { transform-box: view-box; transform-origin: 128px 206px; animation: tail 3.6s ease-in-out infinite; }
+.x-body { transform-box: view-box; transform-origin: 120px 208px; animation: breathe 3.2s ease-in-out infinite; }
+.x-head { transform-box: view-box; transform-origin: 122px 150px; animation: bob 3.2s ease-in-out infinite; transition: transform .3s; }
 .x-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: blink 5s infinite; }
 .x-jaw { transform-box: fill-box; transform-origin: 50% 0; transform: scale(0); transition: transform .18s cubic-bezier(.3,1.6,.5,1); }
 .x-happy { opacity: 0; transition: opacity .2s; }
@@ -808,44 +808,86 @@ body.xeno .mascot { display: grid; gap: 10px; position: sticky; top: 16px; justi
 
   <div class="deck">
     <aside class="mascot" id="mascot" data-mood="think" aria-label="Маскот-подсказчик">
-      <button class="x-btn" id="xBtn" title="Нажми — дам совет" aria-label="Совет от Ксено"><svg class="x-svg" viewBox="0 0 220 240" aria-hidden="true">
+      <button class="x-btn" id="xBtn" title="Нажми — дам совет" aria-label="Совет от Ксено"><svg class="x-svg" viewBox="0 0 240 260" aria-hidden="true">
   <defs>
-    <linearGradient id="xSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3d36"/><stop offset=".55" stop-color="#14201c"/><stop offset="1" stop-color="#070c0a"/></linearGradient>
-    <linearGradient id="xGloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe" stop-opacity=".0"/><stop offset=".5" stop-color="#dfffee" stop-opacity=".38"/><stop offset="1" stop-color="#cfe" stop-opacity="0"/></linearGradient>
+    <radialGradient id="xDome" cx=".42" cy=".28" r=".85"><stop offset="0" stop-color="#4a6158"/><stop offset=".35" stop-color="#22322c"/><stop offset=".75" stop-color="#0d1512"/><stop offset="1" stop-color="#040706"/></radialGradient>
+    <linearGradient id="xSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34483f"/><stop offset=".5" stop-color="#17231f"/><stop offset="1" stop-color="#060a09"/></linearGradient>
+    <linearGradient id="xLimb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3d36"/><stop offset="1" stop-color="#0b1210"/></linearGradient>
+    <linearGradient id="xGloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eafff4" stop-opacity="0"/><stop offset=".45" stop-color="#eafff4" stop-opacity=".55"/><stop offset="1" stop-color="#eafff4" stop-opacity="0"/></linearGradient>
+    <radialGradient id="xEyeG" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".25" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
   </defs>
-  <ellipse cx="112" cy="226" rx="56" ry="7" fill="#000" opacity=".45"/>
+  <ellipse cx="122" cy="249" rx="64" ry="7" fill="#000" opacity=".5"/>
+  <!-- tail: segmented, behind body -->
   <g class="x-tail">
-    <path d="M122 196 C168 206 202 182 198 140 C196 118 204 104 214 96" fill="none" stroke="#14201c" stroke-width="10" stroke-linecap="round"/>
-    <path d="M122 196 C168 206 202 182 198 140 C196 118 204 104 214 96" fill="none" stroke="#2f4a3f" stroke-width="10" stroke-dasharray="3 7" stroke-linecap="round"/>
-    <path d="M210 100 L226 80 L218 104 Z" fill="#1d2b26" stroke="#2f4a3f" stroke-width="1.5"/>
+    <path d="M128 206 C170 222 206 212 208 178 C210 154 220 140 230 132" fill="none" stroke="#0b1210" stroke-width="13" stroke-linecap="round"/>
+    <path d="M128 206 C170 222 206 212 208 178 C210 154 220 140 230 132" fill="none" stroke="url(#xLimb)" stroke-width="10" stroke-linecap="round"/>
+    <g fill="#2a3b34" stroke="#0b1210" stroke-width="1.2">
+      <ellipse cx="146" cy="214" rx="5" ry="6.5" transform="rotate(-70 146 214)"/><ellipse cx="166" cy="216" rx="4.8" ry="6" transform="rotate(-85 166 216)"/>
+      <ellipse cx="186" cy="210" rx="4.5" ry="5.6" transform="rotate(-115 186 210)"/><ellipse cx="200" cy="198" rx="4.2" ry="5.2" transform="rotate(-135 200 198)"/>
+      <ellipse cx="207" cy="182" rx="4" ry="4.8" transform="rotate(-170 207 182)"/><ellipse cx="210" cy="164" rx="3.6" ry="4.4"/><ellipse cx="216" cy="149" rx="3.2" ry="4" transform="rotate(30 216 149)"/>
+    </g>
+    <path d="M226 136 L240 108 L234 128 L238 142 Z" fill="#22322c" stroke="#7dffa8" stroke-opacity=".35" stroke-width="1"/>
+  </g>
+  <!-- legs -->
+  <g class="x-legs" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 204 L94 222 L104 238" stroke="#0b1210" stroke-width="10"/><path d="M110 204 L94 222 L104 238" stroke="url(#xLimb)" stroke-width="7"/>
+    <path d="M134 204 L150 221 L141 238" stroke="#0b1210" stroke-width="10"/><path d="M134 204 L150 221 L141 238" stroke="url(#xLimb)" stroke-width="7"/>
+    <circle cx="94" cy="222" r="4" fill="#2a3b34"/><circle cx="150" cy="221" r="4" fill="#2a3b34"/>
+    <path d="M104 238 C98 242 94 244 90 245 M104 238 C102 243 101 245 100 247 M104 238 C108 242 110 244 113 245" stroke="#1d2b26" stroke-width="3.2"/>
+    <path d="M141 238 C136 242 133 244 130 245 M141 238 C141 243 141 245 141 247 M141 238 C146 242 149 244 152 245" stroke="#1d2b26" stroke-width="3.2"/>
   </g>
   <g class="x-body">
-    <path d="M90 146 L64 118" stroke="#1a2823" stroke-width="8" stroke-linecap="round"/>
-    <path d="M100 140 L84 108" stroke="#1a2823" stroke-width="7" stroke-linecap="round"/>
-    <path d="M78 156 C76 196 90 218 110 218 C130 218 146 196 144 156 C142 136 80 136 78 156 Z" fill="url(#xSkin)" stroke="#2f4a3f" stroke-width="1.5"/>
-    <path d="M86 170 Q111 178 136 170 M88 184 Q111 192 134 184 M92 198 Q111 205 130 198" fill="none" stroke="#3b5a4d" stroke-width="2" stroke-linecap="round" opacity=".8"/>
-    <g transform="rotate(-7 112 178)">
-      <rect x="90" y="164" width="44" height="32" rx="2" fill="#c9b36d" stroke="#5e5230" stroke-width="1.5"/>
-      <rect x="90" y="160" width="18" height="6" rx="1.5" fill="#c9b36d" stroke="#5e5230" stroke-width="1.5"/>
-      <text x="112" y="185" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="11" fill="#2a2412">ГПК</text>
+    <!-- shoulder spines (original design element) -->
+    <path d="M102 162 L86 140 L106 156 Z M138 160 L152 138 L134 155 Z" fill="#1d2b26" stroke="#3b5a4d" stroke-width="1"/>
+    <!-- torso -->
+    <path d="M98 162 C93 182 98 200 108 208 L134 208 C144 200 148 182 143 162 C136 152 105 152 98 162 Z" fill="url(#xSkin)" stroke="#2f4a3f" stroke-width="1.4"/>
+    <path d="M104 170 Q120 176 137 170 M103 181 Q120 187 138 181 M105 192 Q120 198 136 192" fill="none" stroke="#3f6253" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M120 160 V206" stroke="#0b1210" stroke-width="1.4" opacity=".7"/>
+    <path d="M141 166 C145 180 143 194 136 204" fill="none" stroke="#7dffa8" stroke-opacity=".28" stroke-width="1.4"/>
+    <g fill="#26362f" stroke="#0b1210" stroke-width="1"><circle cx="97" cy="170" r="2.6"/><circle cx="96" cy="181" r="2.6"/><circle cx="97" cy="192" r="2.4"/><circle cx="100" cy="202" r="2.2"/></g>
+    <!-- arms -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M103 166 L90 184 L98 190" stroke="#0b1210" stroke-width="8"/><path d="M103 166 L90 184 L98 190" stroke="url(#xLimb)" stroke-width="5.5"/>
+      <path d="M139 165 L152 183 L145 189" stroke="#0b1210" stroke-width="8"/><path d="M139 165 L152 183 L145 189" stroke="url(#xLimb)" stroke-width="5.5"/>
     </g>
-    <path d="M86 166 C80 172 82 182 90 182" fill="none" stroke="#1d2b26" stroke-width="7" stroke-linecap="round"/>
-    <path d="M138 166 C144 172 142 182 134 182" fill="none" stroke="#1d2b26" stroke-width="7" stroke-linecap="round"/>
-    <circle cx="90" cy="182" r="3.5" fill="#2f4a3f"/><circle cx="134" cy="182" r="3.5" fill="#2f4a3f"/>
+    <circle cx="90" cy="184" r="3.4" fill="#2a3b34"/><circle cx="152" cy="183" r="3.4" fill="#2a3b34"/>
+    <!-- folder ГПК -->
+    <g transform="rotate(-6 121 192)">
+      <rect x="99" y="178" width="44" height="29" rx="2" fill="#c9b36d" stroke="#5e5230" stroke-width="1.4"/>
+      <rect x="99" y="174" width="17" height="6" rx="1.5" fill="#c9b36d" stroke="#5e5230" stroke-width="1.4"/>
+      <path d="M104 200 H138" stroke="#8f7d45" stroke-width="1"/>
+      <text x="121" y="196" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="11" fill="#2a2412">ГПК</text>
+    </g>
+    <g fill="none" stroke="#1d2b26" stroke-width="2.6" stroke-linecap="round">
+      <path d="M98 190 C100 187 101 186 103 185 M98 190 L103 190 M98 190 C100 193 101 194 103 195"/>
+      <path d="M145 189 C143 186 142 185 140 184 M145 189 L140 189 M145 189 C143 192 142 193 140 194"/>
+    </g>
   </g>
   <g class="x-head">
-    <path d="M88 126 C78 118 74 104 78 92 C64 82 48 62 46 44 C44 28 56 18 72 22 C98 28 128 50 142 74 C150 88 150 106 141 118 C132 130 118 136 105 136 C97 136 92 132 88 126 Z" fill="url(#xSkin)" stroke="#2f4a3f" stroke-width="1.5"/>
-    <path d="M62 34 C86 38 112 56 128 78" fill="none" stroke="url(#xGloss)" stroke-width="7" stroke-linecap="round"/>
-    <path d="M58 48 C74 52 88 62 98 74 M66 60 C78 64 88 72 94 82 M54 38 C66 40 76 46 84 52" fill="none" stroke="#3b5a4d" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
-    <circle class="x-eye" cx="102" cy="104" r="9"/>
-    <circle class="x-eye" cx="127" cy="102" r="8"/>
-    <g class="x-pupils"><ellipse cx="103" cy="104" rx="2.6" ry="5" fill="#050807"/><ellipse cx="128" cy="102" rx="2.4" ry="4.6" fill="#050807"/></g>
-    <g class="x-happy" fill="none" stroke="#7dffa8" stroke-width="3" stroke-linecap="round"><path d="M95 106 Q102 98 109 106"/><path d="M121 104 Q127 97 133 104"/></g>
-    <ellipse class="x-lid" cx="102" cy="104" rx="10" ry="10" fill="#1a2823"/>
-    <ellipse class="x-lid" cx="127" cy="102" rx="9" ry="9" fill="#1a2823"/>
-    <path d="M100 121 Q114 130 130 119" fill="none" stroke="#050807" stroke-width="3" stroke-linecap="round"/>
-    <path d="M104 123 l2 5 l2 -4 M110 125 l2 5 l2 -5 M117 125 l2 5 l2 -5 M124 122 l2 4 l2 -5" fill="#e9f5ee" stroke="#e9f5ee" stroke-width="1.2" stroke-linejoin="round"/>
-    <g class="x-jaw"><rect x="108" y="124" width="14" height="10" rx="3" fill="#2a0d0a" stroke="#5b1f19"/><path d="M110 124 l1.5 4 l1.5 -4 M114 124 l1.5 4 l1.5 -4 M118 124 l1.5 4 l1.5 -4" fill="#e9f5ee" stroke="#e9f5ee" stroke-width=".8"/></g>
+    <!-- neck rings -->
+    <g fill="#1a2823" stroke="#2f4a3f" stroke-width="1"><ellipse cx="121" cy="157" rx="12" ry="3.4"/><ellipse cx="121" cy="152" rx="11" ry="3.2"/><ellipse cx="122" cy="147" rx="10" ry="3"/></g>
+    <!-- skull -->
+    <path d="M112 142 C98 136 90 124 90 112 C70 104 46 86 34 64 C24 46 30 28 50 24 C86 18 132 34 156 60 C170 76 176 96 170 112 C166 126 158 138 146 144 C136 148 122 148 112 142 Z" fill="url(#xDome)" stroke="#2f4a3f" stroke-width="1.4"/>
+    <path d="M56 30 C90 28 126 46 148 68" fill="none" stroke="url(#xGloss)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M40 40 C44 34 50 31 56 30" fill="none" stroke="#eafff4" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+    <path d="M160 70 C170 84 174 98 170 112" fill="none" stroke="#7dffa8" stroke-opacity=".35" stroke-width="1.6"/>
+    <path d="M52 62 C68 66 84 76 94 92 M62 76 C74 80 84 88 90 100 M46 50 C58 52 70 58 80 66" fill="none" stroke="#3f6253" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M90 112 C104 112 118 108 130 102" fill="none" stroke="#0b1210" stroke-width="1.4" opacity=".8"/>
+    <!-- glowing crest seam (original element) -->
+    <path d="M70 36 C100 40 128 56 146 76" fill="none" stroke="var(--eye)" stroke-width="1.2" stroke-dasharray="2 5" opacity=".7"/>
+    <!-- eyes -->
+    <circle cx="140" cy="106" r="10" fill="#050807"/><circle cx="161" cy="102" r="8.4" fill="#050807"/>
+    <circle class="x-eye" cx="140" cy="106" r="8.4"/><circle class="x-eye" cx="161" cy="102" r="7"/>
+    <g class="x-pupils"><ellipse cx="141" cy="106" rx="2.6" ry="5" fill="#050807"/><ellipse cx="162" cy="102" rx="2.3" ry="4.4" fill="#050807"/></g>
+    <circle cx="137" cy="102" r="6" fill="url(#xEyeG)"/><circle cx="158.5" cy="99" r="5" fill="url(#xEyeG)"/>
+    <g class="x-happy" fill="none" stroke="#7dffa8" stroke-width="3" stroke-linecap="round"><path d="M132 108 Q140 99 148 108"/><path d="M154 104 Q161 96 168 104"/></g>
+    <ellipse class="x-lid" cx="140" cy="106" rx="9.4" ry="9.4" fill="#1a2823"/>
+    <ellipse class="x-lid" cx="161" cy="102" rx="8" ry="8" fill="#1a2823"/>
+    <!-- mouth with lips -->
+    <path d="M132 127 Q149 138 167 123" fill="none" stroke="#050807" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M137 130 l2 4.5 l2 -3.6 M143 132 l2 4.6 l2 -4.4 M150 132 l2 4.5 l2 -4.6 M157 129 l2 4 l2 -4.6" fill="#e9f5ee" stroke="#e9f5ee" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M134 125 Q149 133 165 121" fill="none" stroke="#3f6253" stroke-width="1" opacity=".8"/>
+    <g class="x-jaw"><rect x="143" y="130" width="14" height="10" rx="3" fill="#2a0d0a" stroke="#5b1f19"/><path d="M145 130 l1.5 4 l1.5 -4 M149 130 l1.5 4 l1.5 -4 M153 130 l1.5 4 l1.5 -4" fill="#e9f5ee" stroke="#e9f5ee" stroke-width=".8"/></g>
   </g>
 </svg></button>
       <span class="x-name" id="xName"></span>
