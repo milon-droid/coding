@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Golos+Text:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 /* Layout: one narrow column; a question card with large answer buttons, answers trail above, verdict card at the end. */
 :root {
@@ -96,7 +96,157 @@ h1 mark { background: var(--yellow); color: var(--ink); padding: 0 .18em; border
 .foot p { margin: 0; max-width: 72ch; }
 .toast { font-size: 13px; color: var(--ok); }
 @media (prefers-reduced-motion: reduce) { .opt { transition: none; } }
+
+/* ===== Skin «Ксено»: dark ship terminal, phosphor text, acid warnings, original alien mascot ===== */
+body.xeno {
+  --bg: #050807; --surface: #0b1210; --fg: #d8f1e2; --muted: #80a493; --line: #1e3a2f; --accent: #7dffa8;
+  --yellow: #c8ff2e; --ink: #050807;
+  --ok: #7dffa8; --ok-bg: #0d2419; --warn: #c8ff2e; --warn-bg: #1b2508; --bad: #ff4d3d; --bad-bg: #2b0d0a; --info: #6fd6ff; --info-bg: #0a1e27;
+  --font-display: "Oswald", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --eye: #7dffa8;
+  color-scheme: dark;
+  background:
+    radial-gradient(120% 70% at 50% -10%, #0f2a1f 0%, transparent 60%),
+    repeating-radial-gradient(circle at 110% 120%, transparent 0 22px, rgba(125,255,168,.025) 22px 24px),
+    #050807;
+}
+body.xeno::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.22) 2px 3px);
+  mix-blend-mode: multiply; animation: flicker 6s infinite steps(1); }
+body.xeno::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 49;
+  background: radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0,0,0,.55) 100%); }
+@keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: .85; } 48% { opacity: 1; } 82% { opacity: .9; } 83% { opacity: 1; } }
+body.xeno .wrap { max-width: 1020px; }
+body.xeno .eyebrow { font-family: var(--font-mono); color: var(--accent); letter-spacing: .14em; }
+body.xeno .eyebrow::after { content: "▌"; margin-left: 4px; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+body.xeno h1 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; font-size: clamp(28px, 5.2vw, 46px); line-height: 1.02; }
+body.xeno h1 mark { background: transparent; color: var(--yellow); text-shadow: 0 0 18px rgba(200,255,46,.45); padding: 0; }
+body.xeno .lead { color: var(--muted); }
+body.xeno .card { border-color: var(--line); border-radius: 0; box-shadow: 0 0 0 1px rgba(125,255,168,.06), 0 0 40px rgba(125,255,168,.06) inset;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+body.xeno .step { font-family: var(--font-mono); color: var(--accent); text-transform: uppercase; letter-spacing: .1em; }
+body.xeno .q { font-family: var(--font-display); font-weight: 600; letter-spacing: .01em; font-size: clamp(20px, 3.2vw, 26px); }
+body.xeno .hint { background: rgba(125,255,168,.05); border: 1px dashed var(--line); font-family: var(--font-mono); font-size: 13px; }
+body.xeno .opt { border-radius: 0; border-color: var(--line); background: rgba(125,255,168,.02); padding-left: 38px; position: relative; }
+body.xeno .opt::before { content: ">"; position: absolute; left: 16px; top: 13px; font-family: var(--font-mono); color: var(--accent); }
+body.xeno .opt:hover, body.xeno .opt:focus-visible { border-color: var(--accent); box-shadow: 0 0 18px rgba(125,255,168,.18); background: rgba(125,255,168,.06); }
+body.xeno .btn { border-radius: 0; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em; font-size: 12.5px; background: transparent; }
+body.xeno .btn.primary { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+body.xeno .trail button { border-radius: 0; font-family: var(--font-mono); font-size: 12px; background: transparent; }
+body.xeno .verdict { border-radius: 0; border: 1px solid currentColor; }
+body.xeno .v-required { color: var(--bad); animation: alarmGlow 1.4s ease-in-out infinite; }
+body.xeno .v-none { color: var(--ok); } body.xeno .v-check { color: var(--warn); } body.xeno .v-other { color: var(--info); }
+body.xeno .verdict h2, body.xeno .verdict p { color: var(--fg); }
+body.xeno .verdict h2 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+body.xeno .verdict .pill { border-radius: 0; color: var(--ink); font-family: var(--font-mono); }
+@keyframes alarmGlow { 0%, 100% { box-shadow: 0 0 0 rgba(255,77,61,0); } 50% { box-shadow: 0 0 26px rgba(255,77,61,.35); } }
+body.xeno .block h3 { font-family: var(--font-mono); color: var(--accent); }
+body.xeno .norm { border-left-color: var(--accent); }
+body.xeno .norm em { border-radius: 0; font-family: var(--font-mono); }
+body.xeno .flag { position: relative; border-radius: 0; border: 1px solid var(--warn); overflow: visible; }
+body.xeno .flag::after { content: ""; position: absolute; left: 18%; bottom: -9px; width: 7px; height: 9px; border-radius: 0 0 50% 50%; background: var(--warn);
+  box-shadow: 46px -2px 0 -1px var(--warn), 130px 1px 0 0 var(--warn); animation: drip 2.6s ease-in infinite; }
+@keyframes drip { 0% { transform: translateY(-4px) scaleY(.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(6px) scaleY(1.2); opacity: 0; } }
+body.xeno .foot { font-family: var(--font-mono); font-size: 12px; }
+body.xeno ::selection { background: var(--accent); color: var(--ink); }
+
+.topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px; }
+.topbar .eyebrow { min-width: 0; }
+@media (max-width: 480px) { body.xeno .radar { width: 42px; height: 42px; } .skin-btn { height: 34px; padding: 0 10px; } }
+.skin-btn { flex: none; }
+.radar { display: none; }
+body.xeno .radar { display: block; width: 58px; height: 58px; flex: none; }
+.radar .sweep { transform-origin: 30px 30px; animation: sweep 2.4s linear infinite; }
+@keyframes sweep { to { transform: rotate(360deg); } }
+.radar .blip { animation: blip 2.4s ease-out infinite; }
+@keyframes blip { 0% { opacity: 1; } 70%, 100% { opacity: .25; } }
+
+.deck { display: grid; gap: 20px; }
+.mascot { display: none; }
+body.xeno .deck { grid-template-columns: 230px minmax(0, 1fr); align-items: start; }
+body.xeno .mascot { display: grid; gap: 10px; position: sticky; top: 16px; justify-items: center; }
+.x-btn { appearance: none; background: none; border: 0; padding: 0; cursor: pointer; width: 100%; max-width: 210px; }
+.x-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.x-svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 8px 18px rgba(0,0,0,.6)); }
+.x-name { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; color: var(--accent); text-transform: uppercase; }
+.bubble { position: relative; width: 100%; background: var(--surface); border: 1px solid var(--accent); padding: 10px 12px; font-family: var(--font-mono);
+  font-size: 13px; line-height: 1.45; color: var(--fg); min-height: 64px; box-shadow: 0 0 16px rgba(125,255,168,.12); }
+.bubble::before { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; background: var(--surface);
+  border-left: 1px solid var(--accent); border-top: 1px solid var(--accent); transform: translateX(-50%) rotate(45deg); }
+.mascot[data-mood="alarm"] .bubble, .mascot[data-mood="alarm"] .bubble::before { border-color: var(--bad); }
+.bubble .cur { animation: caret .8s steps(1) infinite; color: var(--accent); }
+
+/* mascot parts */
+.x-eye { fill: var(--eye); filter: drop-shadow(0 0 4px var(--eye)); transition: fill .2s; }
+.x-tail { transform-box: view-box; transform-origin: 122px 196px; animation: tail 3.6s ease-in-out infinite; }
+.x-body { transform-box: view-box; transform-origin: 110px 216px; animation: breathe 3.2s ease-in-out infinite; }
+.x-head { transform-box: view-box; transform-origin: 112px 136px; animation: bob 3.2s ease-in-out infinite; transition: transform .3s; }
+.x-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: blink 5s infinite; }
+.x-jaw { transform-box: fill-box; transform-origin: 50% 0; transform: scale(0); transition: transform .18s cubic-bezier(.3,1.6,.5,1); }
+.x-happy { opacity: 0; transition: opacity .2s; }
+.x-pupils { transition: transform .12s ease-out; }
+@keyframes tail { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(5deg); } }
+@keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.025); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-1.2deg); } }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(0); } 95.5% { transform: scaleY(1); } }
+.mascot[data-mood="alarm"] { --eye: #ff4d3d; }
+.mascot[data-mood="alarm"] .x-svg { animation: xshake .45s 3; }
+.mascot[data-mood="alarm"] .x-jaw { transform: translateY(5px) scale(1); }
+.mascot[data-mood="alarm"] .x-tail { animation-duration: .9s; }
+.mascot[data-mood="calm"] .x-eye, .mascot[data-mood="calm"] .x-pupils { opacity: 0; }
+.mascot[data-mood="calm"] .x-happy { opacity: 1; }
+.mascot[data-mood="curious"] { --eye: #c8ff2e; }
+.mascot[data-mood="curious"] .x-head { animation: none; transform: rotate(-10deg); }
+.mascot[data-mood="other"] { --eye: #6fd6ff; }
+.mascot[data-mood="scan"] { --eye: #ffffff; }
+.mascot[data-mood="scan"] .x-head { animation: none; transform: rotate(6deg) translateY(-3px); }
+@keyframes xshake { 0%, 100% { transform: translate(0); } 20% { transform: translate(-4px, 1px) rotate(-2deg); } 40% { transform: translate(4px, -1px) rotate(2deg); } 60% { transform: translate(-3px, 0); } 80% { transform: translate(3px, 1px); } }
+
+@media (max-width: 760px) {
+  body.xeno .deck { grid-template-columns: minmax(0, 1fr); }
+  body.xeno .mascot { position: static; grid-template-columns: 96px minmax(0, 1fr); align-items: center; justify-items: stretch; }
+  body.xeno .x-btn { grid-row: span 2; }
+  body.xeno .x-name { display: none; }
+  body.xeno .bubble::before { top: 50%; left: -7px; transform: translateY(-50%) rotate(-45deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.xeno::after, .x-tail, .x-body, .x-head, .x-lid, .radar .sweep, .radar .blip, body.xeno .v-required, body.xeno .flag::after, .mascot[data-mood="alarm"] .x-svg { animation: none !important; }
+}
 </style>
+
+<script type="application/json" id="mascot-lines">
+{
+  "name": "Ксено · бортовой юрист",
+  "nodes": {
+    "who": "Привет, я Ксено — бортовой юрист. Скажи, с кем спор, и я учую, нужна ли претензия до суда.",
+    "contract": "Открой договор и найди раздел о спорах. Слова «претензия» и «срок ответа» — мой любимый запах.",
+    "carrier": "Груз пропал в пути? У перевозчиков свой закон: сначала претензия, потом иск.",
+    "labor_employer": "У многих работодателей есть согласительная комиссия. Её не обойти — даже через вентиляцию.",
+    "labor_category": "Военные, полиция, госслужба живут по своим уставам. Проверим, не твой ли случай.",
+    "bank": "Банки любят бумаги. Кто на кого нападает — ты на банк или банк на заёмщика?",
+    "state": "Госорганы — это другой корабль: АППК и административный суд. Уточним, что оспариваешь.",
+    "other": "Тут много видов споров. Выбери ближайший — я подскажу, нужна ли досудебка."
+  },
+  "results": {
+    "required": "Тревога! Досудебный порядок обязателен. Без него суд вернёт иск — пройди его первым.",
+    "none": "Чисто. Обязательной досудебки нет — можно идти в суд. Но претензия всё равно полезна.",
+    "check": "Сигнал неясный. Уточни детали по подсказкам ниже — тогда я успокоюсь.",
+    "other": "Это не наш отсек: здесь другой порядок. Смотри ниже, куда идти сначала."
+  },
+  "unchecked": "Нормы с жёлтой меткой — кислотные: сверь их с действующей редакцией.",
+  "tips": [
+    "Претензию отправляй так, чтобы вручение можно было доказать: опись с уведомлением или отметка о принятии.",
+    "Возврат иска по ст. 152 ГПК — не приговор: соблюдёшь порядок и подашь снова.",
+    "Срок ответа на претензию бери из договора. Нет срока — дай разумный и укажи его в претензии.",
+    "Бесспорный денежный долг? Проверь судебный приказ — он быстрее и дешевле иска.",
+    "Копию претензии и доказательство отправки приложи к иску, иначе суд не увидит, что ты всё сделал.",
+    "Трудовые сроки короткие: по восстановлению на работе — месяц. Не тяни."
+  ],
+  "idle": ["Я жду. Терпеливо. Как в вентиляции.", "Нажми на меня — дам совет."]
+}
+</script>
 
 <!--
   ===== ПРАВИЛА =====
@@ -631,14 +781,71 @@ h1 mark { background: var(--yellow); color: var(--ink); padding: 0 .18em; border
 
 <div class="wrap">
   <header>
-    <span class="eyebrow">Проверка 1 из 5 · ГПК РК</span>
+    <div class="topbar">
+      <span class="eyebrow">Проверка 1 из 5 · ГПК РК</span>
+      <span class="row" style="gap:10px;flex-wrap:nowrap">
+        <svg class="radar" id="radar" viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="28" fill="#06100c" stroke="#1e3a2f"/><circle cx="30" cy="30" r="18" fill="none" stroke="#1e3a2f"/><circle cx="30" cy="30" r="8" fill="none" stroke="#1e3a2f"/>
+          <path d="M30 2 V58 M2 30 H58" stroke="#12261d"/>
+          <g class="sweep"><path d="M30 30 L30 2 A28 28 0 0 1 54 16 Z" fill="#7dffa8" opacity=".18"/><path d="M30 30 L30 2" stroke="#7dffa8" stroke-width="1.2"/></g>
+          <g id="blips"></g>
+        </svg>
+        <button class="btn skin-btn" id="skinBtn"></button>
+      </span>
+    </div>
     <h1>Нужен ли <mark>досудебный порядок</mark>?</h1>
     <p class="lead">Ответьте на 2–3 вопроса. Узнаете, нужно ли сначала направить претензию или обратиться в комиссию, чтобы суд не вернул иск.</p>
   </header>
 
   <nav class="trail" id="trail" aria-label="Ваши ответы"></nav>
 
-  <main class="card" id="card" aria-live="polite"></main>
+  <div class="deck">
+    <aside class="mascot" id="mascot" data-mood="think" aria-label="Маскот-подсказчик">
+      <button class="x-btn" id="xBtn" title="Нажми — дам совет" aria-label="Совет от Ксено"><svg class="x-svg" viewBox="0 0 220 240" aria-hidden="true">
+  <defs>
+    <linearGradient id="xSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3d36"/><stop offset=".55" stop-color="#14201c"/><stop offset="1" stop-color="#070c0a"/></linearGradient>
+    <linearGradient id="xGloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe" stop-opacity=".0"/><stop offset=".5" stop-color="#dfffee" stop-opacity=".38"/><stop offset="1" stop-color="#cfe" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="112" cy="226" rx="56" ry="7" fill="#000" opacity=".45"/>
+  <g class="x-tail">
+    <path d="M122 196 C168 206 202 182 198 140 C196 118 204 104 214 96" fill="none" stroke="#14201c" stroke-width="10" stroke-linecap="round"/>
+    <path d="M122 196 C168 206 202 182 198 140 C196 118 204 104 214 96" fill="none" stroke="#2f4a3f" stroke-width="10" stroke-dasharray="3 7" stroke-linecap="round"/>
+    <path d="M210 100 L226 80 L218 104 Z" fill="#1d2b26" stroke="#2f4a3f" stroke-width="1.5"/>
+  </g>
+  <g class="x-body">
+    <path d="M90 146 L64 118" stroke="#1a2823" stroke-width="8" stroke-linecap="round"/>
+    <path d="M100 140 L84 108" stroke="#1a2823" stroke-width="7" stroke-linecap="round"/>
+    <path d="M78 156 C76 196 90 218 110 218 C130 218 146 196 144 156 C142 136 80 136 78 156 Z" fill="url(#xSkin)" stroke="#2f4a3f" stroke-width="1.5"/>
+    <path d="M86 170 Q111 178 136 170 M88 184 Q111 192 134 184 M92 198 Q111 205 130 198" fill="none" stroke="#3b5a4d" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    <g transform="rotate(-7 112 178)">
+      <rect x="90" y="164" width="44" height="32" rx="2" fill="#c9b36d" stroke="#5e5230" stroke-width="1.5"/>
+      <rect x="90" y="160" width="18" height="6" rx="1.5" fill="#c9b36d" stroke="#5e5230" stroke-width="1.5"/>
+      <text x="112" y="185" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="11" fill="#2a2412">ГПК</text>
+    </g>
+    <path d="M86 166 C80 172 82 182 90 182" fill="none" stroke="#1d2b26" stroke-width="7" stroke-linecap="round"/>
+    <path d="M138 166 C144 172 142 182 134 182" fill="none" stroke="#1d2b26" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="90" cy="182" r="3.5" fill="#2f4a3f"/><circle cx="134" cy="182" r="3.5" fill="#2f4a3f"/>
+  </g>
+  <g class="x-head">
+    <path d="M88 126 C78 118 74 104 78 92 C64 82 48 62 46 44 C44 28 56 18 72 22 C98 28 128 50 142 74 C150 88 150 106 141 118 C132 130 118 136 105 136 C97 136 92 132 88 126 Z" fill="url(#xSkin)" stroke="#2f4a3f" stroke-width="1.5"/>
+    <path d="M62 34 C86 38 112 56 128 78" fill="none" stroke="url(#xGloss)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M58 48 C74 52 88 62 98 74 M66 60 C78 64 88 72 94 82 M54 38 C66 40 76 46 84 52" fill="none" stroke="#3b5a4d" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+    <circle class="x-eye" cx="102" cy="104" r="9"/>
+    <circle class="x-eye" cx="127" cy="102" r="8"/>
+    <g class="x-pupils"><ellipse cx="103" cy="104" rx="2.6" ry="5" fill="#050807"/><ellipse cx="128" cy="102" rx="2.4" ry="4.6" fill="#050807"/></g>
+    <g class="x-happy" fill="none" stroke="#7dffa8" stroke-width="3" stroke-linecap="round"><path d="M95 106 Q102 98 109 106"/><path d="M121 104 Q127 97 133 104"/></g>
+    <ellipse class="x-lid" cx="102" cy="104" rx="10" ry="10" fill="#1a2823"/>
+    <ellipse class="x-lid" cx="127" cy="102" rx="9" ry="9" fill="#1a2823"/>
+    <path d="M100 121 Q114 130 130 119" fill="none" stroke="#050807" stroke-width="3" stroke-linecap="round"/>
+    <path d="M104 123 l2 5 l2 -4 M110 125 l2 5 l2 -5 M117 125 l2 5 l2 -5 M124 122 l2 4 l2 -5" fill="#e9f5ee" stroke="#e9f5ee" stroke-width="1.2" stroke-linejoin="round"/>
+    <g class="x-jaw"><rect x="108" y="124" width="14" height="10" rx="3" fill="#2a0d0a" stroke="#5b1f19"/><path d="M110 124 l1.5 4 l1.5 -4 M114 124 l1.5 4 l1.5 -4 M118 124 l1.5 4 l1.5 -4" fill="#e9f5ee" stroke="#e9f5ee" stroke-width=".8"/></g>
+  </g>
+</svg></button>
+      <span class="x-name" id="xName"></span>
+      <div class="bubble" id="bubble" aria-live="polite"></div>
+    </aside>
+    <main class="card" id="card" aria-live="polite"></main>
+  </div>
 
   <div class="foot">
     <p>Если обязательный порядок не соблюдён, судья возвращает иск (пп. 1 ч. 1 ст. 152 ГПК РК). После этого иск можно подать снова.</p>
@@ -742,10 +949,86 @@ h1 mark { background: var(--yellow); color: var(--ink); padding: 0 .18em; border
     });
   }
 
+
+  // ===== mascot «Ксено» =====
+  var X = (function () {
+    var L = JSON.parse(document.getElementById("mascot-lines").textContent);
+    var box = document.getElementById("mascot"), bubble = document.getElementById("bubble"), btn = document.getElementById("xBtn");
+    var pupils = box.querySelector(".x-pupils"), svg = box.querySelector(".x-svg");
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var typer = null, tipI = 0, idleT = null, moodT = null, baseMood = "think", baseText = "";
+    var MOOD = { required: "alarm", none: "calm", check: "curious", other: "other" };
+    document.getElementById("xName").textContent = L.name;
+    function on() { return document.body.classList.contains("xeno"); }
+    function say(text) {
+      clearInterval(typer);
+      if (reduced || !on()) { bubble.textContent = text; return; }
+      var i = 0; bubble.innerHTML = "";
+      var span = document.createElement("span"), cur = document.createElement("span");
+      cur.className = "cur"; cur.textContent = "▌"; bubble.appendChild(span); bubble.appendChild(cur);
+      typer = setInterval(function () { i += 2; span.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(typer); } }, 18);
+    }
+    function mood(m) { box.dataset.mood = m; }
+    function idle() { clearTimeout(idleT); idleT = setTimeout(function () { if (baseMood === "think") say(L.idle[(Math.random() * L.idle.length) | 0]); }, 25000); }
+    function react(c) {
+      clearTimeout(moodT);
+      if (c.result) {
+        var r = R.results[c.result];
+        baseMood = MOOD[r.type] || "think";
+        baseText = L.results[r.type] + (r.special.some(function (n) { return !n.checked; }) ? " " + L.unchecked : "");
+      } else {
+        baseMood = "think";
+        baseText = L.nodes[c.node] || R.nodes[c.node].hint || R.nodes[c.node].q;
+      }
+      mood(baseMood); say(baseText); idle(); watchOptions();
+    }
+    function lookAt(x, y) {
+      var r = svg.getBoundingClientRect(); if (!r.width) return;
+      var ex = r.left + r.width * 0.52, ey = r.top + r.height * 0.43;
+      var dx = x - ex, dy = y - ey, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 300);
+      pupils.style.transform = "translate(" + (dx / d * 3.2 * k).toFixed(2) + "px," + (dy / d * 2.6 * k).toFixed(2) + "px)";
+    }
+    function watchOptions() {
+      document.querySelectorAll(".opt, .btn, .trail button").forEach(function (el) {
+        el.addEventListener("focus", function () { var r = el.getBoundingClientRect(); lookAt(r.left + r.width / 2, r.top + r.height / 2); });
+      });
+    }
+    document.addEventListener("pointermove", function (e) { if (on()) lookAt(e.clientX, e.clientY); });
+    btn.addEventListener("click", function () {
+      mood("scan"); say(L.tips[tipI++ % L.tips.length]); idle();
+      clearTimeout(moodT); moodT = setTimeout(function () { mood(baseMood); }, 1400);
+    });
+    return { react: react, refresh: function () { mood(baseMood); say(baseText); } };
+  })();
+
+  // radar: one blip per answered question
+  function radar() {
+    var g = document.getElementById("blips"); if (!g) return;
+    var n = path.length + 1, h = "";
+    for (var i = 0; i < n; i++) {
+      var a = -1.2 + i * 1.05, rr = 22 - i * 5;
+      h += '<circle class="blip" cx="' + (30 + Math.cos(a) * rr).toFixed(1) + '" cy="' + (30 + Math.sin(a) * rr).toFixed(1) + '" r="2.4" fill="#c8ff2e" style="animation-delay:' + (i * 0.3) + 's"/>';
+    }
+    g.innerHTML = h;
+  }
+
+  // skin toggle
+  var skinBtn = document.getElementById("skinBtn");
+  function setSkin(x) {
+    document.body.classList.toggle("xeno", x);
+    skinBtn.textContent = x ? "Обычный вид" : "Режим «Ксено»";
+    try { localStorage.setItem("dos-skin", x ? "xeno" : "plain"); } catch (e) {}
+  }
+  var savedSkin = null; try { savedSkin = localStorage.getItem("dos-skin"); } catch (e) {}
+  setSkin(savedSkin !== "plain");
+  skinBtn.addEventListener("click", function () { setSkin(!document.body.classList.contains("xeno")); X.refresh(); });
+
   function render() {
     renderTrail();
     var c = current();
     if (c.result) renderResult(c.result); else renderNode(c.node);
+    X.react(c);
+    radar();
     var first = card.querySelector(".opt, .verdict h2");
     if (first && path.length) { if (first.focus) first.setAttribute("tabindex", first.tagName === "H2" ? "-1" : first.getAttribute("tabindex") || "0"); first.focus({ preventScroll: true }); }
   }
