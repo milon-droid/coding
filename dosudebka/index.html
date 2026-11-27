@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нужна ли досудебка</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one narrow column; a question card with large answer buttons, answers trail above, verdict card at the end. */
+:root {
+  --bg: #f1f3f6;
+  --surface: #ffffff;
+  --fg: #151b25;
+  --muted: #5d6676;
+  --line: #d8dde5;
+  --accent: #1d4ed8;
+  --yellow: #ffd60a;
+  --ink: #151b25;
+  --ok: #157f3b;      --ok-bg: #e5f5ea;
+  --warn: #9a5b00;    --warn-bg: #fff3d6;
+  --bad: #c0261d;     --bad-bg: #fde8e6;
+  --info: #1d4ed8;    --info-bg: #e6edfd;
+  --font-display: "Unbounded", "Arial Black", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Golos Text", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1218; --surface: #171d27; --fg: #e9edf3; --muted: #9ca5b4; --line: #2b3443; --accent: #7ea3ff;
+    --ok: #5fd48a; --ok-bg: #12301f; --warn: #f2bd55; --warn-bg: #352812; --bad: #ff7b72; --bad-bg: #3a1714; --info: #8fb0ff; --info-bg: #17233f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1218; --surface: #171d27; --fg: #e9edf3; --muted: #9ca5b4; --line: #2b3443; --accent: #7ea3ff;
+  --ok: #5fd48a; --ok-bg: #12301f; --warn: #f2bd55; --warn-bg: #352812; --bad: #ff7b72; --bad-bg: #3a1714; --info: #8fb0ff; --info-bg: #17233f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 20px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 4.4vw, 34px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 mark { background: var(--yellow); color: var(--ink); padding: 0 .18em; border-radius: 4px; }
+.lead { margin: 0; color: var(--muted); max-width: 60ch; }
+
+.trail { display: flex; flex-wrap: wrap; gap: 6px; }
+.trail button { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 4px 12px 5px;
+  font: 500 13px/1.3 var(--font-body); cursor: pointer; text-align: left; }
+.trail button:hover { border-color: var(--accent); }
+.trail button span { color: var(--muted); margin-right: 4px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 16px; }
+.step { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.q { font-family: var(--font-display); font-weight: 700; font-size: clamp(18px, 3vw, 22px); line-height: 1.25; margin: 0; text-wrap: balance; }
+.hint { margin: 0; color: var(--muted); font-size: 14px; background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+.opts { display: grid; gap: 8px; }
+.opt { appearance: none; text-align: left; border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 12px;
+  padding: 13px 16px; font: 600 15px/1.35 var(--font-body); cursor: pointer; display: grid; gap: 2px; transition: border-color .12s, transform .12s; }
+.opt small { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+.opt:hover { border-color: var(--accent); }
+.opt:active { transform: scale(.995); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.btn { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 10px; height: 40px; padding: 0 14px;
+  font: 600 14px/1 var(--font-body); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.opt:focus-visible, .btn:focus-visible, .trail button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* verdict */
+.verdict { display: grid; gap: 10px; border-radius: 12px; padding: 16px 18px; }
+.verdict .pill { justify-self: start; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; }
+.verdict h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(19px, 3.2vw, 24px); line-height: 1.2; margin: 0; text-wrap: balance; }
+.verdict p { margin: 0; }
+.v-required { background: var(--bad-bg); } .v-required .pill { background: var(--bad); color: var(--surface); }
+.v-none { background: var(--ok-bg); } .v-none .pill { background: var(--ok); color: var(--surface); }
+.v-check { background: var(--warn-bg); } .v-check .pill { background: var(--warn); color: var(--surface); }
+.v-other { background: var(--info-bg); } .v-other .pill { background: var(--info); color: var(--surface); }
+.block { display: grid; gap: 6px; }
+.block h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.block ol, .block ul { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+.basis { font-size: 14.5px; }
+.flag { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 10px 12px; }
+.flag b { flex: none; }
+.foot { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
+.foot p { margin: 0; max-width: 72ch; }
+.toast { font-size: 13px; color: var(--ok); }
+@media (prefers-reduced-motion: reduce) { .opt { transition: none; } }
+</style>
+</head>
+<body>
+
+<!--
+  ===== ПРАВИЛА =====
+  Вся логика — в JSON ниже, код трогать не нужно.
+  nodes   — вопросы: q (вопрос), hint (подсказка), options: [{ label, sub, next: "id вопроса" | result: "id результата" }]
+  results — ответы: type = "required" | "none" | "check" | "other",
+            title, text, basis (норма), steps [], attach [], verify (true — норма не сверена с действующей редакцией)
+-->
+<script type="application/json" id="rules">
+{
+  "updated": "ноябрь 2026",
+  "start": "who",
+  "nodes": {
+    "who": {
+      "q": "С кем у вас спор?",
+      "hint": "Выберите самый близкий вариант. Дальше будет 1–2 уточняющих вопроса.",
+      "options": [
+        { "label": "С контрагентом по договору", "sub": "поставка, услуги, подряд, аренда, перевозка, заём между лицами", "next": "contract" },
+        { "label": "С работодателем или работником", "sub": "увольнение, зарплата, восстановление на работе", "next": "labor_employer" },
+        { "label": "С банком или МФО по займу", "sub": "кредит, микрозаём, реструктуризация", "next": "bank" },
+        { "label": "С госорганом", "sub": "обжалую его решение, действие или бездействие", "next": "state" },
+        { "label": "С продавцом или исполнителем как потребитель", "sub": "некачественный товар, услуга для личных нужд", "result": "consumer" },
+        { "label": "Другое", "sub": "ущерб, неосновательное обогащение, семья, честь и достоинство", "next": "other" }
+      ]
+    },
+    "contract": {
+      "q": "Есть ли в договоре условие о претензионном (досудебном) порядке?",
+      "hint": "Откройте раздел «Порядок разрешения споров». Ищите слова «претензия», «досудебный порядок», «срок рассмотрения претензии». Фраза «стороны будут стремиться решить спор путём переговоров» обязательного порядка обычно не создаёт.",
+      "options": [
+        { "label": "Да, есть", "sub": "указано, что сначала направляется претензия", "result": "contract_required" },
+        { "label": "Нет, такого условия нет", "next": "carrier" },
+        { "label": "Не знаю / договора нет на руках", "result": "contract_unknown" }
+      ]
+    },
+    "carrier": {
+      "q": "Вы предъявляете иск перевозчику из перевозки груза?",
+      "hint": "Например, груз утрачен, повреждён или доставлен с опозданием.",
+      "options": [
+        { "label": "Да, иск к перевозчику", "result": "carrier" },
+        { "label": "Нет, другой договор", "result": "contract_none" }
+      ]
+    },
+    "labor_employer": {
+      "q": "Кто работодатель?",
+      "hint": "От этого зависит, обязана ли организация иметь согласительную комиссию.",
+      "options": [
+        { "label": "Субъект микропредпринимательства или небольшая НКО", "sub": "ИП или ТОО с малой численностью работников", "result": "labor_exempt" },
+        { "label": "Другая организация или госучреждение", "next": "labor_category" },
+        { "label": "Не знаю", "result": "labor_unknown" }
+      ]
+    },
+    "labor_category": {
+      "q": "Работник относится к особой категории?",
+      "hint": "Военнослужащие, сотрудники правоохранительных и специальных государственных органов, органов гражданской защиты, государственные служащие.",
+      "options": [
+        { "label": "Да, особая категория", "result": "labor_special" },
+        { "label": "Нет, обычный трудовой договор", "result": "labor_required" }
+      ]
+    },
+    "bank": {
+      "q": "Кто подаёт иск?",
+      "options": [
+        { "label": "Я — заёмщик (физлицо) и иду против банка или МФО", "result": "bank_borrower" },
+        { "label": "Я — кредитор и взыскиваю долг с заёмщика-физлица", "sub": "банк, МФО, коллектор", "result": "bank_creditor" }
+      ]
+    },
+    "state": {
+      "q": "Что именно вы оспариваете?",
+      "options": [
+        { "label": "Решение, действие или бездействие госоргана, должностного лица", "sub": "отказ в услуге, штраф, предписание, налоговое уведомление", "result": "admin" },
+        { "label": "Действия заказчика или организатора госзакупок", "result": "procurement" },
+        { "label": "Госорган нарушил гражданский договор со мной", "sub": "например, не оплатил поставку", "next": "contract" }
+      ]
+    },
+    "other": {
+      "q": "Какой у вас спор?",
+      "options": [
+        { "label": "Взыскание алиментов", "result": "alimony" },
+        { "label": "Защита чести, достоинства, деловой репутации", "result": "honor" },
+        { "label": "Расторжение брака, раздел имущества, другие семейные споры", "result": "family" },
+        { "label": "Возмещение ущерба, неосновательное обогащение", "sub": "без договора между сторонами", "result": "damage" }
+      ]
+    }
+  },
+  "results": {
+    "contract_required": {
+      "type": "required",
+      "title": "Досудебный порядок обязателен",
+      "text": "Условие договора о претензионном порядке связывает стороны. Пока вы его не соблюли, суд вернёт иск.",
+      "basis": "ч. 6 ст. 8, пп. 1 ч. 1 ст. 152 ГПК РК; условие договора о порядке разрешения споров.",
+      "steps": [
+        "Направьте ответчику письменную претензию в порядке, который указан в договоре (адрес, способ, срок).",
+        "Сохраните доказательство отправки и вручения: опись и уведомление, отметку о принятии, письмо на e-mail из договора.",
+        "Дождитесь срока ответа по договору или ответа с отказом.",
+        "Подавайте иск и укажите в нём, что досудебный порядок соблюдён."
+      ],
+      "attach": ["Копия претензии", "Доказательство отправки и вручения", "Ответ на претензию, если он есть"],
+      "verify": false
+    },
+    "contract_none": {
+      "type": "none",
+      "title": "Обязательного досудебного порядка нет",
+      "text": "Если ни договор, ни закон для вашего случая его не устанавливают, можно сразу обращаться в суд.",
+      "basis": "ч. 6 ст. 8 ГПК РК: досудебный порядок обязателен, только если он установлен законом или договором.",
+      "steps": [
+        "Претензию всё равно стоит направить: она фиксирует требование и часто решает спор без суда.",
+        "Проверьте, не подходит ли судебный приказ — для бесспорных денежных требований это быстрее и дешевле иска."
+      ],
+      "attach": [],
+      "verify": false
+    },
+    "contract_unknown": {
+      "type": "check",
+      "title": "Ответ зависит от текста договора",
+      "text": "Найдите договор и проверьте раздел о разрешении споров. Если там есть претензионный порядок, он обязателен.",
+      "basis": "ч. 6 ст. 8, пп. 1 ч. 1 ст. 152 ГПК РК.",
+      "steps": [
+        "Запросите копию договора у контрагента или найдите её в переписке.",
+        "Если договор заключён устно или через счёт и оплату, обязательного претензионного порядка, как правило, нет.",
+        "Сомневаетесь — направьте претензию: это снимет риск возврата иска."
+      ],
+      "attach": [],
+      "verify": false
+    },
+    "carrier": {
+      "type": "required",
+      "title": "Сначала претензия перевозчику",
+      "text": "По спорам из перевозки груза до иска к перевозчику обязательно предъявляется претензия в порядке транспортного законодательства.",
+      "basis": "ГК РК (статья о претензиях и исках по перевозкам) и закон о соответствующем виде транспорта.",
+      "steps": [
+        "Составьте претензию перевозчику с расчётом суммы и документами о перевозке.",
+        "Соблюдите срок предъявления претензии по транспортному закону.",
+        "Дождитесь ответа или истечения срока на ответ, затем подавайте иск."
+      ],
+      "attach": ["Претензия и доказательство её вручения", "Накладная, коммерческий акт или иной документ о перевозке", "Ответ перевозчика, если он есть"],
+      "verify": true
+    },
+    "labor_required": {
+      "type": "required",
+      "title": "Сначала согласительная комиссия",
+      "text": "Индивидуальный трудовой спор сначала рассматривает согласительная комиссия работодателя. Суд принимает спор, если комиссия не решила его или её решение не исполнено.",
+      "basis": "ст. 159 Трудового кодекса РК; ч. 6 ст. 8, пп. 1 ч. 1 ст. 152 ГПК РК.",
+      "steps": [
+        "Подайте письменное заявление в согласительную комиссию и сохраните копию с отметкой о принятии.",
+        "Дождитесь решения комиссии или истечения срока рассмотрения.",
+        "Если комиссии у работодателя нет, зафиксируйте это: обратитесь в инспекцию труда и уточните, вправе ли вы сразу идти в суд.",
+        "Следите за сроками обращения по трудовым спорам — они короче общей исковой давности."
+      ],
+      "attach": ["Заявление в согласительную комиссию с отметкой", "Решение комиссии или протокол о неурегулировании"],
+      "verify": true
+    },
+    "labor_exempt": {
+      "type": "check",
+      "title": "Скорее всего, можно сразу в суд",
+      "text": "Для субъектов микропредпринимательства и небольших НКО Трудовой кодекс делает исключение из обязательного рассмотрения спора согласительной комиссией.",
+      "basis": "ст. 159 Трудового кодекса РК (исключение по субъектам).",
+      "steps": [
+        "Уточните статус работодателя: категорию субъекта предпринимательства и численность работников.",
+        "Если статус подтверждается, указывайте это в иске."
+      ],
+      "attach": ["Сведения о категории работодателя, если есть"],
+      "verify": true
+    },
+    "labor_unknown": {
+      "type": "check",
+      "title": "Узнайте статус работодателя",
+      "text": "Обязательность согласительной комиссии зависит от того, к какой категории относится работодатель.",
+      "basis": "ст. 159 Трудового кодекса РК.",
+      "steps": [
+        "Узнайте категорию работодателя и численность работников (например, по данным о субъекте на портале egov или у отдела кадров).",
+        "Если комиссия у работодателя есть, безопаснее сначала обратиться в неё."
+      ],
+      "attach": [],
+      "verify": true
+    },
+    "labor_special": {
+      "type": "other",
+      "title": "Действует специальный порядок",
+      "text": "На эти категории работников общее требование о согласительной комиссии не распространяется. Споры могут проходить по правилам о прохождении службы и обжаловаться в вышестоящий орган.",
+      "basis": "ст. 159 Трудового кодекса РК; законы о соответствующей службе.",
+      "steps": [
+        "Проверьте закон о вашей службе: есть ли обязательное обжалование вышестоящему руководителю.",
+        "Решения о прохождении службы могут оспариваться по АППК в административном суде."
+      ],
+      "attach": [],
+      "verify": true
+    },
+    "bank_borrower": {
+      "type": "check",
+      "title": "Сначала — претензия в банк",
+      "text": "Начните с письменного обращения в банк или МФО. Без него не рассмотрит жалобу и финансовый омбудсман — бесплатная досудебная площадка для споров с заёмщиками-физлицами.",
+      "basis": "Правила финансового омбудсмана; законодательство о банках и микрофинансовых организациях.",
+      "steps": [
+        "Подайте письменное обращение в банк или МФО и сохраните входящий номер.",
+        "Если ответ не устроил или его нет, обратитесь к финансовому омбудсману (для микрозаймов — свой порядок).",
+        "Для суда сохраните претензию и ответ: они подтвердят, что вы пытались решить спор."
+      ],
+      "attach": ["Обращение в банк и ответ", "Решение омбудсмана, если обращались"],
+      "verify": true
+    },
+    "bank_creditor": {
+      "type": "check",
+      "title": "Проверьте обязательные уведомления заёмщика",
+      "text": "До обращения в суд кредитор по займу физлица обязан выполнить досудебные действия: уведомить заёмщика о просрочке и рассмотреть его заявление об изменении условий.",
+      "basis": "законодательство о банках, о микрофинансовой деятельности и о коллекторской деятельности.",
+      "steps": [
+        "Проверьте, что заёмщику направлено уведомление о просрочке способом из договора.",
+        "Проверьте, не подавал ли заёмщик заявление о реструктуризации и рассмотрено ли оно.",
+        "Для бесспорного долга рассмотрите судебный приказ или исполнительную надпись нотариуса."
+      ],
+      "attach": ["Уведомление заёмщику и доказательство вручения", "Расчёт задолженности"],
+      "verify": true
+    },
+    "admin": {
+      "type": "other",
+      "title": "Это не гражданский иск",
+      "text": "Решения и действия госорганов оспариваются по Административному процедурно-процессуальному кодексу в административном суде. Как правило, сначала нужна жалоба в вышестоящий орган.",
+      "basis": "АППК РК (досудебное обжалование административного акта).",
+      "steps": [
+        "Подайте жалобу в вышестоящий орган или должностному лицу в срок, установленный АППК.",
+        "Если жалоба не удовлетворена, обращайтесь с иском в административный суд."
+      ],
+      "attach": ["Жалоба и решение по ней"],
+      "verify": true
+    },
+    "procurement": {
+      "type": "other",
+      "title": "Сначала жалоба по правилам госзакупок",
+      "text": "Действия заказчика, организатора или комиссии по госзакупкам обычно сначала обжалуются в уполномоченный орган.",
+      "basis": "Закон РК о государственных закупках.",
+      "steps": [
+        "Подайте жалобу через веб-портал госзакупок в установленный срок.",
+        "Дальнейшее обжалование — в порядке, указанном в законе о госзакупках и АППК."
+      ],
+      "attach": ["Жалоба и решение по ней"],
+      "verify": true
+    },
+    "consumer": {
+      "type": "check",
+      "title": "Претензию продавцу направить нужно",
+      "text": "Начните с письменной претензии продавцу или исполнителю. Это базовый шаг по закону о защите прав потребителей, и без него суду будет сложно оценить отказ.",
+      "basis": "Закон РК «О защите прав потребителей».",
+      "steps": [
+        "Направьте претензию с требованием (возврат, замена, ремонт, уменьшение цены) и копией чека.",
+        "Дождитесь ответа в срок, установленный законом.",
+        "Иск о защите прав потребителя можно подать по своему месту жительства."
+      ],
+      "attach": ["Претензия и доказательство вручения", "Чек или договор", "Ответ продавца, если он есть"],
+      "verify": true
+    },
+    "alimony": {
+      "type": "none",
+      "title": "Досудебный порядок не нужен",
+      "text": "Иск о взыскании алиментов подаётся сразу. Если требование бесспорное, можно подать заявление о судебном приказе.",
+      "basis": "ГПК РК; Кодекс РК «О браке (супружестве) и семье».",
+      "steps": ["Иск можно подать по своему месту жительства."],
+      "attach": [],
+      "verify": true
+    },
+    "honor": {
+      "type": "none",
+      "title": "Досудебный порядок не нужен",
+      "text": "Иск о защите чести, достоинства и деловой репутации подаётся сразу. Требовать опровержения до суда можно, но закон этого не обязывает.",
+      "basis": "ст. 143 ГК РК; ГПК РК.",
+      "steps": ["Сохраните доказательства распространения сведений: скриншоты с датой, нотариальный протокол осмотра страницы."],
+      "attach": [],
+      "verify": true
+    },
+    "family": {
+      "type": "none",
+      "title": "Досудебный порядок не нужен",
+      "text": "Семейные споры подаются в суд сразу. При расторжении брака суд может дать срок на примирение — это уже часть процесса, а не досудебный порядок.",
+      "basis": "Кодекс РК «О браке (супружестве) и семье»; ГПК РК.",
+      "steps": [],
+      "attach": [],
+      "verify": true
+    },
+    "damage": {
+      "type": "none",
+      "title": "Обязательного досудебного порядка нет",
+      "text": "Для возмещения вреда и неосновательного обогащения закон общего досудебного порядка не устанавливает.",
+      "basis": "ч. 6 ст. 8 ГПК РК.",
+      "steps": [
+        "Если вред причинён в ДТП и у виновника есть полис ОГПО, сначала обратитесь к его страховщику.",
+        "Претензия причинителю вреда не обязательна, но помогает зафиксировать сумму и позицию сторон."
+      ],
+      "attach": [],
+      "verify": true
+    }
+  }
+}
+</script>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Проверка 1 из 5 · ГПК РК</span>
+    <h1>Нужен ли <mark>досудебный порядок</mark>?</h1>
+    <p class="lead">Ответьте на 2–3 вопроса. Узнаете, нужно ли сначала направить претензию или обратиться в комиссию, чтобы суд не вернул иск.</p>
+  </header>
+
+  <nav class="trail" id="trail" aria-label="Ваши ответы"></nav>
+
+  <main class="card" id="card" aria-live="polite"></main>
+
+  <div class="foot">
+    <p>Если обязательный порядок не соблюдён, судья возвращает иск (пп. 1 ч. 1 ст. 152 ГПК РК). После этого иск можно подать снова.</p>
+    <p id="updated"></p>
+    <p>Это справочный инструмент, а не юридическая консультация. Ответы с пометкой «Сверьте» опираются на нормы, которые нужно проверить по действующей редакции на adilet.zan.kz.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var R = JSON.parse(document.getElementById("rules").textContent);
+  var card = document.getElementById("card"), trail = document.getElementById("trail");
+  var path = []; // [{node, option}]
+  var LABEL = { required: "Обязательно", none: "Не обязательно", check: "Уточните", other: "Другой порядок" };
+
+  document.getElementById("updated").textContent = "Правила актуализированы: " + R.updated + ".";
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function current() {
+    if (!path.length) return { node: R.start };
+    var last = path[path.length - 1], opt = R.nodes[last.node].options[last.option];
+    return opt.result ? { result: opt.result } : { node: opt.next };
+  }
+
+  function renderTrail() {
+    trail.innerHTML = path.map(function (p, i) {
+      var n = R.nodes[p.node];
+      return '<button data-i="' + i + '" title="Изменить ответ"><span>' + esc(n.q) + "</span>" + esc(n.options[p.option].label) + "</button>";
+    }).join("");
+    trail.hidden = !path.length;
+    trail.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () { path = path.slice(0, +b.dataset.i); render(); });
+    });
+  }
+
+  function renderNode(id) {
+    var n = R.nodes[id];
+    var h = '<div class="step">Вопрос ' + (path.length + 1) + "</div>";
+    h += '<h2 class="q" id="qtitle">' + esc(n.q) + "</h2>";
+    if (n.hint) h += '<p class="hint">' + esc(n.hint) + "</p>";
+    h += '<div class="opts" role="group" aria-labelledby="qtitle">';
+    n.options.forEach(function (o, i) {
+      h += '<button class="opt" data-i="' + i + '">' + esc(o.label) + (o.sub ? "<small>" + esc(o.sub) + "</small>" : "") + "</button>";
+    });
+    h += "</div>";
+    if (path.length) h += '<div class="row"><button class="btn" id="back">← Назад</button></div>';
+    card.innerHTML = h;
+    card.querySelectorAll(".opt").forEach(function (b) {
+      b.addEventListener("click", function () { path.push({ node: id, option: +b.dataset.i }); render(); });
+    });
+    var back = document.getElementById("back");
+    if (back) back.addEventListener("click", function () { path.pop(); render(); });
+  }
+
+  function list(items, tag) {
+    return "<" + tag + ">" + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</" + tag + ">";
+  }
+
+  function summary(r) {
+    var lines = ["Нужен ли досудебный порядок — результат", ""];
+    path.forEach(function (p) { var n = R.nodes[p.node]; lines.push(n.q + " — " + n.options[p.option].label); });
+    lines.push("", LABEL[r.type] + ": " + r.title, r.text, "Основание: " + r.basis);
+    if (r.steps.length) { lines.push("", "Что сделать:"); r.steps.forEach(function (s, i) { lines.push((i + 1) + ". " + s); }); }
+    if (r.attach.length) { lines.push("", "Приложить к иску:"); r.attach.forEach(function (s) { lines.push("— " + s); }); }
+    if (r.verify) lines.push("", "Норму сверьте с действующей редакцией (adilet.zan.kz).");
+    return lines.join("\n");
+  }
+
+  function renderResult(id) {
+    var r = R.results[id];
+    var h = '<div class="step">Результат</div>';
+    h += '<div class="verdict v-' + r.type + '"><span class="pill">' + LABEL[r.type] + "</span><h2>" + esc(r.title) + "</h2><p>" + esc(r.text) + "</p></div>";
+    h += '<div class="block"><h3>Основание</h3><p class="basis" style="margin:0">' + esc(r.basis) + "</p></div>";
+    if (r.verify) h += '<div class="flag"><b>Сверьте</b><span>Норма подтверждена вторичными источниками. Проверьте действующую редакцию перед подачей.</span></div>';
+    if (r.steps.length) h += '<div class="block"><h3>Что сделать</h3>' + list(r.steps, "ol") + "</div>";
+    if (r.attach.length) h += '<div class="block"><h3>Приложить к иску</h3>' + list(r.attach, "ul") + "</div>";
+    h += '<div class="row"><button class="btn" id="back">← Изменить ответ</button><span class="row" style="gap:8px"><span class="toast" id="toast" hidden>Скопировано</span><button class="btn" id="copy">Скопировать</button><button class="btn primary" id="again">Начать заново</button></span></div>';
+    h += '<textarea id="copySrc" readonly hidden></textarea>';
+    card.innerHTML = h;
+    document.getElementById("back").addEventListener("click", function () { path.pop(); render(); });
+    document.getElementById("again").addEventListener("click", function () { path = []; render(); });
+    document.getElementById("copy").addEventListener("click", function () {
+      var text = summary(r), toast = document.getElementById("toast");
+      function done() { toast.hidden = false; setTimeout(function () { toast.hidden = true; }, 1800); }
+      function fallback() { var ta = document.getElementById("copySrc"); ta.hidden = false; ta.value = text; ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.hidden = true; }
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+  }
+
+  function render() {
+    renderTrail();
+    var c = current();
+    if (c.result) renderResult(c.result); else renderNode(c.node);
+    var first = card.querySelector(".opt, .verdict h2");
+    if (first && path.length) { if (first.focus) first.setAttribute("tabindex", first.tagName === "H2" ? "-1" : first.getAttribute("tabindex") || "0"); first.focus({ preventScroll: true }); }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
