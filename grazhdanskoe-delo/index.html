@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Гражданское дело в РК: от претензии до апелляции</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: header + section nav; 12 tool cards in case order (practice 01–08, study 09–12); each card = head + form | result. */
+:root {
+  --bg: #f1f3f6; --surface: #ffffff; --surface-2: #f7f8fa; --fg: #151b25; --muted: #5d6676; --line: #d8dde5;
+  --accent: #1d4ed8; --accent-fg: #ffffff; --yellow: #ffd60a; --ink: #151b25;
+  --ok: #157f3b; --ok-bg: #e5f5ea; --warn: #9a5b00; --warn-bg: #fff3d6; --bad: #c0261d; --bad-bg: #fde8e6; --info: #1d4ed8; --info-bg: #e6edfd;
+  --paper: #fffdf7; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.06);
+  --font-display: "Unbounded", "Arial Black", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Golos Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-doc: Georgia, "Times New Roman", serif;
+  --r: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1218; --surface: #171d27; --surface-2: #1d2430; --fg: #e9edf3; --muted: #9ca5b4; --line: #2b3443; --accent: #7ea3ff; --accent-fg: #0e1218;
+    --ok: #5fd48a; --ok-bg: #12301f; --warn: #f2bd55; --warn-bg: #352812; --bad: #ff7b72; --bad-bg: #3a1714; --info: #8fb0ff; --info-bg: #17233f;
+    --paper: #1f2633; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1218; --surface: #171d27; --surface-2: #1d2430; --fg: #e9edf3; --muted: #9ca5b4; --line: #2b3443; --accent: #7ea3ff; --accent-fg: #0e1218;
+  --ok: #5fd48a; --ok-bg: #12301f; --warn: #f2bd55; --warn-bg: #352812; --bad: #ff7b72; --bad-bg: #3a1714; --info: #8fb0ff; --info-bg: #17233f;
+  --paper: #1f2633; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.55 var(--font-body);
+  padding: 0 max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 22px; }
+h1, h2, h3 { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- Header & nav ---------- */
+header.top { padding-top: 32px; display: grid; gap: 10px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 800 clamp(26px, 4.6vw, 44px)/1.08 var(--font-display); text-wrap: balance; max-width: 22ch; }
+h1 mark { background: var(--yellow); color: var(--ink); padding: 0 .18em; border-radius: 6px; }
+.lead { margin: 0; color: var(--muted); max-width: 70ch; }
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.theme-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 14px; }
+nav.toc { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px);
+  margin: 0 -16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+nav.toc .inner { max-width: 1120px; margin: 0 auto; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; align-items: center; }
+nav.toc .grp { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 4px 0 8px; white-space: nowrap; }
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); font-size: 13px; font-weight: 500; padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); }
+nav.toc a b { font-family: var(--font-display); font-size: 11px; color: var(--muted); margin-right: 5px; }
+nav.toc a:hover, nav.toc a.active { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- Section cards ---------- */
+section.tool { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3vw, 28px); box-shadow: var(--shadow); display: grid; gap: 18px; }
+.sec-head { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center; }
+.num { grid-row: span 2; align-self: start; width: 52px; height: 52px; border-radius: 14px; background: var(--yellow); color: var(--ink); display: grid; place-items: center; font: 800 18px var(--font-display); }
+.sec-head h2 { font: 700 clamp(18px, 2.4vw, 24px)/1.2 var(--font-display); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.verb { font: 700 11px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; background: var(--info-bg); color: var(--info); white-space: nowrap; }
+.how { margin: 0; color: var(--muted); font-size: 14.5px; }
+.group-title { font: 800 13px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 14px 2px -6px; }
+.grid2 { display: grid; gap: 20px; }
+@media (min-width: 880px) { .grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .grid2.wide-left { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }
+
+/* ---------- Forms ---------- */
+.form { display: grid; gap: 12px; align-content: start; }
+.f { display: grid; gap: 5px; }
+.f > span, .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
+.f2 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 520px) { .f2 { grid-template-columns: 1fr; } }
+input[type=text], input[type=number], input[type=date], input[type=search], select, textarea {
+  width: 100%; border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; min-height: 44px; transition: border-color .15s, box-shadow .15s; }
+textarea { min-height: 140px; resize: vertical; line-height: 1.5; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.invalid { border-color: var(--bad) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 20%, transparent) !important; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; padding: 3px; background: var(--surface-2); gap: 3px; }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; padding: 7px 12px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.seg input:checked + span { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); border-radius: 10px; padding: 10px 16px; font-weight: 600; cursor: pointer; min-height: 44px;
+  transition: transform .1s, filter .15s; }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.small { min-height: 34px; padding: 6px 12px; font-size: 14px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.err { color: var(--bad); font-size: 14px; font-weight: 500; min-height: 1.2em; margin: 0; }
+
+/* ---------- Result blocks ---------- */
+.panel { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.placeholder { color: var(--muted); font-size: 14px; display: grid; place-items: center; text-align: center; min-height: 120px; padding: 12px; }
+.stats { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 420px) { .stats { grid-template-columns: 1fr; } }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
+.stat .k { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.stat .v { font: 700 clamp(19px, 2.4vw, 25px)/1.15 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat.wide { grid-column: 1 / -1; }
+.stat.wide .v { font-size: clamp(22px, 3vw, 30px); }
+.stat .s { font-size: 12.5px; color: var(--muted); }
+.stat.hl { background: var(--yellow); color: var(--ink); border-color: transparent; }
+.stat.hl .k, .stat.hl .s { color: #3a3a1a; }
+.note { font-size: 13.5px; color: var(--muted); border-left: 3px solid var(--line); padding: 2px 0 2px 10px; margin: 0; }
+.box { border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.box.ok { background: var(--ok-bg); color: var(--ok); } .box.warn { background: var(--warn-bg); color: var(--warn); }
+.box.bad { background: var(--bad-bg); color: var(--bad); } .box.info { background: var(--info-bg); color: var(--info); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.chip b { font-weight: 700; }
+.law { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+
+/* ---------- 02 ИИН ---------- */
+.iin-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.iin-row input { flex: 1 1 220px; font: 600 20px/1 var(--font-display); letter-spacing: .12em; }
+.digits { display: flex; gap: 4px; flex-wrap: wrap; }
+.digits span { width: 30px; height: 38px; display: grid; place-items: center; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font: 700 15px var(--font-display); position: relative; }
+.digits span.g1 { background: var(--info-bg); border-color: transparent; } .digits span.g2 { background: var(--warn-bg); border-color: transparent; }
+.digits span.g3 { background: var(--surface); } .digits span.g4 { background: var(--yellow); color: var(--ink); border-color: transparent; }
+.digits span.badc { background: var(--bad); color: #fff; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+/* ---------- 03 мастер ---------- */
+.wiz { display: grid; gap: 14px; align-content: start; }
+.wiz-q { font: 700 17px/1.35 var(--font-body); }
+.wiz-a { display: grid; gap: 8px; }
+.wiz-a button { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 12px 14px; cursor: pointer; font-weight: 500; transition: border-color .15s, transform .15s; }
+.wiz-a button:hover { border-color: var(--accent); transform: translateX(3px); }
+.path { list-style: none; margin: 0; padding: 0; display: grid; }
+.path li { position: relative; padding: 0 0 14px 30px; font-size: 14px; }
+.path li::before { content: ""; position: absolute; left: 6px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+  animation: pop .35s ease-out both; }
+.path li::after { content: ""; position: absolute; left: 12px; top: 20px; bottom: -2px; width: 2px; background: var(--accent); transform-origin: top; animation: grow .45s .15s ease-out both; }
+.path li:last-child::after { display: none; }
+.path li.final::before { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent); }
+.path li small { display: block; color: var(--muted); }
+.path li b { display: block; }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.25); } to { transform: scale(1); } }
+.verdict { border: 2px solid var(--ok); border-radius: 14px; padding: 14px 16px; background: var(--ok-bg); display: grid; gap: 6px; animation: rise .4s ease-out both; }
+.verdict h3 { font: 700 18px/1.25 var(--font-display); color: var(--ok); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 04 документ ---------- */
+.paper { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 26px 24px; font: 15px/1.6 var(--font-doc); white-space: pre-wrap; min-height: 320px; max-height: 620px; overflow: auto;
+  box-shadow: 0 2px 0 var(--line), 0 12px 30px rgba(0,0,0,.08); }
+.paper.typing::after { content: "▍"; animation: blink 1s steps(1) infinite; color: var(--accent); }
+@keyframes blink { 50% { opacity: 0; } }
+fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; margin: 0; display: grid; gap: 10px; }
+legend { font-size: 13px; font-weight: 700; color: var(--muted); padding: 0 6px; }
+
+/* ---------- 05 риски ---------- */
+.marked { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 14.5px; max-height: 420px; overflow: auto; }
+mark.r { background: transparent; color: inherit; border-radius: 4px; padding: 0 1px; background-image: linear-gradient(var(--hl), var(--hl)); background-repeat: no-repeat; background-size: 0% 100%;
+  animation: sweep .5s ease-out forwards; animation-delay: calc(var(--i) * .35s); cursor: help; }
+mark.r.high { --hl: color-mix(in srgb, var(--bad) 32%, transparent); } mark.r.mid { --hl: color-mix(in srgb, var(--warn) 34%, transparent); } mark.r.low { --hl: color-mix(in srgb, var(--info) 26%, transparent); }
+@keyframes sweep { to { background-size: 100% 100%; } }
+.risk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.risk-list li { border-left: 4px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 12px; font-size: 14px; opacity: 0; animation: rise .35s ease-out forwards; animation-delay: calc(var(--i) * .35s); }
+.risk-list li.high { border-color: var(--bad); } .risk-list li.mid { border-color: var(--warn); } .risk-list li.low { border-color: var(--info); } .risk-list li.miss { border-color: var(--muted); border-left-style: dashed; }
+.risk-list b { display: block; }
+.score { display: flex; gap: 8px; flex-wrap: wrap; }
+.score .chip.high { background: var(--bad-bg); color: var(--bad); border-color: transparent; } .score .chip.mid { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.score .chip.low { background: var(--info-bg); color: var(--info); border-color: transparent; }
+
+/* ---------- 06 сравнение ---------- */
+.diff-out { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 15px; line-height: 1.7; }
+.diff-out ins { background: var(--ok-bg); color: var(--ok); text-decoration: none; border-radius: 4px; padding: 1px 2px; animation: fadein .5s ease-out both; }
+.diff-out del { background: var(--bad-bg); color: var(--bad); border-radius: 4px; padding: 1px 2px; animation: fadein .5s ease-out both; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 07 обезличивание ---------- */
+.redacted { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 14.5px; line-height: 1.8; max-height: 420px; overflow: auto; }
+.rd { position: relative; display: inline-block; white-space: nowrap; max-width: 100%; line-height: 1.35; border-radius: 3px; }
+.rd::after { content: attr(data-cat); position: absolute; inset: -1px -2px; background: #111; color: #ffd60a; font: 700 10px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: center; border-radius: 3px; transform: scaleX(0); transform-origin: left; overflow: hidden; white-space: nowrap;
+  animation: redact .38s ease-in forwards; animation-delay: calc(var(--i) * .28s + .2s); }
+@keyframes redact { to { transform: scaleX(1); } }
+.redacted.peek .rd::after { opacity: .18; transition: opacity .3s; }
+
+/* ---------- 08 журнал ---------- */
+.journal { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.jr { display: grid; grid-template-columns: 6px 1fr auto; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 10px 0; overflow: hidden; }
+.jr .bar { align-self: stretch; background: var(--ok); }
+.jr.soon .bar { background: var(--warn); } .jr.over .bar { background: var(--bad); } .jr.done .bar { background: var(--line); }
+.jr.done .jt { text-decoration: line-through; color: var(--muted); }
+.jr .jt { font-weight: 600; }
+.jr .jm { font-size: 13px; color: var(--muted); }
+.jr .left { font: 700 13px var(--font-display); padding: 5px 9px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); white-space: nowrap; }
+.jr.soon .left { background: var(--warn-bg); color: var(--warn); } .jr.over .left { background: var(--bad-bg); color: var(--bad); animation: pulse 1.6s ease-in-out infinite; }
+.jr.done .left { background: var(--surface-2); color: var(--muted); animation: none; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--bad) 18%, transparent); } }
+.jr .acts { display: flex; gap: 4px; align-items: center; }
+.icon-btn { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; display: grid; place-items: center; font-size: 15px; }
+.icon-btn:hover { border-color: var(--accent); }
+
+/* ---------- 09 глоссарий ---------- */
+.gl-tools { display: grid; gap: 10px; }
+.gl-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.term { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; animation: rise .3s ease-out both; }
+.term .ru { font-weight: 700; } .term .kz { color: var(--accent); font-weight: 600; } .term .d { font-size: 13.5px; color: var(--muted); }
+.term .b { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.term mark { background: var(--yellow); color: var(--ink); border-radius: 3px; padding: 0 1px; }
+.filter { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13.5px; }
+.filter[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+/* ---------- 10 карточки ---------- */
+.cards-wrap { display: grid; gap: 14px; justify-items: center; }
+.flip { width: min(100%, 460px); height: 250px; perspective: 1200px; cursor: pointer; border: 0; background: none; padding: 0; }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform .7s cubic-bezier(.3,.7,.2,1); transform-style: preserve-3d; }
+.flip.flipped .flip-inner { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 18px; padding: 22px; display: grid; place-content: center; text-align: center; gap: 10px; box-shadow: var(--shadow); }
+.face.front { background: var(--accent); color: var(--accent-fg); }
+.face.back { background: var(--surface); border: 2px solid var(--accent); transform: rotateY(180deg); }
+.face .big { font: 800 clamp(20px, 3vw, 28px)/1.2 var(--font-display); }
+.face .hint { font-size: 13px; opacity: .8; }
+.face .kzw { font: 700 22px/1.2 var(--font-display); color: var(--accent); }
+.face .def { font-size: 14.5px; color: var(--muted); }
+.progress { width: min(100%, 460px); height: 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width .6s ease-out; }
+
+/* ---------- 11 процесс ---------- */
+.stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: st; touch-action: none; }
+.stage { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 10px 12px;
+  user-select: none; cursor: grab; transition: background .2s, border-color .2s, box-shadow .2s; position: relative; z-index: 1; }
+.stage::before { counter-increment: st; content: counter(st); font: 800 14px var(--font-display); color: var(--muted); width: 22px; text-align: center; }
+.stage .grip { color: var(--muted); letter-spacing: -2px; font-size: 18px; }
+.stage.dragging { cursor: grabbing; box-shadow: 0 12px 30px rgba(0,0,0,.2); border-color: var(--accent); z-index: 5; transition: none; }
+.stage.ok { background: var(--ok-bg); border-color: var(--ok); } .stage.ok::after { content: "✓"; position: absolute; right: 86px; color: var(--ok); font-weight: 800; }
+.stage.bad { background: var(--bad-bg); border-color: var(--bad); }
+.stage .mv { display: flex; gap: 4px; }
+
+/* ---------- 12 кейсы ---------- */
+.quiz { display: grid; gap: 14px; }
+.qbar { height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.qbar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s ease-out; }
+.qmeta { font-size: 13px; color: var(--muted); font-weight: 600; }
+.qtext { font: 600 17px/1.45 var(--font-body); }
+.qopts { display: grid; gap: 8px; }
+.qopts button { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 12px 14px; cursor: pointer; font-weight: 500; }
+.qopts button:hover:not(:disabled) { border-color: var(--accent); }
+.qopts button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.qopts button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.qopts button:disabled { cursor: default; }
+.big-score { font: 800 clamp(44px, 8vw, 72px)/1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* ---------- Shared animations ---------- */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease-out, transform .7s ease-out; }
+.reveal.in { opacity: 1; transform: none; }
+.shake { animation: shake .45s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); } }
+.flash { animation: flash .8s ease-out; }
+@keyframes flash { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 55%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px;
+  opacity: 0; transition: opacity .25s, transform .25s; z-index: 90; pointer-events: none; }
+.toast.on { opacity: 1; transform: translateX(-50%); }
+footer { color: var(--muted); font-size: 13.5px; display: grid; gap: 8px; padding-top: 6px; }
+footer a { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <div class="eyebrow">Республика Казахстан · ГК · ГПК · Налоговый кодекс</div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить тему">◐ Тема</button>
+    </div>
+    <h1>Гражданское дело <mark>от претензии до апелляции</mark></h1>
+    <p class="lead">Рабочий набор юриста и студента: посчитать цену иска и госпошлину, проверить ИИН, выбрать суд, составить претензию, разобрать договор, не пропустить срок — и закрепить всё на карточках и задачах.</p>
+  </header>
+</div>
+
+<nav class="toc" aria-label="Разделы">
+  <div class="inner">
+    <span class="grp">Практика</span>
+    <a href="#s01"><b>01</b>Цена иска</a><a href="#s02"><b>02</b>ИИН/БИН</a><a href="#s03"><b>03</b>Какой суд</a><a href="#s04"><b>04</b>Документ</a>
+    <a href="#s05"><b>05</b>Риски договора</a><a href="#s06"><b>06</b>Сравнение</a><a href="#s07"><b>07</b>Обезличивание</a><a href="#s08"><b>08</b>Журнал сроков</a>
+    <span class="grp">Учёба</span>
+    <a href="#s09"><b>09</b>Глоссарий</a><a href="#s10"><b>10</b>Карточки</a><a href="#s11"><b>11</b>Собери процесс</a><a href="#s12"><b>12</b>Кейсы</a>
+  </div>
+</nav>
+
+<main class="wrap" style="margin-top:22px">
+  <div class="group-title">Практика</div>
+
+  <!-- 01 -->
+  <section class="tool reveal" id="s01" aria-labelledby="h01">
+    <div class="sec-head"><div class="num">01</div>
+      <h2 id="h01">Цена иска и госпошлина <span class="verb">Считает</span></h2>
+      <p class="how">Долг + проценты по ст. 353 ГК РК или договорная неустойка → цена иска → госпошлина по Налоговому кодексу в тенге и МРП.</p></div>
+    <div class="grid2">
+      <form class="form" id="calcForm" novalidate>
+        <div class="f"><span class="lbl">Истец</span>
+          <div class="seg"><label><input type="radio" name="who" value="fl" checked><span>Физическое лицо</span></label><label><input type="radio" name="who" value="ul"><span>Юридическое лицо</span></label></div></div>
+        <div class="f"><span class="lbl">Вид иска</span>
+          <div class="seg"><label><input type="radio" name="kind" value="prop" checked><span>Имущественный</span></label><label><input type="radio" name="kind" value="nonprop"><span>Неимущественный</span></label><label><input type="radio" name="kind" value="divorce"><span>Расторжение брака</span></label></div></div>
+        <div id="propFields" class="form">
+          <label class="f"><span>Сумма основного долга, ₸</span><input type="number" id="cDebt" min="0" step="0.01" inputmode="decimal" value="1500000"></label>
+          <div class="f"><span class="lbl">Что взыскиваем сверх долга</span>
+            <div class="seg"><label><input type="radio" name="mode" value="none"><span>Только долг</span></label><label><input type="radio" name="mode" value="rate" checked><span>Проценты, ст. 353 ГК</span></label><label><input type="radio" name="mode" value="pct"><span>Неустойка по договору</span></label></div></div>
+          <div class="f2" id="dateFields">
+            <label class="f"><span>Срок оплаты по договору</span><input type="date" id="cDue"></label>
+            <label class="f"><span>Дата расчёта</span><input type="date" id="cTo"></label>
+          </div>
+          <label class="f" id="rateField"><span>Базовая ставка НБ РК, % годовых</span><input type="number" id="cRate" min="0" max="100" step="0.01" value="16.25"></label>
+          <label class="f" id="pctField" hidden><span>Неустойка по договору, % в день</span><input type="number" id="cPct" min="0" max="100" step="0.01" value="0.1"></label>
+        </div>
+        <label class="f"><span>МРП на дату уплаты</span>
+          <select id="cMrp"><option value="4325">2026 — 4 325 ₸</option><option value="3932">2025 — 3 932 ₸</option><option value="3692">2024 — 3 692 ₸</option><option value="3450">2023 — 3 450 ₸</option></select></label>
+        <label class="check"><input type="checkbox" id="cExempt"><span>Истец освобождён от госпошлины (например, потребитель, работник по трудовому спору, взыскание алиментов, вред здоровью)</span></label>
+        <div class="btns"><button class="btn" type="submit">Рассчитать</button><button class="btn ghost" type="button" id="toDoc" disabled>Перенести в документ →</button></div>
+        <p class="err" id="cErr" role="alert"></p>
+      </form>
+      <div class="panel" id="calcOut" aria-live="polite">
+        <div class="placeholder">Заполните форму и нажмите «Рассчитать» — суммы «набегут» здесь.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="tool reveal" id="s02" aria-labelledby="h02">
+    <div class="sec-head"><div class="num">02</div>
+      <h2 id="h02">Проверка ИИН / БИН <span class="verb">Проверяет</span></h2>
+      <p class="how">ИИН и БИН обязательны в иске (ст. 148 ГПК РК). Проверка контрольной цифры ловит опечатку до подачи, а расшифровка показывает дату рождения и пол или тип организации.</p></div>
+    <div class="grid2">
+      <form class="form" id="iinForm" novalidate>
+        <label class="f"><span>12 цифр</span><div class="iin-row"><input type="text" id="iinIn" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="900101300017"><button class="btn" type="submit">Проверить</button></div></label>
+        <div class="btns"><button class="btn ghost small" type="button" data-iin="900101300017">Пример ИИН</button><button class="btn ghost small" type="button" data-iin="050540000125">Пример БИН</button><button class="btn ghost small" type="button" data-iin="900101300018">ИИН с опечаткой</button></div>
+        <p class="note">Алгоритм: цифры 1–11 умножаются на веса 1…11, остаток от деления на 11 — контрольная цифра. Если остаток 10 — пересчёт с весами 3…11, 1, 2.</p>
+      </form>
+      <div class="panel" id="iinOut" aria-live="polite"><div class="placeholder">Введите номер — разберём его по разрядам.</div></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="tool reveal" id="s03" aria-labelledby="h03">
+    <div class="sec-head"><div class="num">03</div>
+      <h2 id="h03">В какой суд подавать? <span class="verb">Ведёт по вопросам</span></h2>
+      <p class="how">Ответьте на 2–4 вопроса — мастер определит вид суда и территориальную подсудность по ст. 26–32 ГПК РК.</p></div>
+    <div class="grid2">
+      <div class="wiz" id="wiz"></div>
+      <div class="panel"><div class="lbl">Ваш путь</div><ol class="path" id="wizPath"></ol><div id="wizVerdict"></div>
+        <div class="btns"><button class="btn ghost small" type="button" id="wizBack">← Назад</button><button class="btn ghost small" type="button" id="wizReset">Начать заново</button></div></div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="tool reveal" id="s04" aria-labelledby="h04">
+    <div class="sec-head"><div class="num">04</div>
+      <h2 id="h04">Конструктор претензии и иска <span class="verb">Создаёт документ</span></h2>
+      <p class="how">Заполните поля — получите текст претензии или искового заявления о взыскании долга со структурой по ст. 148 ГПК РК. Суммы можно перенести из калькулятора.</p></div>
+    <div class="grid2 wide-left">
+      <form class="form" id="docForm" novalidate>
+        <div class="seg"><label><input type="radio" name="dtype" value="claim" checked><span>Претензия</span></label><label><input type="radio" name="dtype" value="suit"><span>Исковое заявление</span></label></div>
+        <label class="f suit-only" hidden><span>Суд</span><input type="text" id="dCourt" placeholder="Районный суд № 2 Алмалинского района г. Алматы"></label>
+        <fieldset><legend>Истец (кредитор)</legend>
+          <label class="f"><span>ФИО или наименование *</span><input type="text" id="dP1" required></label>
+          <div class="f2"><label class="f"><span>ИИН / БИН *</span><input type="text" id="dP1i" inputmode="numeric" required></label><label class="f"><span>Телефон, e-mail</span><input type="text" id="dP1c"></label></div>
+          <label class="f"><span>Адрес *</span><input type="text" id="dP1a" required></label>
+        </fieldset>
+        <fieldset><legend>Ответчик (должник)</legend>
+          <label class="f"><span>ФИО или наименование *</span><input type="text" id="dP2" required></label>
+          <div class="f2"><label class="f"><span>ИИН / БИН (если известен)</span><input type="text" id="dP2i" inputmode="numeric"></label><label class="f"><span>Адрес *</span><input type="text" id="dP2a" required></label></div>
+        </fieldset>
+        <fieldset><legend>Требование</legend>
+          <label class="f"><span>Основание долга *</span><input type="text" id="dBasis" placeholder="договор займа № 5 от 10.01.2026" required></label>
+          <div class="f2"><label class="f"><span>Основной долг, ₸ *</span><input type="number" id="dDebt" min="0" step="0.01" required></label><label class="f"><span>Неустойка / проценты, ₸</span><input type="number" id="dPen" min="0" step="0.01"></label></div>
+          <div class="f2"><label class="f claim-only"><span>Срок на добровольную оплату, дней</span><input type="number" id="dDays" min="1" value="10"></label><label class="f suit-only" hidden><span>Госпошлина, ₸</span><input type="number" id="dFee" min="0" step="0.01"></label></div>
+          <label class="f"><span>Обстоятельства (необязательно)</span><textarea id="dFacts" rows="3" style="min-height:80px" placeholder="Когда и как передавались деньги, что ответил должник…"></textarea></label>
+        </fieldset>
+        <fieldset class="suit-only" hidden><legend>Приложения</legend><div id="dAtt" class="form" style="gap:6px"></div></fieldset>
+        <div class="btns"><button class="btn" type="submit">Составить</button><button class="btn ghost" type="button" id="docSample">Заполнить примером</button></div>
+        <p class="err" id="dErr" role="alert"></p>
+      </form>
+      <div class="form">
+        <div class="paper" id="docOut" aria-live="polite">Здесь появится документ.</div>
+        <div class="btns"><button class="btn small" type="button" id="docCopy" disabled>Копировать</button><button class="btn ghost small" type="button" id="docDl" disabled>Скачать .txt</button><button class="btn ghost small" type="button" id="docSkip" hidden>Показать сразу</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="tool reveal" id="s05" aria-labelledby="h05">
+    <div class="sec-head"><div class="num">05</div>
+      <h2 id="h05">Рискованные условия в договоре <span class="verb">Анализирует текст</span></h2>
+      <p class="how">Вставьте текст договора — инструмент подсветит опасные формулировки, объяснит риск и найдёт пропущенные разделы.</p></div>
+    <form class="form" id="riskForm" novalidate>
+      <textarea id="riskIn" rows="7" placeholder="Вставьте текст договора…"></textarea>
+      <div class="btns"><button class="btn" type="submit">Проверить договор</button><button class="btn ghost" type="button" id="riskSample">Вставить пример</button><button class="btn ghost" type="button" id="riskClear">Очистить</button></div>
+      <p class="err" id="rErr" role="alert"></p>
+    </form>
+    <div id="riskOut" hidden>
+      <div class="score" id="riskScore"></div>
+      <div class="grid2" style="margin-top:12px"><div class="marked" id="riskMarked"></div><ul class="risk-list" id="riskList"></ul></div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="tool reveal" id="s06" aria-labelledby="h06">
+    <div class="sec-head"><div class="num">06</div>
+      <h2 id="h06">Сравнение редакций <span class="verb">Сравнивает</span></h2>
+      <p class="how">Две версии пункта договора или нормы закона: что добавили — зелёным, что удалили — красным зачёркнутым.</p></div>
+    <form class="form" id="diffForm" novalidate>
+      <div class="grid2">
+        <label class="f"><span>Редакция 1 (было)</span><textarea id="diffA" rows="5"></textarea></label>
+        <label class="f"><span>Редакция 2 (стало)</span><textarea id="diffB" rows="5"></textarea></label>
+      </div>
+      <div class="btns"><button class="btn" type="submit">Сравнить</button><button class="btn ghost" type="button" id="diffSample">Пример: пункт о неустойке</button><button class="btn ghost" type="button" id="diffSwap">⇄ Поменять местами</button></div>
+      <p class="err" id="fErr" role="alert"></p>
+    </form>
+    <div id="diffOutWrap" hidden><div class="chips" id="diffStats"></div><div class="diff-out" id="diffOut" style="margin-top:10px"></div></div>
+  </section>
+
+  <!-- 07 -->
+  <section class="tool reveal" id="s07" aria-labelledby="h07">
+    <div class="sec-head"><div class="num">07</div>
+      <h2 id="h07">Обезличивание текста <span class="verb">Скрывает данные</span></h2>
+      <p class="how">Перед тем как показать решение суда или проект документа коллегам, уберите ИИН, телефоны, e-mail, счета, адреса и имена.</p></div>
+    <div class="grid2">
+      <form class="form" id="anonForm" novalidate>
+        <textarea id="anonIn" rows="9" placeholder="Вставьте текст…"></textarea>
+        <label class="f"><span>Скрыть также эти имена (через запятую, падежи учитываются)</span><input type="text" id="anonNames" placeholder="Серикова Динара, Иванова Мария"></label>
+        <div class="btns"><button class="btn" type="submit">Обезличить</button><button class="btn ghost" type="button" id="anonSample">Вставить пример</button></div>
+        <p class="err" id="aErr" role="alert"></p>
+      </form>
+      <div class="panel" id="anonPanel">
+        <div class="placeholder" id="anonPh">Нажмите «Обезличить» — чёрные плашки по очереди закроют личные данные.</div>
+        <div id="anonRes" hidden>
+          <div class="chips" id="anonCounts"></div>
+          <div class="redacted" id="anonOut" style="margin-top:10px"></div>
+          <div class="btns" style="margin-top:10px"><button class="btn small" type="button" id="anonCopy">Копировать обезличенный текст</button><button class="btn ghost small" type="button" id="anonPeek" aria-pressed="false">Подсмотреть, что скрыто</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="tool reveal" id="s08" aria-labelledby="h08">
+    <div class="sec-head"><div class="num">08</div>
+      <h2 id="h08">Журнал процессуальных сроков <span class="verb">Сохраняет и сортирует</span></h2>
+      <p class="how">Добавьте дело и событие — срок посчитается сам, с переносом с выходных и праздников РК. Журнал хранится в браузере и не пропадёт после перезагрузки.</p></div>
+    <div class="grid2">
+      <form class="form" id="jForm" novalidate>
+        <label class="f"><span>Дело</span><input type="text" id="jCase" placeholder="Ахметов к ТОО «Бета», № 7511-26-00-2/123"></label>
+        <label class="f"><span>Что отслеживаем</span><select id="jType"></select></label>
+        <div class="f2"><label class="f"><span id="jBaseLbl">Дата</span><input type="date" id="jBase"></label><label class="f" id="jDaysF" hidden><span>Дней на ответ</span><input type="number" id="jDays" min="1" value="10"></label></div>
+        <p class="note" id="jPreview">Выберите дату — здесь появится срок.</p>
+        <div class="btns"><button class="btn" type="submit">Добавить в журнал</button><button class="btn ghost small" type="button" id="jDemo">Добавить примеры</button></div>
+        <p class="err" id="jErr" role="alert"></p>
+      </form>
+      <div class="form">
+        <div class="btns" style="justify-content:space-between">
+          <div class="seg" role="radiogroup" aria-label="Сортировка"><label><input type="radio" name="jsort" value="due" checked><span>По сроку</span></label><label><input type="radio" name="jsort" value="added"><span>По добавлению</span></label><label><input type="radio" name="jsort" value="name"><span>По делу</span></label></div>
+          <div class="btns"><button class="btn ghost small" type="button" id="jCsv">CSV</button><button class="btn ghost small" type="button" id="jClean">Убрать выполненные</button></div>
+        </div>
+        <ul class="journal" id="jList"></ul>
+        <div class="placeholder" id="jEmpty">Журнал пуст. Добавьте первое дело.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="group-title">Учёба</div>
+
+  <!-- 09 -->
+  <section class="tool reveal" id="s09" aria-labelledby="h09">
+    <div class="sec-head"><div class="num">09</div>
+      <h2 id="h09">Глоссарий RU / KZ <span class="verb">Ищет</span></h2>
+      <p class="how">Процессуальные термины на русском и казахском: поиск по обоим языкам и определению, фильтр по отрасли.</p></div>
+    <div class="gl-tools">
+      <input type="search" id="glQ" placeholder="Например: истец, жауапкер, неустойка…" aria-label="Поиск по глоссарию">
+      <div class="chips" id="glF"></div>
+      <div class="qmeta" id="glCount"></div>
+    </div>
+    <div class="gl-list" id="glList"></div>
+  </section>
+
+  <!-- 10 -->
+  <section class="tool reveal" id="s10" aria-labelledby="h10">
+    <div class="sec-head"><div class="num">10</div>
+      <h2 id="h10">Карточки «Знаю / Повторить» <span class="verb">Тренирует память</span></h2>
+      <p class="how">Нажмите на карточку — она перевернётся. «Знаю» убирает карточку из колоды, «Повторить» отправляет её в конец. Прогресс сохраняется.</p></div>
+    <div class="cards-wrap">
+      <div class="seg"><label><input type="radio" name="cdir" value="ru" checked><span>RU → KZ</span></label><label><input type="radio" name="cdir" value="kz"><span>KZ → RU</span></label></div>
+      <div class="progress" aria-hidden="true"><i id="cBar"></i></div>
+      <div class="qmeta" id="cCount"></div>
+      <button class="flip" id="card" type="button" aria-label="Перевернуть карточку">
+        <div class="flip-inner"><div class="face front" id="cFront"></div><div class="face back" id="cBack"></div></div>
+      </button>
+      <div class="btns"><button class="btn ghost" type="button" id="cAgain">↻ Повторить</button><button class="btn" type="button" id="cKnow">✓ Знаю</button></div>
+      <div class="btns"><button class="btn ghost small" type="button" id="cShuffle">Перемешать</button><button class="btn ghost small" type="button" id="cReset">Сбросить прогресс</button></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="tool reveal" id="s11" aria-labelledby="h11">
+    <div class="sec-head"><div class="num">11</div>
+      <h2 id="h11">Собери гражданский процесс <span class="verb">Упорядочивает</span></h2>
+      <p class="how">Перетащите стадии мышью или пальцем (или стрелками ↑↓) в правильном порядке и нажмите «Проверить».</p></div>
+    <ol class="stages" id="stList"></ol>
+    <div class="btns"><button class="btn" type="button" id="stCheck">Проверить</button><button class="btn ghost" type="button" id="stShuffle">Перемешать</button><span class="qmeta" id="stRes"></span></div>
+  </section>
+
+  <!-- 12 -->
+  <section class="tool reveal" id="s12" aria-labelledby="h12">
+    <div class="sec-head"><div class="num">12</div>
+      <h2 id="h12">Задачи-кейсы <span class="verb">Тестирует</span></h2>
+      <p class="how">10 ситуаций по ГК и ГПК РК. После каждого ответа — разбор со ссылкой на статью. 80 % и выше — праздник.</p></div>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <footer>
+    <p><b>Оговорка.</b> Инструмент учебный и не заменяет консультацию юриста. Нормы сверены по открытым источникам на 03.12.2026: ГК РК (ст. 178, 297, 353), ГПК РК (ст. 24, 26, 27, 29–32, 148, 403), Налоговый кодекс РК 2026 (госпошлина в судах), МРП 2026 — 4 325 ₸, базовая ставка НБ РК — по последнему найденному решению (16,25 %). Перед подачей документов сверьте редакции на <a href="https://adilet.zan.kz" target="_blank" rel="noopener">adilet.zan.kz</a> и ставку на <a href="https://nationalbank.kz" target="_blank" rel="noopener">nationalbank.kz</a>.</p>
+    <p>Перенос сроков учитывает выходные, праздники РК и перенос выходного при совпадении праздника с субботой или воскресеньем; разовые переносы рабочих дней по постановлению Правительства не учитываются. Дата Курбан айта — по календарю ДУМК.</p>
+  </footer>
+</main>
+<script>
+/* ===================== ДАННЫЕ (нормы сверены по открытым источникам на 03.12.2026) ===================== */
+const DATA = {
+  mrp: { 2023: 3450, 2024: 3692, 2025: 3932, 2026: 4325 },
+  baseRate: 16.25,
+
+  /* Праздники РК. fixed — переносятся, если выпали на выходной; religious — без переноса. */
+  holidays: {
+    fixed: { '01-01': 'Новый год', '01-02': 'Новый год', '03-08': 'Международный женский день',
+      '03-21': 'Наурыз мейрамы', '03-22': 'Наурыз мейрамы', '03-23': 'Наурыз мейрамы',
+      '05-01': 'Праздник единства народа Казахстана', '05-07': 'День защитника Отечества', '05-09': 'День Победы',
+      '07-06': 'День столицы', '08-30': 'День Конституции', '10-25': 'День Республики', '12-16': 'День Независимости' },
+    religious: { '01-07': 'Рождество Христово', '2024-06-16': 'Курбан айт', '2025-06-06': 'Курбан айт',
+      '2026-05-27': 'Курбан айт', '2027-05-16': 'Курбан айт' }
+  },
+
+  /* Виды сроков для журнала */
+  terms: {
+    appeal: { label: 'Апелляционная жалоба', base: 'Дата решения в окончательной форме', add: { months: 1 }, law: 'ч. 3 ст. 403 ГПК РК — 1 месяц' },
+    cass:   { label: 'Кассационная жалоба', base: 'Дата вступления в силу акта апелляции', add: { months: 6 }, law: 'ГПК РК — 6 месяцев со дня вступления в силу' },
+    limit:  { label: 'Исковая давность', base: 'Дата, когда узнал о нарушении права', add: { years: 3 }, law: 'ст. 178 ГК РК — 3 года' },
+    claim:  { label: 'Ответ на претензию', base: 'Дата получения претензии', add: { days: 10 }, law: 'срок из претензии или договора', days: true },
+    custom: { label: 'Своё событие', base: 'Дата события (срок)', add: null, law: 'дата задаётся вручную' }
+  },
+
+  /* Рискованные условия договора */
+  risks: [
+    { id: 'onesided', re: /в\s+одностороннем\s+порядке/gi, level: 'high', title: 'Одностороннее изменение или отказ',
+      why: 'Проверьте, у кого это право. Если только у контрагента, он может менять условия без вашего согласия.' },
+    { id: 'nonrefund', re: /(не\s+подлежит\s+возврату|не\s+возвращается|без\s+возврата|невозвратн[а-яё]*)/gi, level: 'high', title: 'Невозвратный платёж',
+      why: 'Деньги могут не вернуть даже при отказе от договора. Уточните, за что именно удерживается сумма.' },
+    { id: 'penalty', re: /(\d+(?:[.,]\d+)?)\s*%[^.;\n]{0,60}?за\s+каждый\s+(?:день|календарный\s+день)/gi, level: 'calc', title: 'Неустойка за каждый день',
+      why: 'Высокая дневная пеня быстро превышает сам долг. Суд может уменьшить чрезмерную неустойку (ст. 297 ГК РК).' },
+    { id: 'noliab', re: /не\s+нес[её]т\s+ответственност[а-яё]*|освобождается\s+от\s+ответственност[а-яё]*/gi, level: 'high', title: 'Исключение ответственности',
+      why: 'Контрагент снимает с себя ответственность. Проверьте, за что именно, и нет ли такого же права у вас.' },
+    { id: 'waiver', re: /отказывается\s+от\s+(?:права\s+на\s+)?(?:предъявлени[а-яё]+\s+)?(?:претензи[а-яё]*|иск[а-яё]*|обращени[а-яё]+\s+в\s+суд)/gi, level: 'high', title: 'Отказ от права на суд или претензию',
+      why: 'Отказ от права на обращение в суд недействителен по закону, но такое условие — сигнал о недобросовестности.' },
+    { id: 'discretion', re: /по\s+(?:своему|собственному)\s+усмотрению/gi, level: 'mid', title: 'Решение «по своему усмотрению»',
+      why: 'Одна сторона решает без критериев. Попросите прописать условия, при которых это право возникает.' },
+    { id: 'prolong', re: /(автоматически\s+продлева[а-яё]*|автоматическ[а-яё]+\s+пролонгаци[а-яё]*|считается\s+продл[её]нн[а-яё]*|пролонгиру[а-яё]*)/gi, level: 'mid', title: 'Автопродление',
+      why: 'Договор продлится сам, если вовремя не отказаться. Отметьте дату уведомления об отказе в журнале сроков.' },
+    { id: 'prepay', re: /(100\s*%\s*предоплат[а-яё]*|предоплат[а-яё]*\s+в\s+размере\s+100\s*%|полн[а-яё]+\s+предоплат[а-яё]*)/gi, level: 'mid', title: 'Полная предоплата',
+      why: 'Весь риск неисполнения на вас. Предложите поэтапную оплату или оплату после приёмки.' },
+    { id: 'assign', re: /(?:уступ[а-яё]*|переда[а-яё]*)\s+(?:сво[а-яё]+\s+)?прав[а-яё]*(?:\s+[а-яё]+){0,2}\s+треть[а-яё]+\s+лиц[а-яё]*/gi, level: 'mid', title: 'Уступка права требования',
+      why: 'Долг могут передать коллекторам или другой компании. Проверьте, нужно ли ваше согласие.' },
+    { id: 'venue', re: /по\s+месту\s+нахождения\s+(?:исполнителя|продавца|поставщика|займодателя|кредитора|арендодателя|банка|подрядчика)/gi, level: 'mid', title: 'Подсудность в пользу контрагента',
+      why: 'Договорная подсудность (ст. 32 ГПК РК) может обязать вас судиться в чужом городе. Потребитель вправе выбрать суд по месту своего жительства (ч. 9 ст. 30 ГПК РК).' },
+    { id: 'arbitr', re: /(арбитраж[а-яё]*|третейск[а-яё]+)/gi, level: 'low', title: 'Арбитражная оговорка',
+      why: 'Спор пойдёт не в государственный суд, а в арбитраж. Его решение окончательное, отменить его сложнее.' },
+    { id: 'foreign', re: /(прав[а-яё]*\s+(?:Англии|Великобритании|Российской\s+Федерации|Швейцарии|штата\s+[А-ЯЁ][а-яё-]+)|английск[а-яё]+\s+прав[а-яё]*)/gi, level: 'mid', title: 'Иностранное право',
+      why: 'Спор будут решать по праву другой страны, и нормы ГК РК могут не применяться. Нужен юрист с опытом в этом праве.' }
+  ],
+  missing: [
+    { id: 'force', re: /(форс-?мажор|непреодолим[а-яё]+\s+сил)/i, title: 'Нет условия о форс-мажоре', why: 'Неясно, кто отвечает при обстоятельствах непреодолимой силы.' },
+    { id: 'dispute', re: /(разрешени[а-яё]+\s+спор|споры[^.]{0,60}разреша|претензионн)/i, title: 'Нет порядка разрешения споров', why: 'Не указаны претензионный порядок и суд, а это влияет на подсудность и сроки.' },
+    { id: 'term', re: /(срок\s+действия|действует\s+до|вступает\s+в\s+силу|до\s+полного\s+исполнения)/i, title: 'Не указан срок действия', why: 'Без срока сложно понять, когда обязательства прекращаются.' },
+    { id: 'price', re: /(цена|стоимост|сумма\s+договора|размер\s+оплаты)/i, title: 'Не указана цена', why: 'Цена — существенное условие для многих договоров.' }
+  ],
+
+  /* Мастер подсудности */
+  wizard: {
+    start: { q: 'Кто участвует в споре?', a: [
+      { t: 'Хотя бы одна сторона — гражданин', court: 'Районный (городской) суд', courtLaw: 'ст. 26 ГПК РК', next: 'realty' },
+      { t: 'Только ИП и (или) юрлица либо корпоративный спор', court: 'Специализированный межрайонный экономический суд (СМЭС)', courtLaw: 'ст. 27 ГПК РК', next: 'realty' },
+      { t: 'Спор с госорганом: оспариваю его решение или действие', end: { title: 'Административный суд', text: 'Это публично-правовой спор. Он рассматривается не в гражданском процессе, а специализированным административным судом по правилам АППК РК.', law: 'АППК РК' } }
+    ]},
+    realty: { q: 'Спор о правах на недвижимость (земля, дом, квартира) или об освобождении имущества от ареста?', a: [
+      { t: 'Да', end: { title: 'По месту нахождения объекта', text: 'Исключительная подсудность: иск подаётся в суд по месту нахождения недвижимости. Договором её изменить нельзя.', law: 'ч. 1 ст. 31 ГПК РК' } },
+      { t: 'Нет', next: 'clause' }
+    ]},
+    clause: { q: 'Что сказано в договоре о том, где решать спор?', a: [
+      { t: 'Указан конкретный суд', end: { title: 'Суд, указанный в договоре', text: 'Стороны вправе своим соглашением изменить территориальную подсудность (договорная подсудность), но не исключительную.', law: 'ст. 32 ГПК РК' } },
+      { t: 'Арбитраж или медиация', end: { title: 'Арбитраж или медиация', text: 'По письменному соглашению сторон спор можно передать в медиацию, партисипативную процедуру, арбитраж или суд МФЦА, если закон этого не запрещает.', law: 'ст. 24 ГПК РК' } },
+      { t: 'Ничего не сказано / договора нет', next: 'category' }
+    ]},
+    category: { q: 'О чём иск?', a: [
+      { t: 'Защита прав потребителя', end: { title: 'На выбор истца', text: 'По месту жительства истца, по месту заключения или исполнения договора либо по месту нахождения ответчика.', law: 'ч. 9 ст. 30 ГПК РК' } },
+      { t: 'Вред здоровью или смерть кормильца', end: { title: 'На выбор истца', text: 'По месту жительства истца или месту причинения вреда, а также по общему правилу — по месту ответчика.', law: 'ст. 30 ГПК РК' } },
+      { t: 'Иск к организации из деятельности её филиала', end: { title: 'На выбор истца', text: 'По месту нахождения филиала или представительства либо по месту нахождения самой организации.', law: 'ст. 30 ГПК РК' } },
+      { t: 'Долг, договор, убытки — другое', end: { title: 'По месту ответчика', text: 'Общее правило: иск предъявляется по месту жительства ответчика-гражданина или по месту нахождения ответчика-организации.', law: 'ст. 29 ГПК РК' } }
+    ]}
+  },
+
+  /* Глоссарий RU / KZ */
+  branches: { process: 'Гражданский процесс', civil: 'Гражданское право', exec: 'Исполнение решений', family: 'Семейное право' },
+  glossary: [
+    { ru: 'Истец', kz: 'Талап қоюшы', b: 'process', d: 'Лицо, которое обращается в суд за защитой нарушенного или оспариваемого права.' },
+    { ru: 'Ответчик', kz: 'Жауапкер', b: 'process', d: 'Лицо, к которому предъявлено исковое требование.' },
+    { ru: 'Исковое заявление', kz: 'Талап арыз', b: 'process', d: 'Письменное обращение истца в суд первой инстанции. Его форма и содержание — ст. 148 ГПК РК.' },
+    { ru: 'Подсудность', kz: 'Соттылық', b: 'process', d: 'Правила о том, какой суд и в каком месте рассматривает дело (ст. 26–32 ГПК РК).' },
+    { ru: 'Судебное решение', kz: 'Сот шешімі', b: 'process', d: 'Судебный акт суда первой инстанции, которым дело разрешается по существу.' },
+    { ru: 'Определение суда', kz: 'Сот ұйғарымы', b: 'process', d: 'Судебный акт по процессуальным вопросам, который не разрешает дело по существу.' },
+    { ru: 'Апелляционная жалоба', kz: 'Апелляциялық шағым', b: 'process', d: 'Обжалование решения, не вступившего в силу. Подаётся через суд, вынесший решение, в течение месяца (ч. 3 ст. 403 ГПК РК).' },
+    { ru: 'Кассационная жалоба', kz: 'Кассациялық шағым', b: 'process', d: 'Обжалование судебного акта, вступившего в законную силу, в суд кассационной инстанции.' },
+    { ru: 'Частная жалоба', kz: 'Жеке шағым', b: 'process', d: 'Жалоба на определение суда первой инстанции, подаваемая отдельно от решения.' },
+    { ru: 'Третье лицо', kz: 'Үшінші тұлға', b: 'process', d: 'Участник процесса, на чьи права или обязанности может повлиять решение по делу.' },
+    { ru: 'Представитель', kz: 'Өкіл', b: 'process', d: 'Лицо, которое ведёт дело в суде от имени стороны на основании доверенности или закона.' },
+    { ru: 'Доверенность', kz: 'Сенімхат', b: 'civil', d: 'Письменное уполномочие одного лица другому для представительства перед третьими лицами.' },
+    { ru: 'Доказательства', kz: 'Дәлелдемелер', b: 'process', d: 'Полученные законным путём фактические данные, на основе которых суд устанавливает обстоятельства дела.' },
+    { ru: 'Свидетель', kz: 'Куә', b: 'process', d: 'Лицо, которому известны сведения об обстоятельствах, имеющих значение для дела.' },
+    { ru: 'Мировое соглашение', kz: 'Татуласу келісімі', b: 'process', d: 'Соглашение сторон об урегулировании спора на взаимных уступках, которое утверждает суд.' },
+    { ru: 'Медиация', kz: 'Медиация', b: 'process', d: 'Урегулирование спора с помощью независимого посредника — медиатора.' },
+    { ru: 'Государственная пошлина', kz: 'Мемлекеттік баж', b: 'process', d: 'Обязательный платёж за обращение в суд. По имущественному иску считается от цены иска.' },
+    { ru: 'Цена иска', kz: 'Талап қоюдың бағасы', b: 'process', d: 'Денежная оценка имущественного требования. От неё зависит размер госпошлины.' },
+    { ru: 'Судебное заседание', kz: 'Сот отырысы', b: 'process', d: 'Процессуальная форма рассмотрения дела судом с участием сторон.' },
+    { ru: 'Вступление в законную силу', kz: 'Заңды күшіне енуі', b: 'process', d: 'Момент, с которого судебный акт становится обязательным и подлежит исполнению.' },
+    { ru: 'Исковая давность', kz: 'Талап қою мерзімі', b: 'civil', d: 'Срок для защиты права по иску лица, чьё право нарушено. Общий срок — три года (ст. 178 ГК РК).' },
+    { ru: 'Договор', kz: 'Шарт', b: 'civil', d: 'Соглашение двух или нескольких лиц об установлении, изменении или прекращении гражданских прав и обязанностей.' },
+    { ru: 'Сделка', kz: 'Мәміле', b: 'civil', d: 'Действия граждан и юрлиц, направленные на установление, изменение или прекращение гражданских прав и обязанностей.' },
+    { ru: 'Обязательство', kz: 'Міндеттеме', b: 'civil', d: 'Правоотношение, в котором должник обязан совершить в пользу кредитора определённое действие.' },
+    { ru: 'Должник', kz: 'Борышкер', b: 'civil', d: 'Сторона обязательства, которая должна совершить действие в пользу кредитора.' },
+    { ru: 'Кредитор', kz: 'Кредитор', b: 'civil', d: 'Сторона обязательства, которая вправе требовать от должника исполнения.' },
+    { ru: 'Неустойка', kz: 'Тұрақсыздық айыбы', b: 'civil', d: 'Штраф или пеня за неисполнение обязательства. Чрезмерную неустойку суд может уменьшить (ст. 297 ГК РК).' },
+    { ru: 'Убытки', kz: 'Залалдар', b: 'civil', d: 'Расходы, утрата или повреждение имущества, а также неполученные доходы, вызванные нарушением права.' },
+    { ru: 'Залог', kz: 'Кепіл', b: 'civil', d: 'Способ обеспечения обязательства: кредитор может получить удовлетворение из стоимости заложенного имущества.' },
+    { ru: 'Претензия', kz: 'Кінәрат-талап', b: 'civil', d: 'Письменное требование к нарушителю до суда. В ряде споров досудебный порядок обязателен.' },
+    { ru: 'Юридическое лицо', kz: 'Заңды тұлға', b: 'civil', d: 'Организация с обособленным имуществом, которая отвечает им по своим обязательствам и выступает в суде от своего имени.' },
+    { ru: 'Индивидуальный предприниматель', kz: 'Дара кәсіпкер', b: 'civil', d: 'Гражданин, занимающийся предпринимательством без образования юридического лица.' },
+    { ru: 'Право собственности', kz: 'Меншік құқығы', b: 'civil', d: 'Право владеть, пользоваться и распоряжаться своим имуществом.' },
+    { ru: 'Наследство', kz: 'Мұра', b: 'civil', d: 'Имущество умершего, его права и обязанности, переходящие к наследникам.' },
+    { ru: 'Исполнительный лист', kz: 'Атқару парағы', b: 'exec', d: 'Исполнительный документ, который суд выдаёт для принудительного исполнения решения.' },
+    { ru: 'Судебный исполнитель', kz: 'Сот орындаушысы', b: 'exec', d: 'Лицо, которое принудительно исполняет судебные акты. В РК есть государственные и частные исполнители.' },
+    { ru: 'Взыскание', kz: 'Өндіріп алу', b: 'exec', d: 'Принудительное получение денег или имущества с должника на основании исполнительного документа.' },
+    { ru: 'Брак', kz: 'Неке', b: 'family', d: 'Равноправный союз мужчины и женщины, заключённый в установленном законом порядке.' },
+    { ru: 'Алименты', kz: 'Алимент', b: 'family', d: 'Средства на содержание, которые один член семьи обязан выплачивать другому.' },
+    { ru: 'Опека', kz: 'Қорғаншылық', b: 'family', d: 'Форма устройства детей, оставшихся без попечения родителей, и защиты прав недееспособных лиц.' }
+  ],
+
+  /* Задачи-кейсы */
+  quiz: [
+    { q: 'Гражданин узнал о нарушении своего права 10 марта 2023 года. Когда истекает общий срок исковой давности?',
+      a: ['10 марта 2024 года', '10 марта 2026 года', '10 марта 2033 года', 'Срок не ограничен'], c: 1,
+      e: 'Общий срок исковой давности — три года (ст. 178 ГК РК). Срок в годах истекает в то же число последнего года.' },
+    { q: 'Решение суда в окончательной форме вынесено 5 мая. Сколько времени есть на апелляционную жалобу?',
+      a: ['10 рабочих дней', '15 календарных дней', 'Один месяц', 'Три месяца'], c: 2,
+      e: 'Апелляционная жалоба подаётся в течение одного месяца со дня вынесения решения в окончательной форме (ч. 3 ст. 403 ГПК РК).' },
+    { q: 'ТОО «Альфа» из Алматы поставило товар ТОО «Бета» из Караганды и не получило оплату. О подсудности в договоре ничего нет. Куда подавать иск?',
+      a: ['В районный суд Алматы', 'В экономический суд (СМЭС) по месту нахождения «Беты»', 'В Верховный Суд РК', 'В любой суд на выбор истца'], c: 1,
+      e: 'Споры между юрлицами рассматривает специализированный межрайонный экономический суд (ст. 27 ГПК РК). По общему правилу — по месту нахождения ответчика (ст. 29 ГПК РК).' },
+    { q: 'Спор о праве собственности на квартиру в Шымкенте, а ответчик живёт в Астане. Где подавать иск?',
+      a: ['В Астане — по месту ответчика', 'В Шымкенте — по месту нахождения квартиры', 'По месту жительства истца', 'Где указано в договоре'], c: 1,
+      e: 'Иски о правах на недвижимость подаются по месту её нахождения. Это исключительная подсудность (ч. 1 ст. 31 ГПК РК).' },
+    { q: 'Покупатель из Павлодара купил бракованный телефон в интернет-магазине из Алматы. Может ли он подать иск в Павлодаре?',
+      a: ['Нет, только по месту магазина', 'Да, потребитель вправе судиться по месту своего жительства', 'Только с согласия магазина', 'Только через арбитраж'], c: 1,
+      e: 'Иски о защите прав потребителей можно подать по месту жительства истца либо по месту заключения или исполнения договора (ч. 9 ст. 30 ГПК РК).' },
+    { q: 'Гражданин подаёт иск о взыскании 2 000 000 ₸ долга по расписке. Сколько составит госпошлина?',
+      a: ['2 000 ₸', '20 000 ₸', '60 000 ₸', '0,5 МРП'], c: 1,
+      e: 'По имущественным искам физическое лицо платит 1 % от цены иска: 2 000 000 × 1 % = 20 000 ₸. Юрлицо платит 3 %.' },
+    { q: 'Должник не возвращает деньги, а неустойки в договоре нет. Чем определяется размер процентов за пользование чужими деньгами?',
+      a: ['Ставкой, которую назовёт кредитор', 'Базовой ставкой Национального Банка РК', 'Размером МРП', 'Ставкой по депозитам'], c: 1,
+      e: 'Размер определяется базовой ставкой Национального Банка РК, если закон или договор не устанавливает иной размер (ст. 353 ГК РК).' },
+    { q: 'Неустойка по договору (1 % в день) за год просрочки в три раза превысила сам долг. Что может сделать суд?',
+      a: ['Ничего: договор есть договор', 'Уменьшить размер неустойки', 'Увеличить долг', 'Признать договор незаключённым'], c: 1,
+      e: 'Суд вправе уменьшить неустойку, если она чрезмерно велика по сравнению с последствиями нарушения (ст. 297 ГК РК).' },
+    { q: 'Что обязательно указать в исковом заявлении о себе истцу-гражданину?',
+      a: ['ИИН', 'Место работы', 'Семейное положение', 'Номер паспорта'], c: 0,
+      e: 'В иске указываются ФИО, место жительства и индивидуальный идентификационный номер истца (ст. 148 ГПК РК).' },
+    { q: 'Постановление апелляционной инстанции оглашено 1 февраля. В какой срок можно подать кассационную жалобу?',
+      a: ['1 месяц', '3 месяца', '6 месяцев со дня вступления в силу', '1 год'], c: 2,
+      e: 'Акты апелляционной инстанции вступают в силу со дня оглашения. Кассационную жалобу подают в течение шести месяцев с этого дня (ГПК РК, кассационное производство).' }
+  ],
+
+  /* Стадии гражданского процесса (правильный порядок) */
+  stages: [
+    'Претензия: досудебное урегулирование, если оно обязательно',
+    'Подача искового заявления в суд первой инстанции',
+    'Принятие иска к производству',
+    'Подготовка дела к судебному разбирательству',
+    'Судебное разбирательство',
+    'Вынесение решения судом первой инстанции',
+    'Апелляционное обжалование',
+    'Кассационное обжалование'
+  ],
+
+  attachments: ['Копия договора (расписки)', 'Расчёт взыскиваемой суммы', 'Претензия и доказательство её направления',
+    'Квитанция об уплате госпошлины', 'Копия удостоверения личности', 'Доверенность представителя'],
+
+  samples: {
+    contract: 'ДОГОВОР ВОЗМЕЗДНОГО ОКАЗАНИЯ УСЛУГ № 17\n\n1. Исполнитель оказывает Заказчику услуги по ремонту квартиры, а Заказчик оплачивает их.\n2. Стоимость услуг — 1 500 000 тенге. Заказчик вносит 100% предоплату в течение трёх дней с момента подписания.\n3. Исполнитель вправе в одностороннем порядке изменить сроки и стоимость работ, уведомив Заказчика.\n4. Внесённый аванс не подлежит возврату при отказе Заказчика от договора.\n5. За просрочку оплаты Заказчик уплачивает пеню в размере 1% от суммы долга за каждый день просрочки.\n6. Исполнитель не несет ответственности за качество материалов, приобретённых по своему усмотрению.\n7. Договор автоматически продлевается на следующий год, если ни одна сторона не заявит об отказе.\n8. Исполнитель вправе уступить свои права требования третьим лицам без согласия Заказчика.\n9. Споры рассматриваются в суде по месту нахождения Исполнителя.',
+    diffA: '5. За просрочку оплаты Заказчик уплачивает пеню в размере 1% от суммы долга за каждый день просрочки. Исполнитель вправе в одностороннем порядке изменить сроки работ. Споры рассматриваются в суде по месту нахождения Исполнителя.',
+    diffB: '5. За просрочку оплаты Заказчик уплачивает пеню в размере 0,1% от суммы долга за каждый день просрочки, но не более 10% от суммы долга. Изменение сроков работ оформляется дополнительным соглашением сторон. Споры рассматриваются в суде по месту жительства Заказчика.',
+    anon: 'РЕШЕНИЕ\nИменем Республики Казахстан\n\nИстец Ахметов А.Б. (ИИН 900101300017), проживающий по адресу: г. Алматы, ул. Абая, д. 15, кв. 42, тел. +7 (701) 123-45-67, e-mail a.akhmetov@mail.kz, обратился с иском к Сериковой Динаре о взыскании долга.\nОтветчик перечислила часть суммы со счёта KZ12 3456 7890 1234 5678. Свидетель Иванова Мария подтвердила передачу денег. Ответчик предъявила удостоверение личности № 012345678.'
+  }
+};
+/* ===================== ЛОГИКА (без DOM) ===================== */
+const Lex = (() => {
+  const DAY = 864e5;
+  const round2 = x => Math.round(x * 100) / 100;
+  const pad = n => String(n).padStart(2, '0');
+  const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const fmt = d => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const dim = (y, m) => new Date(y, m + 1, 0).getDate();
+  const validDate = d => Object.prototype.toString.call(d) === '[object Date]' && !isNaN(d);
+  const diffDays = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / DAY);
+  const parseISO = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+
+  /* ---------- ИИН / БИН ---------- */
+  function control(n) {
+    const w1 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], w2 = [3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2];
+    let s = 0; for (let i = 0; i < 11; i++) s += n[i] * w1[i];
+    let c = s % 11;
+    if (c === 10) { s = 0; for (let i = 0; i < 11; i++) s += n[i] * w2[i]; c = s % 11; if (c === 10) return -1; }
+    return c;
+  }
+  function checkIIN(raw) {
+    const s = String(raw ?? '').replace(/[\s-]/g, '');
+    if (!s) return { ok: false, reason: 'Введите 12 цифр ИИН или БИН.' };
+    if (/\D/.test(s)) return { ok: false, reason: 'Допустимы только цифры: ИИН и БИН состоят из 12 цифр.' };
+    if (s.length !== 12) return { ok: false, reason: `Нужно ровно 12 цифр, введено ${s.length}.` };
+    const n = [...s].map(Number);
+    const isBIN = n[4] >= 4 && n[4] <= 6;
+    const info = {};
+    let kind;
+    if (isBIN) {
+      kind = 'БИН';
+      const mm = +s.slice(2, 4), yy = +s.slice(0, 2);
+      if (mm < 1 || mm > 12) return { ok: false, kind, reason: `3–4-я цифры БИН — месяц регистрации, а «${s.slice(2, 4)}» не месяц.` };
+      if (n[5] > 3) return { ok: false, kind, reason: '6-я цифра БИН (признак подразделения) должна быть от 0 до 3.' };
+      const nowYY = new Date().getFullYear() % 100;
+      info.reg = `${pad(mm)}.${yy <= nowYY ? 2000 + yy : 1900 + yy}`;
+      info.type = { 4: 'Юридическое лицо — резидент', 5: 'Юридическое лицо — нерезидент', 6: 'ИП, ведущий совместное предпринимательство' }[n[4]];
+      info.attr = ['Головное подразделение', 'Филиал', 'Представительство', 'Крестьянское (фермерское) хозяйство'][n[5]];
+    } else {
+      kind = 'ИИН';
+      if (n[6] < 1 || n[6] > 6) return { ok: false, kind, reason: '7-я цифра ИИН кодирует век и пол и должна быть от 1 до 6.' };
+      const century = { 1: 1800, 2: 1800, 3: 1900, 4: 1900, 5: 2000, 6: 2000 }[n[6]];
+      const y = century + +s.slice(0, 2), m = +s.slice(2, 4), d = +s.slice(4, 6);
+      if (m < 1 || m > 12 || d < 1 || d > dim(y, m - 1)) return { ok: false, kind, reason: `Первые 6 цифр — дата рождения (ГГММДД), но ${s.slice(4, 6)}.${s.slice(2, 4)}.${y} не существует.` };
+      info.birth = `${pad(d)}.${pad(m)}.${y}`;
+      info.sex = n[6] % 2 ? 'мужской' : 'женский';
+      info.century = { 1800: 'XIX', 1900: 'XX', 2000: 'XXI' }[century] + ' век';
+    }
+    const c = control(n);
+    if (c === -1) return { ok: false, kind, reason: 'Контрольная цифра не вычисляется: такой номер не выдаётся.' };
+    if (c !== n[11]) return { ok: false, kind, reason: `Контрольная цифра не совпадает: должна быть ${c}, а указана ${n[11]}. Вероятно, опечатка.` };
+    info.control = c;
+    return { ok: true, kind, info };
+  }
+
+  /* ---------- Сроки ---------- */
+  function addTerm(date, add) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    if (add.days) { d.setDate(d.getDate() + add.days); return d; }
+    const months = (add.months || 0) + (add.years || 0) * 12;
+    const total = d.getMonth() + months, y = d.getFullYear() + Math.floor(total / 12), m = ((total % 12) + 12) % 12;
+    return new Date(y, m, Math.min(date.getDate(), dim(y, m)));
+  }
+  const offCache = {};
+  function offMap(year) {
+    if (offCache[year]) return offCache[year];
+    const map = {}, H = DATA.holidays;
+    const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
+    const fixedDays = Object.keys(H.fixed).map(md => new Date(year, +md.slice(0, 2) - 1, +md.slice(3)));
+    for (const [k, v] of Object.entries(H.religious)) {
+      if (k.length === 5) map[`${year}-${k}`] = v; else if (k.startsWith(year + '-')) map[k] = v;
+    }
+    fixedDays.forEach(d => { map[key(d)] = H.fixed[key(d).slice(5)]; });
+    const transfers = {};
+    fixedDays.sort((a, b) => a - b).forEach(d => {
+      if (!isWeekend(d)) return;
+      const t = new Date(d);
+      do { t.setDate(t.getDate() + 1); } while (isWeekend(t) || map[key(t)] || transfers[key(t)]);
+      transfers[key(t)] = `перенесённый выходной (${H.fixed[key(d).slice(5)]} ${fmt(d)} совпал с выходным)`;
+    });
+    Object.assign(map, transfers);
+    return (offCache[year] = map);
+  }
+  function offReason(d) {
+    const r = offMap(d.getFullYear())[key(d)];
+    if (r) return r;
+    if (d.getDay() === 6) return 'суббота';
+    if (d.getDay() === 0) return 'воскресенье';
+    return '';
+  }
+  function shiftWorkday(date) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate()), reasons = [];
+    let r, guard = 0;
+    while ((r = offReason(d)) && guard++ < 30) { reasons.push(`${fmt(d)} — ${r}`); d.setDate(d.getDate() + 1); }
+    return { date: d, reasons };
+  }
+  function deadline(type, base, opts = {}) {
+    const t = DATA.terms[type];
+    if (!t || !validDate(base)) return { error: 'Укажите дату.' };
+    if (!t.add) return { raw: new Date(base), date: new Date(base), reasons: [], law: t.law };
+    let raw;
+    if (t.days) {
+      const n = Math.round(Number(opts.days ?? t.add.days));
+      if (!(n > 0 && n < 3660)) return { error: 'Количество дней — от 1 до 3659.' };
+      raw = addTerm(base, { days: n });
+    } else raw = addTerm(base, t.add);
+    const s = shiftWorkday(raw);
+    return { raw, date: s.date, reasons: s.reasons, law: t.law };
+  }
+
+  /* ---------- Цена иска и госпошлина ---------- */
+  function claim(o) {
+    const mrp = Number(o.mrp) || DATA.mrp[2026];
+    if (o.kind === 'nonprop' || o.kind === 'divorce') {
+      const k = o.kind === 'divorce' ? 0.3 : (o.who === 'ul' ? 5 : 0.5);
+      return { days: 0, penalty: 0, price: 0, fee: o.exempt ? 0 : round2(k * mrp), feeMrp: o.exempt ? 0 : k, appealFee: o.exempt ? 0 : round2(k * mrp / 2),
+        basis: o.kind === 'divorce' ? '0,3 МРП — иск о расторжении брака' : `${o.who === 'ul' ? '5' : '0,5'} МРП — иск неимущественного характера`, warn: '' };
+    }
+    const debt = Number(o.debt);
+    if (!isFinite(debt) || debt <= 0) return { error: 'Укажите сумму основного долга больше нуля.', field: 'debt' };
+    if (debt > 1e13) return { error: 'Слишком большая сумма.', field: 'debt' };
+    let days = 0, penalty = 0, warn = '';
+    if (o.mode === 'rate' || o.mode === 'pct') {
+      if (!validDate(o.due) || !validDate(o.to)) return { error: 'Укажите срок оплаты и дату расчёта.', field: 'due' };
+      days = diffDays(o.due, o.to);
+      if (days <= 0) return { error: 'Дата расчёта должна быть позже срока оплаты.', field: 'to' };
+    }
+    if (o.mode === 'rate') {
+      const rate = Number(o.rate);
+      if (!(rate > 0 && rate <= 100)) return { error: 'Базовая ставка — от 0 до 100 %.', field: 'rate' };
+      penalty = round2(debt * rate / 100 * days / 365);
+    } else if (o.mode === 'pct') {
+      const pct = Number(o.pct);
+      if (!(pct > 0 && pct <= 100)) return { error: 'Неустойка в день — от 0 до 100 %.', field: 'pct' };
+      penalty = round2(debt * pct / 100 * days);
+      if (penalty > debt * 0.5 || pct >= 0.5) warn = 'Неустойка может быть признана чрезмерной: суд вправе её уменьшить по заявлению ответчика (ст. 297 ГК РК).';
+    }
+    const price = round2(debt + penalty);
+    const rateFee = o.who === 'ul' ? 0.03 : 0.01;
+    const fee = o.exempt ? 0 : round2(price * rateFee);
+    return { days, penalty, price, fee, feeMrp: round2(fee / mrp), appealFee: round2(fee / 2), warn,
+      basis: o.exempt ? 'истец освобождён от уплаты' : `${o.who === 'ul' ? '3' : '1'} % от цены иска` };
+  }
+
+  /* ---------- Сравнение текстов ---------- */
+  function diff(a, b) {
+    const LIMIT = 2500;
+    let A = String(a).match(/\S+\s*/g) || [], B = String(b).match(/\S+\s*/g) || [];
+    const truncated = A.length > LIMIT || B.length > LIMIT;
+    A = A.slice(0, LIMIT); B = B.slice(0, LIMIT);
+    const n = A.length, m = B.length, W = m + 1;
+    const At = A.map(s => s.trim()), Bt = B.map(s => s.trim());
+    const dp = new Uint16Array((n + 1) * (m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      dp[i * W + j] = At[i] === Bt[j] ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);
+    const ops = [];
+    const push = (t, s) => { const last = ops[ops.length - 1]; if (last && last.t === t) last.s += s; else ops.push({ t, s }); };
+    let i = 0, j = 0;
+    while (i < n && j < m) {
+      if (At[i] === Bt[j]) { push('eq', A[i]); i++; j++; }
+      else if (dp[(i + 1) * W + j] >= dp[i * W + j + 1]) push('del', A[i++]);
+      else push('ins', B[j++]);
+    }
+    while (i < n) push('del', A[i++]);
+    while (j < m) push('ins', B[j++]);
+    ops.truncated = truncated;
+    return ops;
+  }
+
+  /* ---------- Обезличивание ---------- */
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const U = 'А-ЯЁӘҒҚҢӨҰҮҺІ', L = 'а-яёәғқңөұүһі';
+  function anonymize(text, names = []) {
+    text = String(text ?? '');
+    const rules = [
+      ['IBAN', /\bKZ\d{2}(?:\s?[0-9A-Z]){16}\b/gi],
+      ['ИИН/БИН', /(?<!\d)\d{12}(?!\d)/g],
+      ['Телефон', /(?:\+7|(?<!\d)8)[\s\-(]*\d{3}[\s\-)]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)/g],
+      ['E-mail', /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g],
+      ['Удостоверение', /(?<=удостоверени[а-яё]*\s+личности\s*№?\s*)\d{9}(?!\d)/gi],
+      ['Адрес', /(?:ул\.|улица|пр-т|проспект|пр\.|мкр\.?|микрорайон)\s*[^,\n]{2,40}?,\s*(?:д\.|дом)\s*\d+[а-яё]?(?:\s*,\s*(?:кв\.|квартира)\s*\d+)?/gi],
+      ['ФИО', new RegExp(`[${U}][${L}]+\\s+[${U}]\\.\\s?[${U}]\\.`, 'g')],
+      ['ФИО', new RegExp(`[${U}]\\.\\s?[${U}]\\.\\s?[${U}][${L}]+`, 'g')]
+    ];
+    names.map(s => s.trim()).filter(s => s.length > 1).forEach(name => {
+      const parts = name.split(/\s+/).map(w => esc(w.slice(0, Math.max(3, w.length - 2))) + `[${L}]{0,3}`);
+      rules.push(['ФИО', new RegExp(`(?<![${L}${U}])${parts.join('\\s+')}(?![${L}])`, 'gi')]);
+    });
+    let hits = [];
+    rules.forEach(([cat, re]) => { for (const m of text.matchAll(re)) hits.push({ start: m.index, end: m.index + m[0].length, cat }); });
+    hits.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+    const kept = []; let cursor = 0;
+    hits.forEach(h => { if (h.start >= cursor) { kept.push(h); cursor = h.end; } });
+    const segments = [], counts = {}; let pos = 0, plain = '';
+    kept.forEach(h => {
+      if (h.start > pos) { segments.push({ t: 'txt', s: text.slice(pos, h.start) }); plain += text.slice(pos, h.start); }
+      segments.push({ t: 'hit', s: text.slice(h.start, h.end), cat: h.cat });
+      plain += `[${h.cat.toUpperCase()}]`;
+      counts[h.cat] = (counts[h.cat] || 0) + 1; pos = h.end;
+    });
+    if (pos < text.length) { segments.push({ t: 'txt', s: text.slice(pos) }); plain += text.slice(pos); }
+    return { segments, counts, text: plain, total: kept.length };
+  }
+
+  /* ---------- Риски договора ---------- */
+  function scanRisks(text) {
+    text = String(text ?? '');
+    const hits = [];
+    DATA.risks.forEach(r => {
+      for (const m of text.matchAll(new RegExp(r.re.source, r.re.flags))) {
+        const h = { id: r.id, start: m.index, end: m.index + m[0].length, level: r.level, title: r.title, why: r.why, frag: m[0] };
+        if (r.id === 'penalty') {
+          const v = parseFloat(m[1].replace(',', '.'));
+          h.level = v >= 0.5 ? 'high' : v > 0.1 ? 'mid' : 'low';
+          h.title = `Неустойка ${String(v).replace('.', ',')} % в день — это ${Math.round(v * 365)} % годовых`;
+        }
+        hits.push(h);
+      }
+    });
+    hits.sort((a, b) => a.start - b.start);
+    const missing = text.trim().length >= 200 ? DATA.missing.filter(r => !r.re.test(text)).map(({ id, title, why }) => ({ id, title, why })) : [];
+    return { hits, missing };
+  }
+
+  return { checkIIN, addTerm, shiftWorkday, offReason, deadline, claim, diff, anonymize, scanRisks, fmt, key, parseISO, round2, diffDays };
+})();
+/* ===================== ИНТЕРФЕЙС ===================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = x => { const frac = Math.round(Math.abs(x) * 100) % 100 !== 0; return x.toLocaleString('ru-RU', { minimumFractionDigits: frac ? 2 : 0, maximumFractionDigits: 2 }); };
+  const tg = x => num(x) + ' ₸';
+  const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  const plural = (n, f) => { n = Math.abs(n) % 100; const n1 = n % 10; return n > 10 && n < 20 ? f[2] : n1 > 1 && n1 < 5 ? f[1] : n1 === 1 ? f[0] : f[2]; };
+  const radio = (form, name) => (form.querySelector(`input[name="${name}"]:checked`) || {}).value;
+  const store = {
+    get(k, fb) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* приватный режим — работаем без сохранения */ } }
+  };
+
+  /* ---------- общие анимации ---------- */
+  function countUp(el, to, format, dur = 1100) {
+    if (RM) { el.textContent = format(to); return; }
+    const t0 = performance.now();
+    const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = format(to * e); if (p < 1) requestAnimationFrame(step); else el.textContent = format(to); };
+    requestAnimationFrame(step);
+  }
+  function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); el.addEventListener('animationend', () => el.classList.remove('shake'), { once: true }); }
+  function invalid(el, errEl, msg) {
+    if (el) { el.classList.add('invalid'); shake(el); el.focus({ preventScroll: false }); el.addEventListener('input', () => el.classList.remove('invalid'), { once: true }); }
+    if (errEl) errEl.textContent = msg;
+  }
+  let toastT;
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+  function copy(text) {
+    const done = () => toast('Скопировано в буфер обмена');
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function fallback() { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch { toast('Не удалось скопировать'); } ta.remove(); }
+  }
+  function download(name, text, type = 'text/plain') {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function confetti() {
+    if (RM) return;
+    const c = $('#confetti'), ctx = c.getContext('2d'), dpr = devicePixelRatio || 1;
+    const W = innerWidth, H = innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
+    const colors = ['#ffd60a', '#1d4ed8', '#157f3b', '#c0261d', '#ff8fab', '#5fd4e8', '#f97316'];
+    const P = Array.from({ length: 170 }, () => ({ x: W / 2 + (Math.random() - .5) * W * .5, y: H * .35 + (Math.random() - .5) * 60, vx: (Math.random() - .5) * 14, vy: -Math.random() * 13 - 4,
+      w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .3, col: colors[Math.random() * colors.length | 0] }));
+    const t0 = performance.now();
+    (function frame(now) {
+      ctx.clearRect(0, 0, W, H);
+      const life = (now - t0) / 3200;
+      P.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.globalAlpha = Math.max(0, 1 - life * life); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); ctx.restore(); });
+      if (life < 1) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+    })(t0);
+  }
+  let typingToken = 0;
+  function typewrite(el, text, onDone) {
+    const my = ++typingToken;
+    if (RM) { el.textContent = text; onDone && onDone(); return () => {}; }
+    el.classList.add('typing'); el.textContent = '';
+    let i = 0; const n = Math.max(1, Math.ceil(text.length / 200));
+    const finish = () => { el.textContent = text; el.classList.remove('typing'); onDone && onDone(); };
+    (function step() {
+      if (my !== typingToken) return;
+      i += n; el.textContent = text.slice(0, i); el.scrollTop = el.scrollHeight;
+      if (i < text.length) requestAnimationFrame(step); else finish();
+    })();
+    return () => { if (my === typingToken) { typingToken++; finish(); } };
+  }
+
+  /* ---------- тема, появление, навигация ---------- */
+  const savedTheme = store.get('gd.theme', null);
+  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  $('#themeBtn').addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark'; store.set('gd.theme', document.documentElement.dataset.theme);
+  });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .06 });
+    $$('.reveal').forEach(el => io.observe(el));
+    const links = Object.fromEntries($$('nav.toc a').map(a => [a.getAttribute('href').slice(1), a]));
+    const nav = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { $$('nav.toc a.active').forEach(a => a.classList.remove('active')); const a = links[e.target.id]; if (a) { a.classList.add('active'); a.scrollIntoView({ block: 'nearest', inline: 'center' }); } } }), { rootMargin: '-45% 0px -50% 0px' });
+    $$('section.tool').forEach(s => nav.observe(s));
+  } else $$('.reveal').forEach(el => el.classList.add('in'));
+
+  /* ===== 01 Калькулятор ===== */
+  const cf = $('#calcForm');
+  let lastCalc = null;
+  $('#cTo').value = Lex.key(today());
+  $('#cDue').value = Lex.key(new Date(today().getTime() - 90 * 864e5));
+  function syncCalc() {
+    const kind = radio(cf, 'kind'), mode = radio(cf, 'mode');
+    $('#propFields').hidden = kind !== 'prop';
+    $('#dateFields').hidden = mode === 'none';
+    $('#rateField').hidden = mode !== 'rate';
+    $('#pctField').hidden = mode !== 'pct';
+  }
+  cf.addEventListener('change', syncCalc); syncCalc();
+  cf.addEventListener('submit', e => {
+    e.preventDefault(); $('#cErr').textContent = ''; $$('.invalid', cf).forEach(x => x.classList.remove('invalid'));
+    const o = { who: radio(cf, 'who'), kind: radio(cf, 'kind'), mode: radio(cf, 'mode'), debt: $('#cDebt').value === '' ? NaN : Number($('#cDebt').value),
+      due: Lex.parseISO($('#cDue').value), to: Lex.parseISO($('#cTo').value), rate: Number($('#cRate').value), pct: Number($('#cPct').value),
+      exempt: $('#cExempt').checked, mrp: Number($('#cMrp').value) };
+    const r = Lex.claim(o);
+    if (r.error) { invalid($({ debt: '#cDebt', due: '#cDue', to: '#cTo', rate: '#cRate', pct: '#cPct' }[r.field]), $('#cErr'), r.error); shake($('#calcOut')); return; }
+    lastCalc = { r, o }; $('#toDoc').disabled = o.kind !== 'prop';
+    const out = $('#calcOut'); let h = '<div class="stats">';
+    if (o.kind === 'prop' && o.mode !== 'none') {
+      const from = new Date(o.due); from.setDate(from.getDate() + 1);
+      const formula = o.mode === 'rate' ? `${num(o.debt)} × ${num(o.rate)} % / 365 × ${r.days} дн.` : `${num(o.debt)} × ${num(o.pct)} % × ${r.days} дн.`;
+      h += `<div class="stat"><span class="k">Дней просрочки</span><span class="v" data-to="${r.days}" data-f="int">0</span><span class="s">с ${Lex.fmt(from)} по ${Lex.fmt(o.to)}</span></div>`;
+      h += `<div class="stat"><span class="k">${o.mode === 'rate' ? 'Проценты по ст. 353 ГК РК' : 'Неустойка по договору'}</span><span class="v" data-to="${r.penalty}">0</span><span class="s">${formula}</span></div>`;
+    }
+    if (o.kind === 'prop') h += `<div class="stat hl wide"><span class="k">Цена иска</span><span class="v" data-to="${r.price}">0</span><span class="s">${o.mode === 'none' ? 'сумма долга' : 'долг + ' + (o.mode === 'rate' ? 'проценты' : 'неустойка')}</span></div>`;
+    h += `<div class="stat hl wide"><span class="k">Госпошлина</span><span class="v" data-to="${r.fee}">0</span><span class="s">${r.feeMrp.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} МРП · ${r.basis}</span></div></div>`;
+    if (r.warn) h += `<div class="box warn">⚠ ${esc(r.warn)}</div>`;
+    h += `<p class="note">При подаче апелляционной жалобы по этому спору — 50 % от ставки госпошлины по иску: ${tg(r.appealFee)} (сверьте с действующей редакцией НК РК).</p>`;
+    if (o.mode === 'rate' && o.kind === 'prop') h += '<p class="note">По ст. 353 ГК РК в суде кредитор может выбрать базовую ставку на день предъявления иска, вынесения решения или фактического платежа. Договорная неустойка и проценты по ст. 353 за одно нарушение не суммируются.</p>';
+    out.innerHTML = h;
+    $$('.v[data-to]', out).forEach(v => countUp(v, Number(v.dataset.to), v.dataset.f === 'int' ? x => Math.round(x).toLocaleString('ru-RU') : tg));
+  });
+  $('#toDoc').addEventListener('click', () => {
+    if (!lastCalc) return;
+    $('#dDebt').value = lastCalc.o.debt; $('#dPen').value = lastCalc.r.penalty || ''; $('#dFee').value = lastCalc.r.fee || '';
+    $('#s04').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); toast('Суммы перенесены в конструктор документа');
+  });
+
+  /* ===== 02 ИИН / БИН ===== */
+  function runIIN(v) {
+    const out = $('#iinOut'), inp = $('#iinIn'), s = String(v).replace(/[\s-]/g, ''), r = Lex.checkIIN(v);
+    inp.classList.toggle('invalid', !r.ok);
+    let h = '';
+    if (/^\d{12}$/.test(s)) {
+      const bin = r.kind ? r.kind === 'БИН' : (+s[4] >= 4 && +s[4] <= 6);
+      const grp = i => bin ? (i < 4 ? 'g1' : i < 6 ? 'g2' : i < 11 ? 'g3' : 'g4') : (i < 6 ? 'g1' : i < 7 ? 'g2' : i < 11 ? 'g3' : 'g4');
+      const badCtl = !r.ok && /Контрольная/.test(r.reason);
+      h += `<div class="digits">${[...s].map((d, i) => `<span class="${grp(i)}${i === 11 && badCtl ? ' badc' : ''}">${d}</span>`).join('')}</div>`;
+      h += bin ? '<div class="legend"><span><i style="background:var(--info-bg)"></i>год и месяц регистрации</span><span><i style="background:var(--warn-bg)"></i>тип и признак</span><span><i style="border:1px solid var(--line)"></i>порядковый номер</span><span><i style="background:var(--yellow)"></i>контрольная цифра</span></div>'
+        : '<div class="legend"><span><i style="background:var(--info-bg)"></i>дата рождения ГГММДД</span><span><i style="background:var(--warn-bg)"></i>век и пол</span><span><i style="border:1px solid var(--line)"></i>номер регистрации</span><span><i style="background:var(--yellow)"></i>контрольная цифра</span></div>';
+    }
+    if (r.ok) {
+      const i = r.info;
+      h += `<div class="box ok">✓ ${r.kind} корректен: контрольная цифра ${i.control} совпадает.</div><div class="chips">`;
+      h += r.kind === 'ИИН' ? `<span class="chip">Дата рождения: <b>${i.birth}</b></span><span class="chip">Пол: <b>${i.sex}</b></span><span class="chip">Родился в <b>${i.century}</b></span>`
+        : `<span class="chip">Тип: <b>${i.type}</b></span><span class="chip">Подразделение: <b>${i.attr}</b></span><span class="chip">Зарегистрирован: <b>${i.reg}</b></span>`;
+      h += '</div>';
+    } else { h += `<div class="box bad flash">✗ ${esc(r.reason)}</div>`; shake(inp); }
+    out.innerHTML = h;
+  }
+  $('#iinForm').addEventListener('submit', e => { e.preventDefault(); runIIN($('#iinIn').value); });
+  $$('[data-iin]').forEach(b => b.addEventListener('click', () => { $('#iinIn').value = b.dataset.iin; runIIN(b.dataset.iin); }));
+
+  /* ===== 03 Мастер подсудности ===== */
+  const W = DATA.wizard; let wNode = 'start', wHist = [], wDone = null;
+  function wizRender() {
+    const box = $('#wiz');
+    if (wDone) { box.innerHTML = '<div class="wiz-q">Готово ✓</div><p class="how">Ответ справа. Чтобы изменить ответ, нажмите «Назад» или начните заново.</p>'; return; }
+    const n = W[wNode];
+    box.innerHTML = `<div class="qmeta">Вопрос ${wHist.length + 1}</div><div class="wiz-q">${esc(n.q)}</div><div class="wiz-a">${n.a.map((a, i) => `<button type="button" data-i="${i}">${esc(a.t)}</button>`).join('')}</div>`;
+    box.style.animation = 'none'; void box.offsetWidth; box.style.animation = 'rise .35s ease-out both';
+  }
+  function wizVerdict() {
+    const v = $('#wizVerdict'); if (!wDone) { v.innerHTML = ''; return; }
+    const court = [...wHist].reverse().find(h => h.court);
+    v.innerHTML = `<div class="verdict"><h3>${esc(wDone.title)}</h3>${court && !/Административный/.test(wDone.title) ? `<div><b>Вид суда:</b> ${esc(court.court)} <span class="law">${court.law}</span></div>` : ''}
+      <div>${esc(wDone.text)}</div><div class="law">${esc(wDone.law)}</div><p class="note">Иск подаётся в письменной форме или электронно через «Судебный кабинет» (ст. 148 ГПК РК).</p></div>`;
+  }
+  $('#wiz').addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    const n = W[wNode], a = n.a[+b.dataset.i];
+    wHist.push({ node: wNode, q: n.q, t: a.t, court: a.court, law: a.courtLaw });
+    const li = document.createElement('li'); li.innerHTML = `<small>${esc(n.q)}</small><b>${esc(a.t)}</b>`; $('#wizPath').appendChild(li);
+    if (a.end) { wDone = a.end; const f = document.createElement('li'); f.className = 'final'; f.innerHTML = `<small>Итог</small><b>${esc(a.end.title)}</b>`; $('#wizPath').appendChild(f); }
+    else wNode = a.next;
+    wizRender(); wizVerdict();
+  });
+  $('#wizBack').addEventListener('click', () => {
+    if (!wHist.length) return;
+    const path = $('#wizPath');
+    if (wDone) { wDone = null; path.lastElementChild && path.lastElementChild.remove(); }
+    const h = wHist.pop(); wNode = h.node; path.lastElementChild && path.lastElementChild.remove();
+    wizRender(); wizVerdict();
+  });
+  $('#wizReset').addEventListener('click', () => { wNode = 'start'; wHist = []; wDone = null; $('#wizPath').innerHTML = ''; wizRender(); wizVerdict(); });
+  wizRender();
+
+  /* ===== 04 Конструктор документа ===== */
+  const df = $('#docForm');
+  $('#dAtt').innerHTML = DATA.attachments.map((a, i) => `<label class="check"><input type="checkbox" value="${esc(a)}" ${i < 4 ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('');
+  function syncDoc() { const suit = radio(df, 'dtype') === 'suit'; $$('.suit-only', df).forEach(x => x.hidden = !suit); $$('.claim-only', df).forEach(x => x.hidden = suit); }
+  df.addEventListener('change', syncDoc); syncDoc();
+  let docText = '', skipTyping = null;
+  df.addEventListener('submit', e => {
+    e.preventDefault(); $('#dErr').textContent = ''; $$('.invalid', df).forEach(x => x.classList.remove('invalid'));
+    const suit = radio(df, 'dtype') === 'suit', v = id => $('#' + id).value.trim();
+    const req = ['dP1', 'dP1i', 'dP1a', 'dP2', 'dP2a', 'dBasis', 'dDebt'].concat(suit ? ['dCourt'] : []);
+    const empty = req.filter(id => !v(id));
+    if (empty.length) { empty.forEach(id => { $('#' + id).classList.add('invalid'); shake($('#' + id)); }); invalid($('#' + empty[0]), $('#dErr'), 'Заполните обязательные поля, отмеченные звёздочкой.'); return; }
+    const c1 = Lex.checkIIN(v('dP1i')); if (!c1.ok) { invalid($('#dP1i'), $('#dErr'), 'ИИН/БИН истца: ' + c1.reason); return; }
+    if (v('dP2i')) { const c2 = Lex.checkIIN(v('dP2i')); if (!c2.ok) { invalid($('#dP2i'), $('#dErr'), 'ИИН/БИН ответчика: ' + c2.reason); return; } }
+    const debt = Number(v('dDebt')), pen = Number(v('dPen')) || 0, fee = Number(v('dFee')) || 0;
+    if (!(debt > 0)) { invalid($('#dDebt'), $('#dErr'), 'Сумма долга должна быть больше нуля.'); return; }
+    const days = Math.max(1, Math.round(Number(v('dDays')) || 10));
+    const T = x => num(x) + ' тенге', date = Lex.fmt(today()), contacts = v('dP1c') ? `\nКонтакты: ${v('dP1c')}` : '', facts = v('dFacts') ? v('dFacts') + '\n' : '';
+    if (!suit) {
+      docText = `Кому: ${v('dP2')}\n${v('dP2i') ? `ИИН/БИН: ${v('dP2i')}\n` : ''}Адрес: ${v('dP2a')}\n\nОт кого: ${v('dP1')}\nИИН/БИН: ${v('dP1i')}\nАдрес: ${v('dP1a')}${contacts}\n\n` +
+        `ПРЕТЕНЗИЯ\nо погашении задолженности\n\nМежду сторонами заключён ${v('dBasis')}. Со стороны кредитора обязательства исполнены в полном объёме, однако обязательство по оплате не исполнено. Сумма основного долга составляет ${T(debt)}.\n` +
+        (pen > 0 ? `За просрочку исполнения начислена неустойка (проценты) в размере ${T(pen)}.\n` : '') + facts +
+        `\nВ соответствии со ст. 272 ГК РК обязательство должно исполняться надлежащим образом в соответствии с условиями обязательства и требованиями законодательства.\n\n` +
+        `Прошу в течение ${days} ${plural(days, ['календарного дня', 'календарных дней', 'календарных дней'])} с момента получения настоящей претензии оплатить ${T(debt + pen)}.\n\n` +
+        `В случае неисполнения требования кредитор обратится в суд с иском о взыскании основного долга, неустойки и судебных расходов, включая государственную пошлину.\n\nДата: ${date}\nПодпись: ____________ / ${v('dP1')} /`;
+    } else {
+      const att = $$('#dAtt input:checked').map(x => x.value), claimSent = att.some(a => /Претензия/.test(a));
+      let n = 1; const ask = [`${n++}. Взыскать с ответчика в пользу истца сумму основного долга в размере ${T(debt)}.`];
+      if (pen > 0) ask.push(`${n++}. Взыскать с ответчика в пользу истца неустойку (проценты) в размере ${T(pen)}.`);
+      ask.push(`${n++}. Взыскать с ответчика в пользу истца расходы по уплате государственной пошлины${fee > 0 ? ` в размере ${T(fee)}` : ''}.`);
+      docText = `В ${v('dCourt')}\n\nИстец: ${v('dP1')}\nИИН/БИН: ${v('dP1i')}\nАдрес: ${v('dP1a')}${contacts}\n\nОтветчик: ${v('dP2')}\nИИН/БИН: ${v('dP2i') || 'истцу неизвестен'}\nАдрес: ${v('dP2a')}\n\n` +
+        `Цена иска: ${T(debt + pen)}\n${fee > 0 ? `Государственная пошлина: ${T(fee)}\n` : ''}\nИСКОВОЕ ЗАЯВЛЕНИЕ\nо взыскании задолженности\n\n` +
+        `Между истцом и ответчиком заключён ${v('dBasis')}. Истец свои обязательства исполнил в полном объёме, однако ответчик обязательство по оплате не исполнил. Сумма основного долга составляет ${T(debt)}.\n` + facts +
+        (pen > 0 ? `За нарушение срока исполнения денежного обязательства истцом начислено ${T(pen)} (расчёт прилагается).\n` : '') +
+        (claimSent ? 'Истец направил ответчику претензию, однако требование оставлено без удовлетворения.\n' : '') +
+        `\nСогласно ст. 272 ГК РК обязательство должно исполняться надлежащим образом в соответствии с условиями обязательства и требованиями законодательства.` +
+        (pen > 0 ? ' В силу ст. 353 ГК РК за неправомерное пользование чужими деньгами подлежит уплате вознаграждение, если иной размер не установлен законом или договором.' : '') +
+        `\n\nНа основании изложенного, руководствуясь ст. 148 ГПК РК,\n\nПРОШУ СУД:\n${ask.join('\n')}\n\nПриложения:\n${att.length ? att.map((a, i) => `${i + 1}. ${a}`).join('\n') : '—'}\n\nДата: ${date}\nПодпись: ____________ / ${v('dP1')} /`;
+    }
+    $('#docCopy').disabled = $('#docDl').disabled = true; $('#docSkip').hidden = false;
+    skipTyping = typewrite($('#docOut'), docText, () => { $('#docCopy').disabled = $('#docDl').disabled = false; $('#docSkip').hidden = true; });
+  });
+  $('#docSkip').addEventListener('click', () => skipTyping && skipTyping());
+  $('#docCopy').addEventListener('click', () => copy(docText));
+  $('#docDl').addEventListener('click', () => download(radio(df, 'dtype') === 'suit' ? 'iskovoe-zayavlenie.txt' : 'pretenziya.txt', docText));
+  $('#docSample').addEventListener('click', () => {
+    const s = { dCourt: 'Районный суд № 2 Алмалинского района г. Алматы', dP1: 'Ахметов Арман Болатович', dP1i: '900101300017', dP1c: '+7 701 123 45 67, a.akhmetov@mail.kz', dP1a: 'г. Алматы, ул. Абая, д. 15, кв. 42',
+      dP2: 'Серикова Динара Ерлановна', dP2i: '', dP2a: 'г. Алматы, мкр. Самал-2, д. 7, кв. 10', dBasis: 'договор займа (расписка) от 10.01.2026', dDebt: '1500000', dPen: lastCalc ? lastCalc.r.penalty || '' : '60102.74', dFee: lastCalc ? lastCalc.r.fee || '' : '15601.03',
+      dFacts: 'Срок возврата займа — 31.03.2026. На звонки и сообщения ответчик не отвечает.' };
+    Object.entries(s).forEach(([k, val]) => { $('#' + k).value = val; $('#' + k).classList.remove('invalid'); }); $('#dErr').textContent = '';
+  });
+
+  /* ===== 05 Риски договора ===== */
+  $('#riskSample').addEventListener('click', () => { $('#riskIn').value = DATA.samples.contract; $('#rErr').textContent = ''; $('#riskIn').classList.remove('invalid'); });
+  $('#riskClear').addEventListener('click', () => { $('#riskIn').value = ''; $('#riskOut').hidden = true; });
+  $('#riskForm').addEventListener('submit', e => {
+    e.preventDefault(); $('#rErr').textContent = '';
+    const text = $('#riskIn').value;
+    if (text.trim().length < 20) { invalid($('#riskIn'), $('#rErr'), 'Вставьте текст договора — хотя бы пару предложений, или нажмите «Вставить пример».'); return; }
+    const r = Lex.scanRisks(text);
+    const kept = []; let cur = 0; r.hits.forEach(h => { if (h.start >= cur) { kept.push(h); cur = h.end; } });
+    let html = '', pos = 0;
+    kept.forEach((h, i) => { html += esc(text.slice(pos, h.start)) + `<mark class="r ${h.level}" style="--i:${i}" title="${esc(h.title + ': ' + h.why)}">${esc(text.slice(h.start, h.end))}</mark>`; pos = h.end; });
+    $('#riskMarked').innerHTML = html + esc(text.slice(pos));
+    const groups = []; r.hits.forEach(h => { let g = groups.find(x => x.title === h.title); if (!g) groups.push(g = { ...h, frags: [] }); g.frags.push(h.frag); });
+    const cnt = { high: 0, mid: 0, low: 0 }; groups.forEach(g => cnt[g.level]++);
+    let li = groups.map((g, i) => `<li class="${g.level}" style="--i:${i}"><b>${esc(g.title)}</b>«${esc(g.frags[0].slice(0, 90))}»${g.frags.length > 1 ? ` и ещё ${g.frags.length - 1}` : ''}<div class="how">${esc(g.why)}</div></li>`).join('');
+    li += r.missing.map((m, i) => `<li class="miss" style="--i:${groups.length + i}"><b>${esc(m.title)}</b><div class="how">${esc(m.why)}</div></li>`).join('');
+    $('#riskList').innerHTML = li || '<li class="low" style="--i:0"><b>Явных рисков не найдено</b><div class="how">Это не гарантия: читайте договор целиком.</div></li>';
+    const verdict = cnt.high ? '<span class="chip high">Есть серьёзные риски — не подписывайте без правок</span>' : cnt.mid ? '<span class="chip mid">Есть условия, которые стоит обсудить</span>' : '<span class="chip low">Критичных рисков не найдено</span>';
+    $('#riskScore').innerHTML = `${verdict}<span class="chip high">Высокий: <b>${cnt.high}</b></span><span class="chip mid">Средний: <b>${cnt.mid}</b></span><span class="chip low">Низкий: <b>${cnt.low}</b></span><span class="chip">Не хватает разделов: <b>${r.missing.length}</b></span>`;
+    $('#riskOut').hidden = false;
+  });
+
+  /* ===== 06 Сравнение ===== */
+  $('#diffA').value = DATA.samples.diffA; $('#diffB').value = DATA.samples.diffB;
+  $('#diffSample').addEventListener('click', () => { $('#diffA').value = DATA.samples.diffA; $('#diffB').value = DATA.samples.diffB; });
+  $('#diffSwap').addEventListener('click', () => { const a = $('#diffA').value; $('#diffA').value = $('#diffB').value; $('#diffB').value = a; });
+  $('#diffForm').addEventListener('submit', e => {
+    e.preventDefault(); $('#fErr').textContent = '';
+    const a = $('#diffA').value, b = $('#diffB').value;
+    if (!a.trim() && !b.trim()) { invalid($('#diffA'), $('#fErr'), 'Вставьте обе редакции текста.'); shake($('#diffB')); return; }
+    const ops = Lex.diff(a, b), words = s => (s.match(/\S+/g) || []).length;
+    const st = { eq: 0, ins: 0, del: 0 }; ops.forEach(o => st[o.t] += words(o.s));
+    $('#diffOut').innerHTML = ops.map(o => o.t === 'eq' ? esc(o.s) : o.t === 'ins' ? `<ins>${esc(o.s)}</ins>` : `<del>${esc(o.s)}</del>`).join('');
+    const same = Math.round(st.eq / Math.max(1, st.eq + Math.max(st.ins, st.del)) * 100);
+    $('#diffStats').innerHTML = (st.ins + st.del === 0 ? '<span class="chip" style="background:var(--ok-bg);color:var(--ok)">Редакции совпадают</span>' :
+      `<span class="chip" style="color:var(--ok)">+ добавлено: <b>${st.ins}</b> ${plural(st.ins, ['слово', 'слова', 'слов'])}</span><span class="chip" style="color:var(--bad)">− удалено: <b>${st.del}</b></span><span class="chip">без изменений: <b>${st.eq}</b></span><span class="chip">совпадение: <b>${same} %</b></span>`) +
+      (ops.truncated ? '<span class="chip">сравнены первые 2 500 слов</span>' : '');
+    $('#diffOutWrap').hidden = false;
+  });
+
+  /* ===== 07 Обезличивание ===== */
+  let anonPlain = '';
+  $('#anonSample').addEventListener('click', () => { $('#anonIn').value = DATA.samples.anon; $('#anonNames').value = 'Серикова Динара, Иванова Мария'; $('#aErr').textContent = ''; $('#anonIn').classList.remove('invalid'); });
+  $('#anonForm').addEventListener('submit', e => {
+    e.preventDefault(); $('#aErr').textContent = '';
+    const text = $('#anonIn').value;
+    if (!text.trim()) { invalid($('#anonIn'), $('#aErr'), 'Вставьте текст или нажмите «Вставить пример».'); return; }
+    const r = Lex.anonymize(text, $('#anonNames').value.split(','));
+    anonPlain = r.text; let i = 0;
+    $('#anonOut').innerHTML = r.segments.map(s => s.t === 'txt' ? esc(s.s) : `<span class="rd" data-cat="${esc({ 'ИИН/БИН': 'ИИН', 'Удостоверение': '№ УДЛ' }[s.cat] || s.cat)}" title="${esc(s.cat)}" style="--i:${i++}">${esc(s.s)}</span>`).join('');
+    $('#anonOut').classList.remove('peek'); $('#anonPeek').setAttribute('aria-pressed', 'false');
+    $('#anonCounts').innerHTML = r.total ? `<span class="chip">Скрыто: <b>${r.total}</b></span>` + Object.entries(r.counts).map(([k, n]) => `<span class="chip">${esc(k)}: <b>${n}</b></span>`).join('')
+      : '<span class="chip">Личные данные не найдены</span>';
+    $('#anonPh').hidden = true; $('#anonRes').hidden = false;
+  });
+  $('#anonCopy').addEventListener('click', () => copy(anonPlain));
+  $('#anonPeek').addEventListener('click', e => { const on = $('#anonOut').classList.toggle('peek'); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? 'Скрыть снова' : 'Подсмотреть, что скрыто'; });
+
+  /* ===== 08 Журнал сроков ===== */
+  const jf = $('#jForm');
+  $('#jType').innerHTML = Object.entries(DATA.terms).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('');
+  $('#jBase').value = Lex.key(today());
+  let journal = store.get('gd.journal', []);
+  if (!Array.isArray(journal)) journal = [];
+  journal = journal.filter(x => x && typeof x.id === 'string' && Lex.parseISO(x.due));
+  const jCalc = () => {
+    const type = $('#jType').value, base = Lex.parseISO($('#jBase').value);
+    return base ? Lex.deadline(type, base, { days: $('#jDays').value }) : { error: 'Укажите дату.' };
+  };
+  function jSync() {
+    const t = DATA.terms[$('#jType').value];
+    $('#jBaseLbl').textContent = t.base; $('#jDaysF').hidden = !t.days;
+    const r = jCalc();
+    $('#jPreview').innerHTML = r.error ? esc(r.error) : `Срок: <b>${Lex.fmt(r.date)} (${WD[r.date.getDay()]})</b> · ${esc(r.law)}${r.reasons.length ? `<br>Перенесено с ${Lex.fmt(r.raw)}: ${r.reasons.map(esc).join('; ')}` : ''}`;
+  }
+  jf.addEventListener('input', jSync); jf.addEventListener('change', jSync); jSync();
+  const jSave = () => store.set('gd.journal', journal);
+  function jRender() {
+    const list = $('#jList'), mode = radio(document, 'jsort');
+    const first = new Map($$('.jr', list).map(li => [li.dataset.id, li.getBoundingClientRect().top]));
+    const t0 = today();
+    const items = [...journal].sort((a, b) => mode === 'added' ? b.added - a.added : mode === 'name' ? a.case.localeCompare(b.case, 'ru') :
+      (a.done - b.done) || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+    const keep = new Map($$('.jr', list).map(li => [li.dataset.id, li]));
+    items.forEach(it => {
+      const due = Lex.parseISO(it.due), left = Lex.diffDays(t0, due), t = DATA.terms[it.type] || DATA.terms.custom;
+      const cls = it.done ? 'done' : left < 0 ? 'over' : left <= 7 ? 'soon' : '';
+      const badge = it.done ? 'выполнено' : left < 0 ? `просрочено ${-left} дн.` : left === 0 ? 'сегодня!' : `${left} ${plural(left, ['день', 'дня', 'дней'])}`;
+      let li = keep.get(it.id); const isNew = !li;
+      if (isNew) { li = document.createElement('li'); li.dataset.id = it.id; }
+      li.className = 'jr ' + cls;
+      li.innerHTML = `<span class="bar"></span><div><div class="jt">${esc(it.case)}</div><div class="jm">${esc(t.label)} · срок <b>${Lex.fmt(due)}</b> (${WD[due.getDay()]})${it.shifted ? ` · <span title="${esc(it.shifted)}">перенесено с выходного</span>` : ''}</div></div>
+        <div class="acts"><span class="left">${badge}</span><button class="icon-btn" type="button" data-act="done" aria-label="${it.done ? 'Вернуть в работу' : 'Отметить выполненным'}">${it.done ? '↺' : '✓'}</button><button class="icon-btn" type="button" data-act="del" aria-label="Удалить">✕</button></div>`;
+      list.appendChild(li);
+      if (isNew && !RM) li.animate([{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' });
+    });
+    keep.forEach((li, id) => { if (!journal.some(x => x.id === id)) li.remove(); });
+    if (!RM) $$('.jr', list).forEach(li => { const old = first.get(li.dataset.id); if (old === undefined) return; const dy = old - li.getBoundingClientRect().top; if (Math.abs(dy) > 1) li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+    $('#jEmpty').hidden = journal.length > 0;
+  }
+  function jAdd(caseName, type, base, days) {
+    const r = Lex.deadline(type, base, { days });
+    if (r.error) return r;
+    journal.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), case: caseName, type, due: Lex.key(r.date), shifted: r.reasons.join('; '), added: Date.now() + journal.length, done: false });
+    return r;
+  }
+  jf.addEventListener('submit', e => {
+    e.preventDefault(); $('#jErr').textContent = '';
+    const name = $('#jCase').value.trim(), base = Lex.parseISO($('#jBase').value);
+    if (!name) { invalid($('#jCase'), $('#jErr'), 'Укажите дело — например, стороны и номер.'); return; }
+    if (!base) { invalid($('#jBase'), $('#jErr'), 'Укажите дату.'); return; }
+    const r = jAdd(name, $('#jType').value, base, $('#jDays').value);
+    if (r.error) { invalid($('#jDays'), $('#jErr'), r.error); return; }
+    jSave(); jRender(); $('#jCase').value = ''; toast(`Добавлено: срок ${Lex.fmt(r.date)}`);
+  });
+  $('#jDemo').addEventListener('click', () => {
+    const d = n => new Date(today().getTime() + n * 864e5);
+    jAdd('Ахметов к Сериковой — взыскание долга', 'appeal', d(-20));
+    jAdd('ТОО «Альфа» — претензия ТОО «Бета»', 'claim', d(-4), 10);
+    jAdd('Иванова — возврат товара', 'custom', d(-2));
+    const lim = new Date(today()); lim.setFullYear(lim.getFullYear() - 3); lim.setDate(lim.getDate() + 40);
+    jAdd('Касымов — исковая давность по расписке', 'limit', lim);
+    jSave(); jRender();
+  });
+  $('#jList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const id = b.closest('.jr').dataset.id, it = journal.find(x => x.id === id); if (!it) return;
+    if (b.dataset.act === 'del') journal = journal.filter(x => x.id !== id); else it.done = !it.done;
+    jSave(); jRender();
+  });
+  $$('input[name="jsort"]').forEach(r => r.addEventListener('change', jRender));
+  $('#jClean').addEventListener('click', () => { journal = journal.filter(x => !x.done); jSave(); jRender(); });
+  $('#jCsv').addEventListener('click', () => {
+    if (!journal.length) { toast('Журнал пуст'); return; }
+    const rows = [['Дело', 'Событие', 'Срок', 'Осталось дней', 'Статус']].concat(journal.map(x => [x.case, (DATA.terms[x.type] || {}).label || '', Lex.fmt(Lex.parseISO(x.due)), Lex.diffDays(today(), Lex.parseISO(x.due)), x.done ? 'выполнено' : 'в работе']));
+    download('zhurnal-srokov.csv', '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n'), 'text/csv');
+  });
+  jRender();
+
+  /* ===== 09 Глоссарий ===== */
+  const G = DATA.glossary, norm = s => s.toLowerCase().replace(/ё/g, 'е');
+  let glF = 'all';
+  $('#glF').innerHTML = [['all', 'Все']].concat(Object.entries(DATA.branches)).map(([k, t]) => `<button class="filter" type="button" data-f="${k}" aria-pressed="${k === 'all'}">${t}</button>`).join('');
+  function hl(text, q) {
+    if (!q) return esc(text);
+    const low = norm(text), nq = norm(q); let i = 0, j, out = '';
+    while ((j = low.indexOf(nq, i)) !== -1) { out += esc(text.slice(i, j)) + '<mark>' + esc(text.slice(j, j + q.length)) + '</mark>'; i = j + q.length; }
+    return out + esc(text.slice(i));
+  }
+  function glRender() {
+    const q = $('#glQ').value.trim();
+    const res = G.filter(t => (glF === 'all' || t.b === glF) && (!q || norm(t.ru + ' ' + t.kz + ' ' + t.d).includes(norm(q))));
+    $('#glCount').textContent = `Найдено: ${res.length} из ${G.length}`;
+    $('#glList').innerHTML = res.length ? res.map(t => `<div class="term"><span class="b">${DATA.branches[t.b]}</span><span class="ru">${hl(t.ru, q)}</span><span class="kz">${hl(t.kz, q)}</span><span class="d">${hl(t.d, q)}</span></div>`).join('')
+      : '<div class="placeholder" style="grid-column:1/-1">Ничего не найдено. Попробуйте другое слово или отрасль.</div>';
+  }
+  $('#glQ').addEventListener('input', glRender);
+  $('#glF').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; glF = b.dataset.f; $$('#glF .filter').forEach(x => x.setAttribute('aria-pressed', x === b)); glRender(); });
+  glRender();
+
+  /* ===== 10 Карточки ===== */
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let known = new Set((store.get('gd.cards', []) || []).filter(x => G.some(t => t.ru === x)));
+  let deck = shuffle(G.filter(t => !known.has(t.ru))), celebrated = false;
+  const card = $('#card');
+  function cRender() {
+    const dir = radio(document, 'cdir'), total = G.length;
+    $('#cBar').style.width = (known.size / total * 100) + '%';
+    $('#cCount').textContent = `Выучено ${known.size} из ${total} · в колоде ${deck.length}`;
+    $('#cKnow').disabled = $('#cAgain').disabled = !deck.length;
+    if (!deck.length) {
+      $('#cFront').innerHTML = '<div class="big">Все карточки выучены!</div><div class="hint">Сбросьте прогресс, чтобы пройти колоду заново</div>';
+      $('#cBack').innerHTML = $('#cFront').innerHTML; if (!celebrated) { celebrated = true; confetti(); } return;
+    }
+    const t = deck[0];
+    $('#cFront').innerHTML = `<div class="hint">${DATA.branches[t.b]}</div><div class="big">${esc(dir === 'ru' ? t.ru : t.kz)}</div><div class="hint">Нажмите, чтобы перевернуть</div>`;
+    $('#cBack').innerHTML = `<div class="kzw">${esc(dir === 'ru' ? t.kz : t.ru)}</div><div class="def">${esc(t.d)}</div>`;
+  }
+  function cNext(fn) {
+    const go = () => { fn(); cRender(); };
+    if (card.classList.contains('flipped') && !RM) { card.classList.remove('flipped'); setTimeout(go, 380); } else { card.classList.remove('flipped'); go(); }
+  }
+  card.addEventListener('click', () => { if (deck.length) card.classList.toggle('flipped'); });
+  $('#cKnow').addEventListener('click', () => cNext(() => { known.add(deck.shift().ru); store.set('gd.cards', [...known]); }));
+  $('#cAgain').addEventListener('click', () => cNext(() => deck.push(deck.shift())));
+  $('#cShuffle').addEventListener('click', () => cNext(() => { deck = shuffle(deck); }));
+  $('#cReset').addEventListener('click', () => cNext(() => { known.clear(); store.set('gd.cards', []); deck = shuffle(G); celebrated = false; }));
+  $$('input[name="cdir"]').forEach(r => r.addEventListener('change', () => cNext(() => {})));
+  cRender();
+
+  /* ===== 11 Собери процесс ===== */
+  const stList = $('#stList'), S = DATA.stages;
+  function stFill() {
+    let order; do { order = shuffle(S.map((_, i) => i)); } while (order.every((v, i) => v === i));
+    stList.innerHTML = order.map(i => `<li class="stage" data-i="${i}"><span class="grip" aria-hidden="true">⋮⋮</span><span>${esc(S[i])}</span><span class="mv"><button class="icon-btn" type="button" data-mv="-1" aria-label="Выше">↑</button><button class="icon-btn" type="button" data-mv="1" aria-label="Ниже">↓</button></span></li>`).join('');
+    $('#stRes').textContent = '';
+  }
+  const stClear = () => { $$('.stage', stList).forEach(li => li.classList.remove('ok', 'bad', 'shake')); $('#stRes').textContent = ''; };
+  stList.addEventListener('click', e => {
+    const b = e.target.closest('[data-mv]'); if (!b) return;
+    const li = b.closest('.stage'); stClear();
+    if (b.dataset.mv === '-1' && li.previousElementSibling) stList.insertBefore(li, li.previousElementSibling);
+    else if (b.dataset.mv === '1' && li.nextElementSibling) stList.insertBefore(li.nextElementSibling, li);
+    b.focus();
+  });
+  stList.addEventListener('pointerdown', e => {
+    const li = e.target.closest('.stage'); if (!li || e.target.closest('button') || e.button > 0) return;
+    e.preventDefault(); stClear(); li.setPointerCapture(e.pointerId); li.classList.add('dragging');
+    let startY = e.clientY;
+    const move = ev => {
+      li.style.transform = `translateY(${ev.clientY - startY}px)`;
+      const r = li.getBoundingClientRect(), mid = r.top + r.height / 2, prev = li.previousElementSibling, next = li.nextElementSibling;
+      if (next && mid > next.getBoundingClientRect().top + next.offsetHeight / 2) { const b0 = li.offsetTop; stList.insertBefore(next, li); startY += li.offsetTop - b0; }
+      else if (prev && mid < prev.getBoundingClientRect().top + prev.offsetHeight / 2) { const b0 = li.offsetTop; stList.insertBefore(prev, li.nextElementSibling); startY += li.offsetTop - b0; }
+      li.style.transform = `translateY(${ev.clientY - startY}px)`;
+    };
+    const up = () => { li.classList.remove('dragging'); li.style.transform = ''; li.removeEventListener('pointermove', move); li.removeEventListener('pointerup', up); li.removeEventListener('pointercancel', up); li.removeEventListener('lostpointercapture', up); };
+    li.addEventListener('pointermove', move); li.addEventListener('pointerup', up); li.addEventListener('pointercancel', up); li.addEventListener('lostpointercapture', up, { once: true });
+  });
+  $('#stCheck').addEventListener('click', () => {
+    const items = $$('.stage', stList); let ok = 0;
+    items.forEach((li, i) => { const good = +li.dataset.i === i; li.classList.toggle('ok', good); li.classList.toggle('bad', !good); if (good) ok++; else shake(li); });
+    $('#stRes').textContent = ok === items.length ? '🎉 Верно! Процесс собран полностью.' : `На своём месте: ${ok} из ${items.length}. Красные — переставьте.`;
+    if (ok === items.length) confetti();
+  });
+  $('#stShuffle').addEventListener('click', stFill);
+  stFill();
+
+  /* ===== 12 Кейсы ===== */
+  const Q = DATA.quiz; let qOrder = Q.map((_, i) => i), qi = 0, qScore = 0, qWrong = [];
+  const quiz = $('#quiz');
+  function qRender() {
+    if (qi >= qOrder.length) return qResult();
+    const q = Q[qOrder[qi]];
+    quiz.innerHTML = `<div class="qbar"><i style="width:${qi / qOrder.length * 100}%"></i></div><div class="qmeta">Вопрос ${qi + 1} из ${qOrder.length} · верно: ${qScore}</div>
+      <div class="qtext">${esc(q.q)}</div><div class="qopts">${q.a.map((a, i) => `<button type="button" data-i="${i}">${esc(a)}</button>`).join('')}</div><div id="qExp"></div>`;
+    requestAnimationFrame(() => { const bar = $('.qbar i', quiz); if (bar) bar.style.width = ((qi + .5) / qOrder.length * 100) + '%'; });
+  }
+  quiz.addEventListener('click', e => {
+    const b = e.target.closest('.qopts button'); if (b && !b.disabled) {
+      const q = Q[qOrder[qi]], pick = +b.dataset.i, right = pick === q.c, btns = $$('.qopts button', quiz);
+      btns.forEach(x => x.disabled = true); btns[q.c].classList.add('right');
+      if (right) qScore++; else { b.classList.add('wrong'); shake(b); qWrong.push(q); }
+      $('#qExp').innerHTML = `<div class="box ${right ? 'ok' : 'bad'}" style="animation:rise .35s ease-out both">${right ? '✓ Верно.' : '✗ Неверно.'} ${esc(q.e)}</div>
+        <div class="btns" style="margin-top:10px"><button class="btn" type="button" id="qNext">${qi + 1 < qOrder.length ? 'Дальше →' : 'Показать результат'}</button></div>`;
+      $('#qNext').focus({ preventScroll: true }); return;
+    }
+    if (e.target.id === 'qNext') { qi++; qRender(); }
+    if (e.target.id === 'qAgain') { qOrder = shuffle(qOrder); qi = 0; qScore = 0; qWrong = []; qRender(); }
+  });
+  function qResult() {
+    const n = qOrder.length, pct = Math.round(qScore / n * 100);
+    quiz.innerHTML = `<div class="qbar"><i style="width:100%"></i></div><div style="text-align:center;display:grid;gap:6px"><div class="big-score" id="qBig">0 / ${n}</div>
+      <div class="qtext">${pct >= 80 ? 'Отлично! Вы уверенно ориентируетесь в процессе.' : pct >= 50 ? 'Неплохо, но есть что повторить.' : 'Стоит вернуться к глоссарию и карточкам.'} (${pct} %)</div></div>
+      ${qWrong.length ? `<div class="lbl">Разбор ошибок</div><ul class="risk-list">${qWrong.map((q, i) => `<li class="high" style="--i:${i}"><b>${esc(q.q)}</b>Правильно: ${esc(q.a[q.c])}<div class="how">${esc(q.e)}</div></li>`).join('')}</ul>` : ''}
+      <div class="btns" style="justify-content:center"><button class="btn" type="button" id="qAgain">Пройти снова</button></div>`;
+    countUp($('#qBig'), qScore, x => `${Math.round(x)} / ${n}`, 1400);
+    if (pct >= 80) setTimeout(confetti, RM ? 0 : 900);
+  }
+  qRender();
+
+  window.GD = { confetti, typewrite };
+})();
+</script>
+</body>
+</html>
