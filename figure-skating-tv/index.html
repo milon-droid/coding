@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Табло фигурного катания</title>
-<meta name="claude:search" content="Демо ТВ-графики для трансляции фигурного катания: оверлей с вызванным элементом, базовой стоимостью, живым GOE по мере ввода судей, текущей технической оценкой и сравнением с лидером. Рядом показана старая логика табло, где балл элемента появляется только при вызове следующего. Есть поток событий данных, перемотка, выбор участницы и итоговая карточка с PCS и местом. Похоже на табло крупных международных турниров по фигурному катанию.">
+<meta name="claude:search" content="Демо ТВ-графики для фигурного катания: фигуристка на льду выполняет прыжки, вращения и дорожку, а компактное табло по краям кадра показывает элемент, BV, живой GOE, столбики оценок судей и TES с отставанием от лидера. Есть пульт судей, где можно самому ставить GOE и компоненты, расчёт по правилам ISU и протокол, короткая и произвольная программа, панель из 5, 7 или 9 судей. Рядом показана старая логика табло для сравнения и поток событий данных.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#071a24;--band:#0c2633;--line:#1d3d4c;--ink:#eaf4f7;--mute:#9fb8c2;--kz:#00afca;--gold:#fec50c;--up:#3ad57f;--down:#ff5a5f;--panel:rgba(6,18,26,.9)}
+:root{color-scheme:dark;--bg:#071a24;--band:#0c2633;--line:#1d3d4c;--ink:#eaf4f7;--mute:#9fb8c2;--kz:#00afca;--gold:#fec50c;--up:#3ad57f;--down:#ff5a5f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -17,71 +17,79 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-
 .alt{background:var(--band)}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font:800 clamp(32px,5vw,52px)/1.05 'Barlow Condensed',sans-serif;margin:0 0 10px}
-h2{font:700 clamp(26px,3.2vw,36px)/1.1 'Barlow Condensed',sans-serif;margin:0 0 18px}
-h3{font:700 20px/1.2 'Barlow Condensed',sans-serif;margin:0 0 6px}
+h2{font:700 clamp(26px,3.2vw,36px)/1.1 'Barlow Condensed',sans-serif;margin:0 0 14px}
+h3{font:700 20px/1.2 'Barlow Condensed',sans-serif;margin:18px 0 8px}
 p{margin:0 0 12px}
-.lead{color:var(--mute);max-width:70ch}
+.lead{color:var(--mute);max-width:72ch}
 .note{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
 
-/* screens */
-.screens{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:22px}
-@media(min-width:1000px){.screens{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}}
-figure{margin:0}
-figcaption{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:8px}
-figcaption b{font:700 20px/1.2 'Barlow Condensed',sans-serif}
-figcaption span{color:var(--mute);font-size:14px}
-.tag{display:inline-block;font:700 13px/1 Barlow,sans-serif;padding:5px 8px;border-radius:4px;background:var(--kz);color:#03242c}
-.tag.old{background:#5a6d77;color:#fff}
-.tv{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;border-radius:6px;background:#0d1b24;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.tv svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* TV frame */
+.stage{max-width:min(100%,calc(74vh * 16 / 9));margin:18px auto 0}
+.tv{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;border-radius:8px;background:#0d1b24;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.tv>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 
-/* new overlay */
-.ov{position:absolute;inset:0;font-family:'Barlow Condensed',sans-serif;color:#fff;line-height:1.1}
-.sb{position:absolute;left:3cqw;top:3.5cqw;width:38cqw}
-.seg{display:inline-block;background:var(--kz);color:#03242c;font-weight:700;font-size:1.7cqw;padding:.35cqw 1cqw}
-.who{display:flex;background:var(--panel)}
-.who .nm{flex:1;font-size:2.6cqw;font-weight:500;padding:.7cqw 1.2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who .nm b{font-weight:800}
-.who .nat{background:#fff;color:#03242c;font-weight:800;font-size:2cqw;padding:0 1cqw;display:flex;align-items:center}
-.tes{display:flex;align-items:center;gap:1.2cqw;background:rgba(6,18,26,.78);padding:.6cqw 1.2cqw}
-.tes small{font-size:1.6cqw;color:#9fd9e4;font-weight:600}
-.tes strong{font-size:3.4cqw;font-weight:800;font-variant-numeric:tabular-nums}
-.diff{margin-left:auto;font-size:1.9cqw;font-weight:700;padding:.2cqw .8cqw;border-radius:.3cqw;font-variant-numeric:tabular-nums}
-.diff.up{background:var(--up);color:#032312}.diff.dn{background:var(--down);color:#2b0405}
-.diff i{font-style:normal;font-weight:500;opacity:.8;margin-right:.5cqw}
-.clk{position:absolute;right:3cqw;top:3.5cqw;background:var(--panel);font-size:2.4cqw;font-weight:700;padding:.4cqw 1.2cqw;font-variant-numeric:tabular-nums}
-.el{position:absolute;left:3cqw;bottom:4cqw;width:52cqw;background:var(--panel)}
-.el .top{display:flex;align-items:stretch}
-.el .code{background:#fff;color:#03242c;font-size:3.2cqw;font-weight:800;padding:.5cqw 1.4cqw;min-width:15cqw;display:flex;align-items:center;gap:.8cqw}
-.el .code em{font-style:normal;font-size:1.6cqw;background:var(--down);color:#fff;padding:.15cqw .5cqw;border-radius:.3cqw}
-.el .code u{text-decoration:none;font-size:1.6cqw;background:var(--gold);color:#2a2000;padding:.15cqw .5cqw;border-radius:.3cqw}
-.el .cell{flex:1;padding:.4cqw 1.1cqw;border-left:1px solid rgba(255,255,255,.12)}
-.el .cell small{display:block;font-size:1.4cqw;color:#9fd9e4;font-weight:600}
-.el .cell strong{font-size:2.8cqw;font-weight:700;font-variant-numeric:tabular-nums}
-.el .cell.sum strong{color:var(--gold)}
-.el .cell.pend strong{opacity:.75}
-.el .bar{display:flex;align-items:center;gap:.6cqw;padding:.5cqw 1.4cqw;border-top:1px solid rgba(255,255,255,.12);font-size:1.5cqw;color:#cfe6ec}
-.el .bar span{margin-left:auto}
-.dot{width:1.3cqw;height:1.3cqw;border-radius:50%;border:.2cqw solid #6f8c98}
-.dot.on{background:#fff;border-color:#fff}
-.fin{animation:fl 1.2s ease-out}
-@keyframes fl{0%{box-shadow:0 0 0 .4cqw var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
-.lt{position:absolute;left:3cqw;bottom:4cqw;background:var(--panel);font-size:2.2cqw;font-weight:600;padding:.8cqw 1.4cqw;display:flex;gap:1.2cqw;align-items:center}
-.lt .dot{width:1.1cqw;height:1.1cqw}
-.card{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:58cqw;background:var(--panel);border-top:.6cqw solid var(--kz)}
-.card .hd{display:flex;justify-content:space-between;align-items:center;padding:1.2cqw 2cqw;font-size:3cqw;font-weight:500}
-.card .hd b{font-weight:800}
-.card .hd .nat{background:#fff;color:#03242c;font-weight:800;font-size:2cqw;padding:.2cqw 1cqw}
-.card .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.12)}
-.card .rows div{padding:1cqw 2cqw}
-.card small{display:block;font-size:1.6cqw;color:#9fd9e4;font-weight:600}
-.card .rows strong{font-size:3cqw;font-weight:700;font-variant-numeric:tabular-nums}
-.card .tot{display:flex;align-items:center;justify-content:space-between;background:#fff;color:#03242c;padding:1cqw 2cqw}
-.card .tot strong{font-size:5.2cqw;font-weight:800;font-variant-numeric:tabular-nums}
-.card .tot .pl{font-size:2.6cqw;font-weight:800;background:var(--gold);padding:.4cqw 1.2cqw}
-.card .tot small{color:#356b78}
+/* new overlay: sits on stands and near boards */
+.ov{position:absolute;inset:0;font-family:'Barlow Condensed',sans-serif;color:#fff;line-height:1.05;pointer-events:none}
+.id{position:absolute;left:2.2cqw;top:2.2cqw;display:flex;gap:1cqw;background:rgba(3,12,18,.74);border-radius:.6cqw;padding:.7cqw 1.4cqw .7cqw .7cqw}
+.flag{width:1cqw;border-radius:.3cqw;background:radial-gradient(circle at 50% 30%,var(--gold) 0 .3cqw,transparent .34cqw),var(--kz)}
+.id small{display:block;font-size:1.25cqw;color:#8fd6e4;font-weight:600}
+.id b{display:block;font-size:2.6cqw;font-weight:800;letter-spacing:.02em}
+.id span{font-size:1.4cqw;color:#d5e6ec}
+.tm{position:absolute;right:2.2cqw;top:2.2cqw;width:6.4cqw;height:6.4cqw;display:grid;place-items:center;background:rgba(3,12,18,.74);border-radius:50%}
+.tm svg{position:absolute;inset:.35cqw;width:calc(100% - .7cqw);height:calc(100% - .7cqw)}
+.tm .tr{fill:none;stroke:rgba(255,255,255,.15);stroke-width:2.6}
+.tm .tp{fill:none;stroke:var(--kz);stroke-width:2.6;stroke-linecap:round}
+.tm b{position:relative;font-size:1.7cqw;font-weight:700;font-variant-numeric:tabular-nums}
+.tape{position:absolute;left:2.2cqw;right:2.2cqw;bottom:.5cqw;height:3.4cqw;display:flex;gap:.3cqw}
+.slots{flex:1;display:flex;gap:.25cqw}
+.sl{flex:1;background:rgba(3,12,18,.8);border-radius:.4cqw;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+.sl span{font-size:1.15cqw;color:#b9d3db;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 .3cqw}
+.sl b{font-size:1.45cqw;font-weight:700;font-variant-numeric:tabular-nums}
+.sl.up{background:#0b5f5b}.sl.dn{background:#6e1d27}
+.sl.now{background:#fff}.sl.now span{color:#03242c;font-weight:700}
+.sl.fut span{color:rgba(255,255,255,.35)}
+.tape .tes{width:15cqw;flex:none;background:var(--kz);color:#03242c;border-radius:.4cqw;display:flex;align-items:center;gap:.6cqw;padding:0 .9cqw}
+.tes small{font-size:1.2cqw;font-weight:700}
+.tes b{font-size:2.3cqw;font-weight:800;font-variant-numeric:tabular-nums}
+.tes i{margin-left:auto;font-style:normal;font-size:1.25cqw;font-weight:700;padding:.15cqw .4cqw;border-radius:.3cqw;background:#03242c;color:var(--up)}
+.tes i.dn{color:var(--down)}
+.cd{position:absolute;bottom:4.6cqw;width:22cqw;background:rgba(3,12,18,.86);border-radius:.6cqw;padding:.7cqw 1cqw .9cqw;border-top:.3cqw solid var(--kz)}
+.cd.fin{border-top-color:var(--gold);animation:fl 1.2s ease-out}
+@keyframes fl{0%{box-shadow:0 0 0 .5cqw rgba(254,197,12,.7)}100%{box-shadow:0 0 0 0 transparent}}
+.ch{display:flex;align-items:center;gap:.6cqw}
+.ch b{font-size:2.4cqw;font-weight:800}
+.ch em{font-style:normal;font-size:1.1cqw;background:var(--down);padding:.1cqw .4cqw;border-radius:.25cqw}
+.ch u{text-decoration:none;font-size:1.1cqw;background:var(--gold);color:#2a2000;padding:.1cqw .4cqw;border-radius:.25cqw}
+.cv{display:flex;gap:1.2cqw;margin:.35cqw 0 .5cqw}
+.cv span{font-size:1.8cqw;font-weight:700;font-variant-numeric:tabular-nums}
+.cv small{display:block;font-size:1.05cqw;color:#8fd6e4;font-weight:600}
+.cv .tot{margin-left:auto;color:var(--gold);text-align:right}
+.jb{display:flex;gap:.25cqw;height:4.2cqw}
+.jb i{flex:1;position:relative;background:rgba(255,255,255,.07);border-radius:.15cqw}
+.jb i::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.25)}
+.jb i::after{content:'';position:absolute;left:18%;right:18%;bottom:50%;height:max(.2cqw,calc(var(--h) * 50%));background:var(--kz)}
+.jb i.d::after{bottom:auto;top:50%;background:var(--down)}
+.jb i.p{background:none;outline:1px dashed rgba(255,255,255,.3)}
+.jb i.p::after{display:none}
+.jb i.x::after{opacity:.28}
+.wc{position:absolute;left:2.2cqw;bottom:4.6cqw;background:rgba(3,12,18,.86);border-radius:.6cqw;padding:.8cqw 1.2cqw;font-size:1.7cqw;font-weight:600;display:flex;gap:1cqw;align-items:center}
+.wc i{width:1cqw;height:1cqw;border-radius:50%;border:.15cqw solid #6f8c98}
+.wc i.on{background:#fff;border-color:#fff}
+.rc{position:absolute;left:50%;bottom:4.6cqw;transform:translateX(-50%);width:56cqw;background:rgba(3,12,18,.9);border-radius:.8cqw;overflow:hidden;border-top:.5cqw solid var(--kz)}
+.rc .hd{display:flex;justify-content:space-between;align-items:center;padding:1cqw 1.8cqw;font-size:2.6cqw}
+.rc .hd b{font-weight:800}
+.rc .hd small{font-size:1.4cqw;color:#8fd6e4}
+.rc .rw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.12)}
+.rc .rw div{padding:.8cqw 1.8cqw}
+.rc small{display:block;font-size:1.3cqw;color:#8fd6e4;font-weight:600}
+.rc .rw strong{font-size:2.6cqw;font-weight:700;font-variant-numeric:tabular-nums}
+.rc .tt{display:flex;align-items:center;justify-content:space-between;background:#fff;color:#03242c;padding:.8cqw 1.8cqw}
+.rc .tt small{color:#356b78}
+.rc .tt strong{font-size:4.6cqw;font-weight:800;font-variant-numeric:tabular-nums}
+.rc .pl{font-size:2.4cqw;font-weight:800;background:var(--gold);padding:.3cqw 1.2cqw;border-radius:.3cqw}
 
-/* old overlay (current tool, for comparison) */
+/* old overlay */
 .ol{position:absolute;left:2.5cqw;bottom:3cqw;width:40cqw;font-family:Arial,sans-serif;color:#fff;font-size:2.6cqw;line-height:1.2}
 .ol .h{background:linear-gradient(#2b5fae,#173a78);text-align:center;padding:.4cqw;border:.2cqw solid #7fa4dc;border-bottom:0}
 .ol .r{display:flex;justify-content:space-between;background:linear-gradient(#21509c,#132f63);padding:.6cqw 1.2cqw;border:.2cqw solid #7fa4dc;border-top:0}
@@ -94,42 +102,71 @@ figcaption span{color:var(--mute);font-size:14px}
 .ol .sq .p{background:#3fbf4f}.ol .sq .z{background:#f2d21b}.ol .sq .n{background:#e2312b}
 
 /* controls */
-.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
-button,select{font:600 16px Barlow,sans-serif;color:var(--ink);background:#123545;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}
-button:hover,select:hover{background:#174456}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button.pri{background:var(--kz);color:#03242c;border-color:var(--kz);min-width:120px}
-.spd{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.spd button{border:0;border-radius:0;min-width:52px;padding:0 10px;background:#0f2e3c}
-.spd button[aria-pressed=true]{background:var(--ink);color:#03242c}
-.scrub{flex:1 1 260px;display:flex;align-items:center;gap:10px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:16px}
+button,select,input{font:600 16px Barlow,sans-serif;color:var(--ink)}
+button,select{background:#123545;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover:not(:disabled),select:hover{background:#174456}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--kz);color:#03242c;border-color:var(--kz);min-width:110px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:#0f2e3c;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#03242c}
+.scrub{flex:1 1 240px;display:flex;align-items:center;gap:10px}
 .scrub input{flex:1;accent-color:var(--kz);height:44px}
 .scrub output{font:700 18px 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;min-width:4.5ch}
 
-/* log + explain */
+/* judge panel */
 .two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.log{background:#04121a;border:1px solid var(--line);border-radius:6px;padding:10px 0;height:360px;overflow:auto;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace}
-.log div{display:grid;grid-template-columns:5.5ch 15ch minmax(0,1fr);gap:10px;padding:3px 14px}
+@media(min-width:980px){.two{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;padding-bottom:6px}
+.tabs button{flex:none;min-width:44px;padding:0 10px;font-size:15px}
+.tabs button.on{background:var(--kz);color:#03242c;border-color:var(--kz)}
+.tabs button.ok{border-color:#2f8f6b}
+.eh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:12px 0 8px}
+.eh b{font:800 30px/1 'Barlow Condensed',sans-serif}
+.eh span{color:var(--mute)}
+.jr{display:flex;align-items:center;gap:10px;padding:4px 0;border-top:1px solid var(--line)}
+.jr>b{width:34px;flex:none;font:700 18px 'Barlow Condensed',sans-serif;color:var(--mute)}
+.jr>b.ok{color:var(--kz)}
+.gv{display:flex;gap:4px;overflow-x:auto;padding:2px}
+.gv button{flex:none;width:40px;padding:0;font:700 16px 'Barlow Condensed',sans-serif;background:#0b2230}
+.gv button.n{color:#ffb3b5}.gv button.p{color:#a9eccb}
+.gv button[aria-pressed=true]{background:var(--gold);color:#2a2000;border-color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:right}
+.pcs input{width:76px;min-height:40px;background:#0b2230;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:16px}
+.calc{background:#04121a;border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.calc .ln{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.calc .ln:last-child{border:0}
+.calc .ln span{color:var(--mute)}
+.calc .ln b{font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.chips i{font-style:normal;font:700 16px 'Barlow Condensed',sans-serif;min-width:34px;text-align:center;padding:4px 6px;border-radius:4px;background:#123545}
+.chips i.x{text-decoration:line-through;opacity:.45}
+.big{font:800 28px 'Barlow Condensed',sans-serif;color:var(--gold)}
+.proto tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.proto td.c{font-weight:600}
+
+/* comparison + log */
+.log{background:#04121a;border:1px solid var(--line);border-radius:6px;padding:10px 0;height:300px;overflow:auto;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.log div{display:grid;grid-template-columns:5ch 14ch minmax(0,1fr);gap:10px;padding:3px 14px}
 .log div:first-child{background:#0f2e3c}
-.log .t{color:var(--mute)}.log .k{color:var(--kz)}.log .k.f{color:var(--gold)}
-.cmp{display:grid;gap:10px}
-.cmp div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.cmp p{margin:0;padding:12px 14px;border-radius:6px;font-size:15px}
-.cmp .a{background:#2a1d22;color:#ffd6d8}
-.cmp .b{background:#0f3a2a;color:#d4f7e4}
-.cmp h3{grid-column:1/-1;margin:8px 0 0}
-.flow{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-bottom:20px}
+.log .t{color:var(--mute)}.log .k{color:var(--kz)}.log .k.f{color:var(--gold)}.log .u{color:#ffd27a}
+
+/* rules */
+.rules td:first-child{color:var(--mute)}
+.flow{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:8px}
 @media(min-width:760px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.flow div{background:var(--band);border-left:4px solid var(--kz);padding:16px 18px;border-radius:4px}
-.alt .flow div{background:#0f3040}
+.flow div{background:var(--band);border-left:4px solid var(--kz);padding:14px 16px;border-radius:4px}
 .flow p{color:var(--mute);margin:0;font-size:15px}
+.flow h3{margin-top:0}
 pre{background:#04121a;border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0}
-.fx{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.fx{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.fx div{border-top:2px solid var(--line);padding-top:10px}
-.fx code{font:600 17px 'Barlow Condensed',sans-serif;color:var(--gold)}
-@media(prefers-reduced-motion:reduce){.fin{animation:none}}
+@media(max-width:600px){table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.cd.fin{animation:none}}
 </style>
 </head>
 <body>
@@ -137,270 +174,416 @@ pre{background:#04121a;border:1px solid var(--line);border-radius:6px;padding:14
 <section class="band">
 <div class="wrap">
 <h1>Табло для трансляции фигурного катания</h1>
-<p class="lead">Слева то, как должна работать графика: балл элемента появляется сразу, как поставил оценку последний судья. Справа та же самая программа с логикой нынешнего табло, где балл ждёт вызова следующего элемента.</p>
-
-<div class="screens">
-<figure>
-<figcaption><span class="tag">Новое табло</span><b>Обновляется по каждому событию</b></figcaption>
-<div class="tv" id="tvN"></div>
-</figure>
-<figure>
-<figcaption><span class="tag old">Как сейчас</span><b>Балл «на шаг позади»</b></figcaption>
-<div class="tv" id="tvO"></div>
-<p class="note" id="lag" style="margin-top:10px"></p>
-</figure>
-</div>
-
+<p class="lead">Табло лежит на трибунах и ближнем борту и не закрывает лёд. Балл элемента появляется, как только оценку поставил последний судья. Оценки можно ставить самому — в пульте судей ниже.</p>
+<div class="stage"><div class="tv" id="tvN"></div></div>
 <div class="ctl">
 <button class="pri" id="play" type="button">Пауза</button>
 <button id="restart" type="button">Сначала</button>
-<div class="spd" role="group" aria-label="Скорость" id="spd"></div>
+<div class="seg" role="group" aria-label="Режим" id="mode"></div>
+<div class="seg" role="group" aria-label="Сегмент" id="segm"></div>
+<div class="seg" role="group" aria-label="Скорость" id="spd"></div>
 <select id="who" aria-label="Участница"></select>
-<label class="scrub"><input type="range" id="scrub" min="0" max="210" step="0.1" value="0" aria-label="Перемотка"><output id="tout">0:00</output></label>
+<label class="scrub"><input type="range" id="scrub" min="0" max="300" step="0.1" value="0" aria-label="Перемотка"><output id="tout">0:00</output></label>
 </div>
-<p class="note" style="margin-top:12px">Демо-данные: участницы, оценки и судейство вымышлены. Пробел — пауза.</p>
+<p class="note" style="margin-top:10px" id="modeNote"></p>
 </div>
 </section>
 
 <section class="band alt">
 <div class="wrap two">
 <div>
-<h2>Поток данных от судейской системы</h2>
-<p class="lead">Каждая строка — событие, которое табло получает в реальном времени. Новое табло перерисовывается по каждому из них, а не по вызову следующего элемента.</p>
-<div class="log" id="log" aria-live="off"></div>
+<h2>Пульт судей</h2>
+<p class="lead">Выберите элемент и поставьте GOE каждому судье, от −5 до +5. Табло сверху обновляется сразу.</p>
+<div class="row" style="margin-top:0;align-items:center"><span class="note">Судей в панели:</span><div class="seg" role="group" aria-label="Судей в панели" id="nj"></div></div>
+<div class="tabs scroll" id="tabs" style="margin-top:12px"></div>
+<div class="eh" id="eh"></div>
+<div id="grid"></div>
+<div class="row"><button id="fillG" type="button">Заполнить остальных судей</button><button id="clrG" type="button">Очистить мои оценки</button></div>
+<h3>Компоненты программы</h3>
+<p class="note">Шаг 0.25, от 0.25 до 10. Судья считается, когда заполнены все три.</p>
+<div class="scroll"><table class="pcs" id="pcs"></table></div>
+<div class="row"><button id="fillP" type="button">Заполнить остальных судей</button></div>
 </div>
 <div>
-<h2>Что исправлено</h2>
-<div class="cmp">
-<div><h3>Балл элемента</h3><p class="a">Появляется, только когда вызвали следующий элемент.</p><p class="b">Появляется сразу, как оценку ввёл последний судья.</p></div>
-<div><h3>Первый элемент</h3><p class="a">Не засчитывается в TES, пока не начнётся второй.</p><p class="b">Учитывается с первой секунды.</p></div>
-<div><h3>GOE</h3><p class="a">Стоит 0.00, пока элемент на экране.</p><p class="b">Растёт по мере ввода оценок, итог считается по среднему без крайних.</p></div>
-<div><h3>Пересмотр техбригадой</h3><p class="a">Не видно, что поменялось.</p><p class="b">Код и балл пересчитываются автоматически, с отметкой «пересмотр».</p></div>
-<div><h3>Борьба за место</h3><p class="a">Нет сравнения с лидером.</p><p class="b">После каждого элемента видно отставание или запас.</p></div>
-</div>
+<h2>Как считается</h2>
+<div class="calc" id="calc"></div>
+<h3>Протокол</h3>
+<div class="scroll"><table class="proto" id="proto"></table></div>
 </div>
 </div>
 </section>
 
 <section class="band">
-<div class="wrap">
-<h2>Как это подключается к трансляции</h2>
-<div class="flow">
-<div><h3>Судейская система</h3><p>Техбригада вызывает элемент, судьи ставят GOE и компоненты. Данные уже есть в реальном времени.</p></div>
-<div><h3>Шлюз данных</h3><p>Небольшая программа читает данные системы и рассылает события в формате JSON по WebSocket.</p></div>
-<div><h3>Оверлей</h3><p>HTML-страница с прозрачным фоном. Вставляется как источник в vMix, OBS или CasparCG без замены оборудования.</p></div>
-</div>
-<div class="two">
+<div class="wrap two">
 <div>
+<h2>Так сейчас</h2>
+<div class="tv" id="tvO"></div>
+<p class="note" id="lag" style="margin-top:10px"></p>
+</div>
+<div>
+<h2>Поток данных</h2>
+<div class="log" id="log"></div>
+<p class="note" style="margin-top:10px">Каждая строка — событие от судейской системы. Ваши оценки отмечены «вы».</p>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap two">
+<div>
+<h2>Судьи и правила ISU</h2>
+<p>На чемпионатах ISU, этапах Гран-при и Олимпиаде в панели <b>9 судей</b>, и в короткой, и в произвольной программе. На других турнирах, включая национальные, панель бывает меньше, обычно от 5. При любом составе отбрасываются одна самая высокая и одна самая низкая оценка, остальные усредняются.</p>
+<p>Отдельно работает техническая бригада: технический контролёр, технический специалист и его ассистент определяют элемент и уровень. Их решение и есть «вызов» элемента. Оператор данных вводит его в систему, рефери ведёт соревнование.</p>
+<div class="scroll"><table class="rules">
+<thead><tr><th></th><th>Короткая</th><th>Произвольная</th></tr></thead>
+<tbody>
+<tr><td>Судей (ISU)</td><td>9</td><td>9</td></tr>
+<tr><td>Время, женщины</td><td>2:40 ± 10 с</td><td>4:00 ± 10 с</td></tr>
+<tr><td>Элементов</td><td>7: 3 прыжковых, 3 вращения, дорожка</td><td>12: 7 прыжковых, 3 вращения, дорожка, хореосеквенция</td></tr>
+<tr><td>Бонус ×1.1</td><td>последний прыжковый элемент во второй половине</td><td>последние 3 прыжковых элемента во второй половине</td></tr>
+<tr><td>Коэффициент PCS, женщины</td><td>1.33</td><td>2.67</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:10px">Правила последних сезонов; ISU пересматривает их каждые два года, перед подачей стоит сверить с актуальным коммюнике.</p>
+</div>
+<div>
+<h2>Как подключается</h2>
+<div class="flow">
+<div><h3>Судейская система</h3><p>Вызов элемента, GOE и компоненты уже есть в ней в реальном времени.</p></div>
+<div><h3>Шлюз</h3><p>Читает систему и рассылает события JSON по WebSocket.</p></div>
+<div><h3>Оверлей</h3><p>HTML с прозрачным фоном в vMix, OBS или CasparCG.</p></div>
+</div>
 <h3>Пример события</h3>
-<pre>{ "type": "judge.goe",
-  "skater": 7, "element": 3,
-  "code": "FCSp4", "judge": 5, "goe": 2,
+<pre>{ "type": "judge.goe", "segment": "FS",
+  "skater": 7, "element": 9, "code": "2A+3T",
+  "judge": 5, "goe": 2,
   "ts": "2026-12-15T18:42:07.3+05:00" }</pre>
-</div>
-<div class="fx">
-<div><code>GOE = BV × ср. оценка × 10%</code><p class="note">Среднее без самой высокой и самой низкой оценки из девяти.</p></div>
-<div><code>PCS = Σ среднее × 1.33</code><p class="note">Три компонента, коэффициент короткой программы у женщин.</p></div>
-<div><code>Итог = TES + PCS − снижения</code><p class="note">Прыжок во второй половине программы получает BV ×1.1.</p></div>
-</div>
+<p class="note" style="margin-top:10px">Демо-данные: участницы и оценки вымышлены.</p>
 </div>
 </div>
 </section>
 
 <script>
 {
-const J=9,r2=x=>Math.round(x*100)/100,f2=x=>x.toFixed(2),sg=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2);
-const CALLS=[24,42,63,86,110,136,157],END=172,REV=178,PCS0=181,RES=197,TOTAL=210;
-const LEAD={name:'D. KAIRATOVA',els:[10.62,3.96,3.61,3.70,5.89,3.05,3.92]};
-const PREV=[['Dana KAIRATOVA',66.02],['Alina BEKOVA',61.48],['Kamila TOKTAR',58.90]];
-const SK=[
- {name:'Aigerim',sur:'NURLANOVA',seed:7,els:[
-  {c:'3Lz+3T',bv:10.10,g:[2,3,2,2,3,2,1,2,3],rev:{c:'3Lz+3T<',bv:9.26}},
-  {c:'2A',bv:3.30,g:[3,3,2,3,4,3,2,3,3]},
-  {c:'FCSp4',bv:3.20,g:[2,3,2,2,3,3,2,2,3]},
-  {c:'StSq3',bv:3.30,g:[2,2,1,2,2,3,2,1,2]},
-  {c:'3F',bv:5.30,x:1,g:[2,1,2,2,1,2,3,2,2]},
-  {c:'LSp4',bv:2.70,g:[3,3,2,3,3,4,3,2,3]},
-  {c:'CCoSp4',bv:3.50,g:[2,3,3,2,3,2,3,2,3]}],
-  pcs:[[7.75,8,7.5,7.75,8.25,7.75,7.5,8,7.75],[8,8.25,7.75,8,8.25,8,7.75,8.25,8],[7.5,7.75,7.5,7.75,8,7.5,7.25,7.75,7.75]]},
- {name:'Madina',sur:'SERIKOVA',seed:21,els:[
-  {c:'3Lz+2T',bv:7.20,g:[0,1,0,1,0,0,1,0,1]},
-  {c:'2A',bv:3.30,g:[1,2,1,1,2,1,1,2,1]},
-  {c:'LSp3',bv:2.40,g:[1,1,2,1,1,1,0,1,1]},
-  {c:'3F',bv:5.30,x:1,f:1,g:[-5,-5,-5,-5,-5,-5,-5,-5,-5]},
-  {c:'StSq3',bv:3.30,g:[1,1,1,2,1,0,1,1,1]},
-  {c:'FCSp4',bv:3.20,g:[1,2,1,1,1,2,1,1,1]},
-  {c:'CCoSp3',bv:3.00,g:[1,1,0,1,1,1,1,0,1]}],
-  pcs:[[6.75,7,6.5,6.75,7,6.75,6.5,7,6.75],[7,7,6.75,7,7.25,7,6.75,7,7],[6.5,6.75,6.5,6.75,7,6.5,6.25,6.75,6.75]]},
- {name:'Sofia',sur:'ORLOVA',seed:33,els:[
-  {c:'3T+3T',bv:8.40,g:[1,1,2,1,0,1,1,2,1]},
-  {c:'2A',bv:3.30,g:[1,1,1,2,1,1,1,0,1]},
-  {c:'FCSp3',bv:2.80,g:[1,0,1,1,1,0,1,1,1]},
-  {c:'3Lo',bv:4.90,x:1,g:[0,1,0,0,1,0,-1,0,1]},
-  {c:'StSq2',bv:2.60,g:[0,1,0,1,0,0,1,0,0]},
-  {c:'LSp3',bv:2.40,g:[1,1,1,0,1,1,2,1,1]},
-  {c:'CCoSp4',bv:3.50,g:[1,2,1,1,2,1,1,1,2]}],
-  pcs:[[6.5,6.75,6.25,6.5,6.75,6.5,6.25,6.75,6.5],[6.75,6.75,6.5,6.75,7,6.75,6.5,6.75,6.75],[6.25,6.5,6.25,6.5,6.75,6.25,6,6.5,6.5]]}
-];
-
-const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const tmean=a=>{const s=[...a].sort((x,y)=>x-y).slice(1,-1);return s.reduce((p,c)=>p+c,0)/s.length};
-const base=(e,rv)=>rv&&e.rev?e.rev.bv:e.bv;
-const code=(e,rv)=>(rv&&e.rev?e.rev.c:e.c)+(e.x?' x':'');
-const bv=(e,rv)=>e.x?r2(base(e,rv)*1.1):base(e,rv);
-const goe=(e,rv,gs)=>{if(!gs.length)return 0;const m=gs.length===J?tmean(gs):gs.reduce((p,c)=>p+c,0)/gs.length;return r2(base(e,rv)*m/10)};
-const pcsTotal=s=>r2(s.pcs.reduce((p,c)=>p+r2(tmean(c)*1.33),0));
+const $=id=>document.getElementById(id);
+const r2=x=>Math.round(x*100)/100,f2=x=>x.toFixed(2),sg=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2);
 const mmss=t=>{t=Math.max(0,t);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
-function build(s){
- const r=rng(s.seed),ev=[{t:0,k:'start'}];
- s.els.forEach((e,i)=>{const tc=CALLS[i];ev.push({t:tc,k:'call',i});
-  e.g.forEach((g,j)=>{let d=2.5+r()*8;if(r()<.08)d+=10+r()*6;ev.push({t:r2(tc+d),k:'judge',i,j,g})})});
- ev.push({t:END,k:'end'});
- s.els.forEach((e,i)=>{if(e.rev)ev.push({t:REV,k:'review',i})});
- for(let j=0;j<J;j++)ev.push({t:r2(PCS0+1+r()*12),k:'pcs',j});
- ev.push({t:RES,k:'result'});
- ev.sort((a,b)=>a.t-b.t);
- const cnt=s.els.map(()=>0);
- for(const e of ev)if(e.k==='judge'&&++cnt[e.i]===J)e.done=1;
- return ev;
+/* ---------- rules data ---------- */
+const J3={T:4.2,S:4.3,Lo:4.9,F:5.3,Lz:5.9,A:8.0},J2={T:1.3,S:1.3,Lo:1.7,F:1.8,Lz:2.1,A:3.3};
+const OT={CCoSp4:3.5,CCoSp3:3.0,FCSp4:3.2,FCSp3:2.8,LSp4:2.7,LSp3:2.4,StSq4:3.9,StSq3:3.3,StSq2:2.6,ChSq1:3.0};
+const isJ=c=>/^\d/.test(c);
+const parts=c=>c.split('+').map(p=>{const m=p.match(/^(\d)(A|Lz|Lo|F|S|T)(<)?$/);return{n:+m[1],t:m[2],ur:!!m[3]}});
+const baseBV=c=>isJ(c)?r2(parts(c).reduce((s,j)=>s+(j.n===3?J3[j.t]:J2[j.t])*(j.ur?.8:1),0)):OT[c];
+const type=c=>isJ(c)?'jump':/Sp/.test(c)?'spin':/StSq/.test(c)?'step':'chsq';
+const SEG={sp:{nm:'Короткая программа',dur:160,f:1.33,prev:[61.48,58.90]},fs:{nm:'Произвольная программа',dur:240,f:2.67,prev:[119.75,112.10]}};
+const PCSN=['Композиция','Представление','Катание'];
+const SK=[
+ {name:'Aigerim',sur:'NURLANOVA',col:'#00afca',lvl:2.1,pcs:7.8,seed:7,
+  sp:['3Lz+3T','2A','FCSp4','StSq3','3F','LSp4','CCoSp4'],
+  fs:['3Lz+3T','3F','2A','FCSp4','3Lo','StSq3','ChSq1','3Lz','2A+3T','3F+2T+2Lo','LSp4','CCoSp4'],rev:{sp:[0,'3Lz+3T<']}},
+ {name:'Madina',sur:'SERIKOVA',col:'#e0475b',lvl:1.0,pcs:6.8,seed:21,
+  sp:['3Lz+2T','2A','LSp3','3F','StSq3','FCSp4','CCoSp3'],
+  fs:['3Lz+2T','3F','2A','FCSp4','3Lo','StSq3','ChSq1','3S','2A+2T','3F+2T','LSp3','CCoSp3'],fall:{sp:[3],fs:[4]}},
+ {name:'Sofia',sur:'ORLOVA',col:'#8e5bd6',lvl:.7,pcs:6.5,seed:33,
+  sp:['3T+3T','2A','FCSp3','3Lo','StSq2','LSp3','CCoSp4'],
+  fs:['3T+3T','3Lo','2A','FCSp3','3S','StSq2','ChSq1','3T','2A+2T','3S+2T','LSp3','CCoSp4']}
+];
+const LEADSK={name:'Dana',sur:'KAIRATOVA',lvl:1.6,pcs:7.4,seed:51,
+  sp:['3F+3T','2A','FCSp4','StSq3','3Lo','LSp4','CCoSp4'],
+  fs:['3F+3T','3Lz','2A','FCSp4','3Lo','StSq3','ChSq1','3F','2A+3T','3S+2T+2Lo','LSp4','CCoSp4']};
+
+function program(s,seg){
+ const r=rng(s.seed+(seg==='fs'?100:0)),codes=s[seg],D=SEG[seg].dur,n=codes.length;
+ const jIdx=codes.map((c,i)=>isJ(c)?i:-1).filter(i=>i>=0),xs=new Set(jIdx.slice(seg==='sp'?-1:-3));
+ const falls=new Set((s.fall&&s.fall[seg])||[]),rv=s.rev&&s.rev[seg];
+ const els=codes.map((c,i)=>{const t=type(c),f=falls.has(i);
+  const b=s.lvl+(t==='spin'?.3:t==='step'?-.2:0)+(r()-.5)*1.4;
+  const g=Array.from({length:9},()=>f?-5:Math.max(-5,Math.min(5,Math.round(b+(r()-.5)*1.9))));
+  return{c,type:t,bv0:baseBV(c),x:xs.has(i),f,g,rev:rv&&rv[0]===i?{c:rv[1],bv0:baseBV(rv[1])}:null}});
+ const calls=els.map((e,i)=>r2(8+(i+1)*(D-8)/n-1.2));
+ const pcs=Array.from({length:9},()=>[0,.1,-.15].map(o=>Math.max(.25,Math.min(10,Math.round((s.pcs+o+(r()-.5)*1)*4)/4))));
+ const ev=[{t:0,k:'start'}];
+ els.forEach((e,i)=>{ev.push({t:calls[i],k:'call',i});e.del=Array.from({length:9},()=>{let d=2.5+r()*7;if(r()<.08)d+=9+r()*6;return r2(d)})});
+ const pdel=Array.from({length:9},()=>r2(9+r()*12));
+ return{els,calls,pcs,ev,pdel,D,END:D+2};
 }
+const tmean=a=>{const s=[...a].sort((x,y)=>x-y).slice(1,-1);return s.reduce((p,c)=>p+c,0)/s.length};
+const baseOf=(e,rv)=>rv&&e.rev?e.rev.bv0:e.bv0;
+const codeOf=(e,rv)=>(rv&&e.rev?e.rev.c:e.c)+(e.x?' x':'');
+const bvOf=(e,rv)=>e.x?r2(baseOf(e,rv)*1.1):baseOf(e,rv);
+const meanOf=(gs,N)=>!gs.length?0:gs.length===N?tmean(gs):gs.reduce((p,c)=>p+c,0)/gs.length;
+const goeOf=(e,rv,gs,N)=>gs.length?r2(baseOf(e,rv)*meanOf(gs,N)/10):0;
 
-function state(ev,t){
- const s=SK[sk],st={ph:'skate',cur:-1,g:s.els.map(()=>Array(J).fill(null)),fin:s.els.map(()=>false),rev:false,pcs:0,last:null,n:0};
- for(const e of ev){if(e.t>t)break;st.n++;st.last=e;
+/* ---------- app state ---------- */
+let sk=0,seg='sp',N=9,mode='demo',spd=2,T=0,play=true,USER=[],PR,AUTO,EV,TOTAL,LEAD,selEl=-1,lastCur=-2,lastKey='',prev=performance.now();
+
+function setup(keepUser){
+ PR=program(SK[sk],seg);TOTAL=PR.END+36;
+ AUTO=[...PR.ev];
+ if(mode==='demo'){PR.els.forEach((e,i)=>{for(let j=0;j<N;j++)AUTO.push({t:r2(PR.calls[i]+e.del[j]),k:'judge',i,j,g:e.g[j]})});
+  for(let j=0;j<N;j++)AUTO.push({t:r2(PR.END+PR.pdel[j]),k:'pcs',j,v:PR.pcs[j]})}
+ AUTO.push({t:PR.END,k:'end'});
+ PR.els.forEach((e,i)=>{if(e.rev)AUTO.push({t:PR.END+5,k:'review',i})});
+ if(!keepUser)USER=[];
+ merge();
+ const L=program(LEADSK,seg),els=L.els.map(e=>r2(e.bv0*(e.x?1.1:1)+goeOf(e,0,e.g.slice(0,N),N)));
+ const tes=els.reduce((a,b)=>a+b,0),pc=[0,1,2].map(c=>r2(tmean(L.pcs.slice(0,N).map(v=>v[c]))*SEG[seg].f)).reduce((a,b)=>a+b,0);
+ LEAD={els,tot:r2(tes+pc)};
+ $('scrub').max=TOTAL;selEl=-1;lastCur=-2;lastKey='';buildGrid();buildPcs();
+}
+function merge(){EV=AUTO.concat(USER).sort((a,b)=>a.t-b.t||(a.u?1:0)-(b.u?1:0))}
+
+function state(t){
+ const els=PR.els,st={ph:'skate',cur:-1,g:els.map(()=>Array(N).fill(null)),fin:els.map(()=>false),finT:[],rev:false,pcs:Array(N).fill(null),pcsT:0,last:null,n:0,done:new Set()};
+ for(const e of EV){if(e.t>t)break;st.n++;st.last=e;
   if(e.k==='call')st.cur=e.i;
-  else if(e.k==='judge'){st.g[e.i][e.j]=e.g;if(e.done)st.fin[e.i]=true}
+  else if(e.k==='judge'&&e.j<N){st.g[e.i][e.j]=e.g;if(!st.fin[e.i]&&st.g[e.i].every(v=>v!==null)){st.fin[e.i]=true;st.finT[e.i]=e.t;st.done.add(e)}}
   else if(e.k==='end')st.ph='wait';
   else if(e.k==='review')st.rev=true;
-  else if(e.k==='pcs')st.pcs++;
-  else if(e.k==='result')st.ph='res'}
+  else if(e.k==='pcs'&&e.j<N){st.pcs[e.j]=e.v;if(st.pcs.every(v=>v))st.pcsT=e.t}}
+ st.pcsDone=st.pcs.every(v=>v);
+ if(st.ph==='wait'&&st.pcsDone&&t>=Math.max(st.pcsT+1.5,PR.END+4))st.ph='res';
  return st;
 }
-const elSc=(st,i)=>{const e=SK[sk].els[i],gs=st.g[i].filter(v=>v!==null),b=bv(e,st.rev),g=goe(e,st.rev,gs);return{e,b,g,n:gs.length,fin:st.fin[i],tot:r2(b+g)}};
+const elSc=(st,i)=>{const e=PR.els[i],gs=st.g[i].filter(v=>v!==null),b=bvOf(e,st.rev),g=goeOf(e,st.rev,gs,N);return{e,b,g,n:gs.length,fin:st.fin[i],tot:r2(b+g),gs}};
+const tesOf=st=>{let tes=0,lead=0,any=false;PR.els.forEach((e,i)=>{if(st.fin[i]){tes+=elSc(st,i).tot;lead+=LEAD.els[i];any=true}});return{tes:r2(tes),d:r2(tes-lead),any}};
+const pcsOf=st=>st.pcsDone?[0,1,2].map(c=>r2(tmean(st.pcs.map(v=>v[c])))):null;
 
+/* ---------- rink + skater ---------- */
 function rink(){return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd6e2"/><stop offset="1" stop-color="#f3fafc"/></linearGradient>
 <linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b161d"/><stop offset="1" stop-color="#1c313d"/></linearGradient>
-<pattern id="crowd" width="26" height="22" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="5" fill="#40566300"/><circle cx="7" cy="8" r="5" fill="#3d5461"/><circle cx="20" cy="18" r="5" fill="#2e424e"/><rect x="2" y="12" width="10" height="9" rx="3" fill="#2a3c47"/></pattern></defs>
+<pattern id="crowd" width="26" height="22" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="5" fill="#3d5461"/><circle cx="20" cy="18" r="5" fill="#2e424e"/><rect x="2" y="12" width="10" height="9" rx="3" fill="#2a3c47"/></pattern></defs>
 <rect width="1600" height="330" fill="url(#st)"/><rect y="40" width="1600" height="270" fill="url(#crowd)" opacity=".8"/>
 <rect y="296" width="1600" height="66" fill="#eef4f6"/><rect y="296" width="1600" height="16" fill="#00afca"/><rect y="354" width="1600" height="8" fill="#b9c8cf"/>
-<rect y="362" width="1600" height="538" fill="url(#ice)"/>
-<path d="M800 362V900" stroke="#d9474b" stroke-width="10" opacity=".45"/>
-<path d="M470 362L180 900M1130 362L1420 900" stroke="#2f73c9" stroke-width="10" opacity=".35"/>
-<ellipse cx="800" cy="590" rx="250" ry="92" fill="none" stroke="#2f73c9" stroke-width="5" opacity=".35"/>
-<g class="sk"><ellipse rx="36" ry="8" fill="#0a3550" opacity=".2"/>
-<path d="M-6-4L-10-48M8-2L4-48" stroke="#ecd0bd" stroke-width="7" stroke-linecap="round"/>
-<path d="M-16-2H-2M2 0H18" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
-<path d="M-24-44Q0-56 24-44L10-78H-10Z" fill="#00afca"/><path d="M-10-78Q0-84 10-78L8-104H-8Z" fill="#00869c"/>
-<path d="M-7-100L-46-86M7-100L44-120" stroke="#ecd0bd" stroke-width="6" stroke-linecap="round"/>
-<circle cy="-116" r="11" fill="#ecd0bd"/><path d="M-11-117Q0-136 11-117Q4-124-11-117Z" fill="#3b2518"/></g>
+<rect y="362" width="1600" height="480" fill="url(#ice)"/>
+<path d="M800 362V842" stroke="#d9474b" stroke-width="10" opacity=".4"/>
+<path d="M470 362L210 842M1130 362L1390 842" stroke="#2f73c9" stroke-width="10" opacity=".3"/>
+<ellipse cx="800" cy="590" rx="250" ry="92" fill="none" stroke="#2f73c9" stroke-width="5" opacity=".3"/>
+<g class="fig"><ellipse class="sh" rx="34" ry="7" fill="#0a3550" opacity=".22"/>
+<g class="bd"><path class="lg" fill="none" stroke="#efc9b2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="bl" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round"/>
+<path class="ar" fill="none" stroke="#efc9b2" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="to" fill="none" stroke-width="14" stroke-linecap="round"/><path class="sk"/>
+<circle class="bn" r="5.5" fill="#3b2518"/><circle class="hd" r="10" fill="#efc9b2"/></g></g>
+<rect y="842" width="1600" height="58" fill="#eef4f6"/><rect y="842" width="1600" height="7" fill="#00afca"/>
 </svg><div class="ov"></div>`}
+$('tvN').innerHTML=rink();$('tvO').innerHTML=rink();
+const FIG=[...document.querySelectorAll('.fig')].map(g=>{const q=c=>g.querySelector('.'+c);return{g,bd:q('bd'),sh:q('sh'),lg:q('lg'),bl:q('bl'),ar:q('ar'),to:q('to'),sk:q('sk'),hd:q('hd'),bn:q('bn')}});
 
-const tvN=document.getElementById('tvN'),tvO=document.getElementById('tvO');
-tvN.innerHTML=rink();tvO.innerHTML=rink();
-const ovN=tvN.querySelector('.ov'),ovO=tvO.querySelector('.ov'),sks=[...document.querySelectorAll('.sk')];
-const logEl=document.getElementById('log'),lagEl=document.getElementById('lag'),scrub=document.getElementById('scrub'),tout=document.getElementById('tout'),playB=document.getElementById('play'),whoS=document.getElementById('who'),spdEl=document.getElementById('spd');
-scrub.max=TOTAL;
+// joints: head, neck, hip, knee1, foot1, knee2, foot2, elbow1, hand1, elbow2, hand2 (facing +x)
+const PO={
+ G:[4,-114,2,-98,0,-58,3,-30,0,0,-20,-44,-46,-36,-20,-92,-42,-86,22,-94,44,-90],
+ G2:[4,-114,2,-98,0,-58,3,-30,0,0,-18,-40,-40,-26,-22,-90,-40,-80,20,-104,34,-122],
+ C:[16,-100,10,-86,0,-46,14,-24,0,0,-6,-24,-28,-6,-14,-74,-30,-62,18,-80,30,-66],
+ A:[0,-122,0,-106,0,-64,2,-34,1,-4,-2,-34,-1,-6,-9,-96,1,-88,9,-96,-1,-90],
+ L:[0,-112,-2,-96,0,-56,4,-28,0,0,-24,-50,-54,-52,-24,-98,-48,-100,24,-98,48,-102],
+ U:[0,-116,0,-100,0,-60,0,-30,0,0,6,-40,2,-20,-6,-110,0,-130,6,-110,0,-132],
+ CA:[52,-66,36,-64,0,-58,2,-30,0,0,-28,-60,-60,-62,34,-82,30,-102,42,-56,56,-48],
+ S:[22,-76,14,-62,-4,-24,16,-26,0,0,20,-20,48,-18,26,-50,44,-40,22,-56,42,-46],
+ LB:[-30,-98,-16,-92,0,-58,2,-30,0,0,-18,-44,-34,-60,-22,-112,-14,-136,-10,-110,2,-130],
+ SP:[44,-90,30,-80,0,-58,2,-30,0,0,-30,-70,-58,-92,36,-90,56,-100,20,-70,10,-56],
+ FA:[-54,-22,-40,-20,-10,-8,10,-14,24,-4,4,-20,20,-30,-30,-8,-22,0,-50,-12,-62,-4]
+};
+const mix=(a,b,s)=>a.map((v,i)=>v+(b[i]-v)*s),ss=s=>s<=0?0:s>=1?1:s*s*(3-2*s),AIR=1.0,H=30;
+const elDur=e=>e.type==='jump'?1.6+parts(e.c).length*(AIR+.45)+1.6:e.type==='spin'?7:e.type==='step'?14:9;
+const win=i=>{const te=PR.calls[i]-.8;return[te-elDur(PR.els[i]),te]};
+function travel(t){let p=t;PR.els.forEach((e,i)=>{if(e.type==='spin'){const[a,b]=win(i);p-=Math.max(0,Math.min(t,b)-a)}});return p}
+function poseAt(t){
+ const gl=mix(PO.G,PO.G2,(Math.sin(t*.8)+1)/2);
+ for(let i=0;i<PR.els.length;i++){const[a,b]=win(i);if(t<a||t>b)continue;
+  const e=PR.els[i],u=t-a,D=b-a;
+  if(e.type==='jump'){const js=parts(e.c);
+   if(u<1.6)return{p:u<1.2?mix(gl,PO.C,ss((u-.3)/.9)):PO.C,lift:0,sx:1};
+   for(let k=0;k<js.length;k++){const s0=1.6+k*(AIR+.45);
+    if(u<s0+AIR){const s=(u-s0)/AIR,rot=js[k].n+(js[k].t==='A'?.5:0)-(js[k].ur?.25:0);
+     const p=s<.12?mix(PO.C,PO.A,s/.12):s>.86?mix(PO.A,e.f&&k===js.length-1?PO.FA:PO.L,(s-.86)/.14):PO.A;
+     return{p,lift:4*H*s*(1-s),sx:Math.cos(2*Math.PI*rot*s)}}
+    if(k<js.length-1&&u<s0+AIR+.45)return{p:mix(PO.L,PO.C,ss((u-s0-AIR)/.45)),lift:0,sx:1}}
+   const s=(u-(1.6+js.length*(AIR+.45)-.45))/1.6;
+   if(e.f)return{p:s<.6?PO.FA:mix(PO.FA,gl,ss((s-.6)/.4)),lift:0,sx:1};
+   return{p:mix(PO.L,gl,ss(s)),lift:0,sx:1}}
+  if(e.type==='spin'){const seq=/CCo/.test(e.c)?[PO.CA,PO.S,PO.U]:/FCSp/.test(e.c)?[PO.CA,PO.S]:/LSp/.test(e.c)?[PO.U,PO.LB]:[PO.U];
+   const m=(u-.6)/(D-1.2),k=Math.min(seq.length-1,Math.max(0,Math.floor(m*seq.length))),fr=m*seq.length-k;
+   let p=seq[k];if(k>0&&fr<.15)p=mix(seq[k-1],seq[k],ss(fr/.15));
+   if(u<.6)p=mix(gl,seq[0],ss(u/.6));if(u>D-.6)p=mix(seq[seq.length-1],gl,ss((u-D+.6)/.6));
+   const w=u<.6||u>D-.6?1:Math.cos(2*Math.PI*2.6*(u-.6));
+   const lift=/FCSp/.test(e.c)&&u<.6?4*18*(u/.6)*(1-u/.6):0;
+   return{p,lift,sx:w,still:1}}
+  if(e.type==='step')return{p:mix(PO.G,PO.G2,(Math.sin(u*4)+1)/2),lift:Math.abs(Math.sin(u*6))*3,sx:Math.sin(u*2.3)>=0?1:-1};
+  const s=u<1?ss(u):u>D-1?ss(D-u):1;return{p:mix(gl,PO.SP,s),lift:0,sx:1};
+ }
+ return{p:gl,lift:0,sx:1};
+}
+const pt=(p,i)=>p[i*2].toFixed(1)+' '+p[i*2+1].toFixed(1);
+function drawFig(t,st){
+ const vis=t<PR.END+1,col=SK[sk].col,pz=travel(t);
+ const x=800+540*Math.sin(pz*.2),y=605+110*Math.sin(pz*.33+1),dir=Math.cos(pz*.2)>=0?1:-1,k=.95+(y-495)/220*.5;
+ const{p,lift,sx}=poseAt(t);
+ const hx=p[4],hy=p[5],ux=p[2]-hx,uy=p[3]-hy,ul=Math.hypot(ux,uy)||1,nx=ux/ul,ny=uy/ul,px=-ny,py=nx;
+ const skp=`M${hx+nx*8+px*9} ${hy+ny*8+py*9}L${hx+nx*8-px*9} ${hy+ny*8-py*9}L${hx-nx*22-px*22} ${hy-ny*22-py*22}L${hx-nx*22+px*22} ${hy-ny*22+py*22}Z`;
+ const bl=`M${p[8]-13} ${p[9]+2}H${p[8]+15}M${p[12]-13} ${p[13]+2}H${p[12]+15}`;
+ for(const f of FIG){
+  f.g.style.display=vis?'':'none';if(!vis)continue;
+  f.g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`);
+  f.bd.setAttribute('transform',`translate(0 ${(-lift).toFixed(1)}) scale(${(sx*dir).toFixed(3)} 1)`);
+  f.sh.setAttribute('rx',(34*(1-lift/90)).toFixed(1));
+  f.lg.setAttribute('d',`M${pt(p,2)}L${pt(p,3)}L${pt(p,4)}M${pt(p,2)}L${pt(p,5)}L${pt(p,6)}`);
+  f.bl.setAttribute('d',bl);
+  f.ar.setAttribute('d',`M${pt(p,1)}L${pt(p,7)}L${pt(p,8)}M${pt(p,1)}L${pt(p,9)}L${pt(p,10)}`);
+  f.to.setAttribute('d',`M${pt(p,2)}L${pt(p,1)}`);f.to.setAttribute('stroke',col);
+  f.sk.setAttribute('d',skp);f.sk.setAttribute('fill',col);
+  f.hd.setAttribute('cx',p[0]);f.hd.setAttribute('cy',p[1]);
+  f.bn.setAttribute('cx',p[0]-7);f.bn.setAttribute('cy',p[1]-4);
+ }
+}
 
-function renderNew(st,clockOnly){
- const s=SK[sk];
- const clk=st.ph==='skate'?mmss(T):'2:50';
- if(clockOnly){const c=ovN.querySelector('.clk');if(c)c.textContent=clk;return}
- let tes=0,lead=0,any=false;
- s.els.forEach((e,i)=>{if(st.fin[i]){const x=elSc(st,i);tes+=x.tot;lead+=LEAD.els[i];any=true}});
- tes=r2(tes);const d=r2(tes-lead);
- let h=st.ph==='res'?'':`<div class="sb"><div class="seg">Короткая программа · Женщины</div>
- <div class="who"><div class="nm">${s.name} <b>${s.sur}</b></div><div class="nat">KAZ</div></div>
- <div class="tes"><small>TES</small><strong>${f2(tes)}</strong>${any&&st.ph==='skate'?`<span class="diff ${d>=0?'up':'dn'}"><i>к лидеру</i>${sg(d)}</span>`:''}</div></div>`;
- if(st.ph==='skate')h+=`<div class="clk">${clk}</div>`;
- if(st.ph==='skate'&&st.cur>=0){
-  const x=elSc(st,st.cur),ll=st.last,flash=ll&&ll.k==='judge'&&ll.done&&ll.i===st.cur;
-  h+=`<div class="el${flash?' fin':''}"><div class="top"><div class="code">${code(x.e,st.rev)}${x.e.f?'<em>падение</em>':''}</div>
-  <div class="cell"><small>BV</small><strong>${f2(x.b)}</strong></div>
-  <div class="cell${x.fin?'':' pend'}"><small>GOE${x.fin?'':' · предв.'}</small><strong>${x.n?sg(x.g):'—'}</strong></div>
-  <div class="cell sum${x.fin?'':' pend'}"><small>Элемент</small><strong>${x.fin?f2(x.tot):'…'}</strong></div></div>
-  <div class="bar">${x.g!==undefined?st.g[st.cur].map(v=>`<i class="dot${v!==null?' on':''}"></i>`).join(''):''}<span>${x.fin?'Все судьи поставили оценку':`Судьи: ${x.n} из ${J}`}</span></div></div>`;
+/* ---------- overlays ---------- */
+const ovN=$('tvN').querySelector('.ov'),ovO=$('tvO').querySelector('.ov');
+function renderNew(st){
+ const s=SK[sk],els=PR.els,n=els.length,{tes,d,any}=tesOf(st);
+ let h=`<div class="id"><i class="flag"></i><div><small>${SEG[seg].nm} · Женщины</small><b>${s.sur}</b><span>${s.name} · KAZ</span></div></div>`;
+ if(st.ph==='skate')h+=`<div class="tm"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="15"/><circle class="tp" cx="18" cy="18" r="15" stroke-dasharray="0 94.25" transform="rotate(-90 18 18)"/></svg><b>0:00</b></div>`;
+ h+=`<div class="tape"><div class="slots">${els.map((e,i)=>{
+   if(st.fin[i]){const x=elSc(st,i);return`<div class="sl ${x.g<0?'dn':'up'}"><span>${codeOf(e,st.rev)}</span><b>${f2(x.tot)}</b></div>`}
+   if(i<=st.cur)return`<div class="sl now"><span>${codeOf(e,st.rev)}</span></div>`;
+   return`<div class="sl fut"><span>${i+1}</span></div>`}).join('')}</div>
+  <div class="tes"><small>TES</small><b>${f2(tes)}</b>${any&&st.ph==='skate'?`<i class="${d<0?'dn':''}">${sg(d)}</i>`:''}</div></div>`;
+ const c=st.cur;
+ if(st.ph==='skate'&&c>=0&&(!st.fin[c]||T-st.finT[c]<5)){
+  const x=elSc(st,c),L=Math.max(2.2,Math.min(75.8,2.2+80.3*(c+.5)/n-11)),ll=st.last,fl=ll&&st.done.has(ll)&&ll.i===c;
+  let lo=-1,hi=-1;if(x.fin){const v=st.g[c];lo=v.indexOf(Math.min(...v));hi=v.indexOf(Math.max(...v));if(hi===lo)hi=v.lastIndexOf(Math.max(...v))}
+  h+=`<div class="cd${fl?' fin':''}" style="left:${L}cqw"><div class="ch"><b>${codeOf(x.e,st.rev)}</b>${x.e.f?'<em>падение</em>':''}</div>
+  <div class="cv"><span><small>BV</small>${f2(x.b)}</span><span><small>GOE${x.fin?'':' · предв.'}</small>${x.n?sg(x.g):'—'}</span><span class="tot"><small>${x.fin?'итог':`судьи ${x.n}/${N}`}</small>${x.fin?f2(x.tot):'…'}</span></div>
+  <div class="jb">${st.g[c].map((v,j)=>v===null?'<i class="p"></i>':`<i class="${v<0?'d':''}${j===lo||j===hi?' x':''}" style="--h:${Math.abs(v)/5}"></i>`).join('')}</div></div>`;
  }
- if(st.ph==='wait'){
-  h+=`<div class="lt">${st.rev?'<span>Пересмотр: '+s.els.filter(e=>e.rev).map(e=>e.rev.c).join(', ')+'</span>':''}<span>Компоненты: ${st.pcs} из ${J}</span>${Array.from({length:J},(_,j)=>`<i class="dot${j<st.pcs?' on':''}"></i>`).join('')}</div>`;
- }
- if(st.ph==='res'){
-  const p=pcsTotal(s),ded=s.els.filter(e=>e.f).length,tot=r2(tes+p-ded),place=1+PREV.filter(x=>x[1]>tot).length;
-  h+=`<div class="card"><div class="hd"><span>${s.name} <b>${s.sur}</b></span><span class="nat">KAZ</span></div>
-  <div class="rows"><div><small>Техника (TES)</small><strong>${f2(tes)}</strong></div><div><small>Компоненты (PCS)</small><strong>${f2(p)}</strong></div><div><small>Снижения</small><strong>${ded?'−'+f2(ded):'0.00'}</strong></div></div>
-  <div class="tot"><div><small>Сумма</small><strong>${f2(tot)}</strong></div><span class="pl">Место ${place}</span></div></div>`;
- }
+ if(st.ph==='wait'){const k=st.pcs.filter(v=>v).length;
+  h+=`<div class="wc">${st.rev?`<span>Пересмотр: ${PR.els.filter(e=>e.rev).map(e=>e.rev.c).join(', ')}</span>`:''}<span>Компоненты: ${k} из ${N}</span>${st.pcs.map(v=>`<i class="${v?'on':''}"></i>`).join('')}</div>`}
+ if(st.ph==='res'){const pc=pcsOf(st),p=r2(pc.reduce((a,b)=>a+b*SEG[seg].f,0)),ded=PR.els.filter(e=>e.f).length,tot=r2(tes+p-ded);
+  const place=1+[LEAD.tot,...SEG[seg].prev].filter(v=>v>tot).length;
+  h+=`<div class="rc"><div class="hd"><span>${s.name} <b>${s.sur}</b></span><small>${SEG[seg].nm}</small></div>
+  <div class="rw"><div><small>Техника</small><strong>${f2(tes)}</strong></div><div><small>Компоненты</small><strong>${f2(p)}</strong></div><div><small>Снижения</small><strong>${ded?'−'+f2(ded):'0.00'}</strong></div></div>
+  <div class="tt"><div><small>Сумма</small><strong>${f2(tot)}</strong></div><span class="pl">Место ${place}</span></div></div>`}
  ovN.innerHTML=h;
 }
-
+function tickClock(){
+ const tm=ovN.querySelector('.tm');if(!tm)return;
+ const p=Math.min(1,T/PR.D);tm.querySelector('b').textContent=mmss(Math.min(T,PR.D));
+ tm.querySelector('.tp').setAttribute('stroke-dasharray',`${(p*94.25).toFixed(2)} 94.25`);
+}
 function renderOld(st){
- const s=SK[sk];
- let tes=0;
- const upto=st.ph==='res'?s.els.length:st.cur;
- for(let i=0;i<upto;i++){const e=s.els[i];tes+=r2(bv(e,st.rev)+goe(e,st.rev,e.g))}
- if(st.ph==='res'){tes+=pcsTotal(s)-s.els.filter(e=>e.f).length}
- let h=`<div class="ol"><div class="h">Senior Women</div>
- <div class="r"><span>${s.name} ${s.sur}</span><span>${f2(r2(tes))}</span></div>
- <div class="r"><span>Dana KAIRATOVA</span><span>66.02</span></div>`;
- if(st.cur>=0&&st.ph!=='res'){const e=s.els[st.cur];
-  h+=`<div class="c">${e.c}</div><div class="g"><div>BV: ${f2(bv(e,false))}</div><div>GOE: 0.00</div></div>
-  <div class="sq">${st.g[st.cur].map(v=>`<i class="${v===null?'':v>0?'p':v<0?'n':'z'}"></i>`).join('')}</div>`}
+ const s=SK[sk],upto=st.ph==='res'?PR.els.length:st.cur;let tes=0;
+ for(let i=0;i<upto;i++)tes+=elSc(st,i).tot;
+ if(st.ph==='res'){const pc=pcsOf(st);tes+=pc.reduce((a,b)=>a+b*SEG[seg].f,0)-PR.els.filter(e=>e.f).length}
+ let h=`<div class="ol"><div class="h">Senior Women</div><div class="r"><span>${s.name} ${s.sur}</span><span>${f2(r2(tes))}</span></div><div class="r"><span>${LEADSK.name} ${LEADSK.sur}</span><span>${f2(LEAD.tot)}</span></div>`;
+ if(st.cur>=0&&st.ph!=='res'){const e=PR.els[st.cur];h+=`<div class="c">${e.c}</div><div class="g"><div>BV: ${f2(bvOf(e,0))}</div><div>GOE: 0.00</div></div><div class="sq">${st.g[st.cur].map(v=>`<i class="${v===null?'':v>0?'p':v<0?'n':'z'}"></i>`).join('')}</div>`}
  ovO.innerHTML=h+'</div>';
- // how far behind the old board is
- let miss=0;s.els.forEach((e,i)=>{if(st.fin[i]&&i>=upto)miss+=r2(bv(e,st.rev)+goe(e,st.rev,e.g))});
- lagEl.textContent=st.ph==='res'?'Итог совпадает, но зритель увидел баллы позже.':miss?`Сейчас не показано зрителю: ${f2(r2(miss))} балла уже выставленных оценок.`:'Сейчас старое табло совпадает с новым.';
+ let miss=0;PR.els.forEach((e,i)=>{if(st.fin[i]&&i>=upto)miss+=elSc(st,i).tot});
+ $('lag').textContent=st.ph==='res'?'Итог совпадает, но зритель видел баллы с опозданием.':miss?`Старое табло ещё не показало ${f2(r2(miss))} балла уже выставленных оценок.`:'Сейчас старое табло совпадает с новым.';
 }
 
-function lineOf(e){const s=SK[sk],el=e.i!==undefined?s.els[e.i]:null;
+/* ---------- log ---------- */
+function lineOf(e,st){const el=e.i!==undefined?PR.els[e.i]:null,u=e.u?' · вы':'';
  switch(e.k){
-  case 'start':return['program.start','Начало программы'];
-  case 'call':return['element.called',`${el.c}${el.x?' x':''} · BV ${f2(bv(el,false))}`];
-  case 'judge':return[e.done?'element.final':'judge.goe',e.done?`${el.c} · судья ${e.j+1}: ${e.g>0?'+':''}${e.g} · итог ${f2(r2(bv(el,false)+goe(el,false,el.g)))}`:`${el.c} · судья ${e.j+1}: ${e.g>0?'+':''}${e.g}`];
-  case 'end':return['program.end','Конец программы'];
-  case 'review':return['element.review',`${el.c} → ${el.rev.c} · BV ${f2(el.rev.bv)}`];
-  case 'pcs':return['judge.pcs',`Судья ${e.j+1}: компоненты`];
-  case 'result':return['score.final','Итоговая оценка'];
+  case 'start':return['start','Начало программы'];
+  case 'call':return['element.called',`${codeOf(el,0)} · BV ${f2(bvOf(el,0))}`];
+  case 'judge':return[st.done.has(e)?'element.final':'judge.goe',`${el.c} · судья ${e.j+1}: ${e.g>0?'+':''}${e.g}${u}`];
+  case 'end':return['end','Конец программы'];
+  case 'review':return['element.review',`${el.c} → ${el.rev.c}`];
+  case 'pcs':return['judge.pcs',`Судья ${e.j+1}: ${e.v.map(f2).join(' / ')}${u}`];
  }}
-function renderLog(st){
- const rows=[];for(let i=st.n-1;i>=0&&rows.length<60;i--){const e=EV[i],[k,txt]=lineOf(e);
-  rows.push(`<div><span class="t">${mmss(e.t)}</span><span class="k${k==='element.final'||k==='score.final'?' f':''}">${k}</span><span>${txt}</span></div>`)}
- logEl.innerHTML=rows.join('');
+function renderLog(st){const rows=[];
+ for(let i=st.n-1;i>=0&&rows.length<80;i--){const e=EV[i];if(e.j>=N)continue;const[k,txt]=lineOf(e,st);
+  rows.push(`<div><span class="t">${mmss(e.t)}</span><span class="k${k==='element.final'?' f':''}">${k}</span><span${e.u?' class="u"':''}>${txt}</span></div>`)}
+ $('log').innerHTML=rows.join('')||'<div><span></span><span></span><span class="t">Ждём начала</span></div>';
 }
 
-let sk=0,EV=build(SK[0]),T=0,play=true,spd=2,lastN=-1,prev=performance.now(),lastSk=-1;
+/* ---------- judge panel ---------- */
+const GV=[-5,-4,-3,-2,-1,0,1,2,3,4,5];
+function buildGrid(){$('grid').innerHTML=Array.from({length:N},(_,j)=>`<div class="jr"><b id="jl${j}">С${j+1}</b><div class="gv">${GV.map(v=>`<button type="button" data-j="${j}" data-v="${v}" class="${v<0?'n':v>0?'p':''}" aria-pressed="false" aria-label="Судья ${j+1}: ${v}">${v>0?'+'+v:v}</button>`).join('')}</div></div>`).join('')}
+function buildPcs(){$('pcs').innerHTML=`<thead><tr><th>Судья</th>${PCSN.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${Array.from({length:N},(_,j)=>`<tr><td>С${j+1}</td>${[0,1,2].map(c=>`<td><input type="number" inputmode="decimal" step="0.25" min="0.25" max="10" id="p${j}_${c}" data-j="${j}" aria-label="Судья ${j+1}, ${PCSN[c]}"></td>`).join('')}</tr>`).join('')}</tbody>`}
+function addUser(e){e.u=1;e.t=r2(Math.min(T,TOTAL-2));USER.push(e);merge();lastKey='';draw()}
+function renderPanel(st){
+ if(selEl>st.cur)selEl=st.cur;
+ $('tabs').innerHTML=PR.els.map((e,i)=>`<button type="button" data-i="${i}" class="${i===selEl?'on':''}${st.fin[i]?' ok':''}" ${i>st.cur?'disabled':''}>${i<=st.cur?codeOf(e,st.rev):i+1}</button>`).join('');
+ const i=selEl,has=i>=0;
+ $('grid').querySelectorAll('button').forEach(b=>{const j=+b.dataset.j;b.disabled=!has;b.setAttribute('aria-pressed',has&&st.g[i][j]===+b.dataset.v)});
+ for(let j=0;j<N;j++){const l=$('jl'+j);if(l)l.className=has&&st.g[i][j]!==null?'ok':''}
+ $('fillG').disabled=$('clrG').disabled=!has;
+ if(!has){$('eh').innerHTML='<span>Ждём, пока техбригада вызовет первый элемент.</span>'}
+ else{const x=elSc(st,i);$('eh').innerHTML=`<b>${codeOf(x.e,st.rev)}</b><span>элемент ${i+1} из ${PR.els.length} · BV ${f2(x.b)} · судей ${x.n} из ${N}</span>`}
+ // calc
+ let c='';
+ if(has){const x=elSc(st,i),e=x.e,base=baseOf(e,st.rev),sorted=[...x.gs].sort((a,b)=>a-b),full=x.n===N,m=meanOf(x.gs,N);
+  c+=`<div class="ln"><span>Базовая стоимость ${codeOf(e,st.rev)}</span><b>${f2(base)}${e.x?` × 1.1 = ${f2(x.b)}`:''}</b></div>`;
+  c+=`<div class="ln" style="display:block"><span>Оценки судей по возрастанию${full?', крайние отброшены':''}</span><div class="chips">${sorted.map((v,k)=>`<i class="${full&&(k===0||k===sorted.length-1)?'x':''}">${v>0?'+'+v:v}</i>`).join('')||'<span class="note">пока нет</span>'}</div></div>`;
+  c+=`<div class="ln"><span>${full?`Среднее ${N-2} оценок`:'Предварительное среднее'}</span><b>${x.n?m.toFixed(3):'—'}</b></div>`;
+  c+=`<div class="ln"><span>GOE = ${f2(base)} × ${x.n?m.toFixed(3):'—'} × 10%</span><b>${x.n?sg(x.g):'—'}</b></div>`;
+  c+=`<div class="ln"><span>Элемент = BV + GOE</span><b class="big">${x.fin?f2(x.tot):'ждём судей'}</b></div>`}
+ const pc=pcsOf(st);
+ if(pc)c+=`<div class="ln"><span>Компоненты: ${pc.map(f2).join(' + ')} × ${SEG[seg].f}</span><b>${f2(r2(pc.reduce((a,b)=>a+b*SEG[seg].f,0)))}</b></div>`;
+ $('calc').innerHTML=c||'<p class="note" style="margin:0">Расчёт появится, когда вызовут первый элемент.</p>';
+ // protocol
+ const{tes}=tesOf(st),ded=PR.els.filter((e,k)=>e.f&&k<=st.cur).length;
+ let rows=PR.els.map((e,k)=>{if(k>st.cur)return'';const x=elSc(st,k);return`<tr><td>${k+1}</td><td class="c">${codeOf(e,st.rev)}</td><td class="n">${f2(x.b)}</td><td class="n">${x.fin?sg(x.g):x.n?'('+sg(x.g)+')':'—'}</td><td class="n">${x.fin?f2(x.tot):'—'}</td></tr>`}).join('');
+ const p=pc?r2(pc.reduce((a,b)=>a+b*SEG[seg].f,0)):null;
+ rows+=`<tr class="tot"><td></td><td>TES</td><td></td><td></td><td class="n">${f2(tes)}</td></tr><tr><td></td><td>PCS</td><td></td><td></td><td class="n">${p===null?'—':f2(p)}</td></tr><tr><td></td><td>Снижения</td><td></td><td></td><td class="n">${ded?'−'+f2(ded):'0.00'}</td></tr><tr class="tot"><td></td><td>Сумма</td><td></td><td></td><td class="n">${p===null?'—':f2(r2(tes+p-ded))}</td></tr>`;
+ $('proto').innerHTML=`<thead><tr><th>#</th><th>Элемент</th><th class="n">BV</th><th class="n">GOE</th><th class="n">Балл</th></tr></thead><tbody>${rows}</tbody>`;
+ // pcs inputs
+ for(let j=0;j<N;j++)for(let k=0;k<3;k++){const inp=$(`p${j}_${k}`);if(inp&&document.activeElement!==inp&&!inp.dataset.dirty)inp.value=st.pcs[j]?st.pcs[j][k]:''}
+}
+
+/* ---------- loop ---------- */
 const SPEEDS=[1,2,5,10];
-spdEl.innerHTML=SPEEDS.map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===spd}">${v}×</button>`).join('');
-whoS.innerHTML=SK.map((s,i)=>`<option value="${i}">${s.name} ${s.sur}</option>`).join('');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const segBtns=(el,opts,cur)=>{$(el).innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v==cur}">${l}</button>`).join('')};
+const pressed=(el,v)=>$(el).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));
+segBtns('mode',[['demo','Демо'],['judge','Я судья']],mode);
+segBtns('segm',[['sp','Короткая'],['fs','Произвольная']],seg);
+segBtns('spd',SPEEDS.map(v=>[v,v+'×']),spd);
+segBtns('nj',[[5,'5'],[7,'7'],[9,'9']],N);
+$('who').innerHTML=SK.map((s,i)=>`<option value="${i}">${s.name} ${s.sur}</option>`).join('');
+const noteFor=()=>$('modeNote').textContent=mode==='demo'?'Демо: судьи ставят оценки сами. Свою оценку можно поставить в пульте судей в любой момент.':'Вы судья: без ваших оценок элементы не засчитываются. Поставьте GOE в пульте ниже, а после проката — компоненты.';
 
-function moveSkater(st){
- const s=SK[sk],on=st.ph==='skate';
- const x=800+560*Math.sin(T*.23),y=600+120*Math.sin(T*.37+1),dir=Math.cos(T*.23)>=0?1:-1,k=.65+(y-480)/360*.6;
- let sx=dir;const el=st.cur>=0?s.els[st.cur]:null;
- if(!reduce&&el&&/Sp/.test(el.c)&&T-CALLS[st.cur]<7)sx=Math.cos(T*14);
- for(const g of sks){g.style.display=on?'':'none';g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(sx*k).toFixed(3)} ${k.toFixed(3)})`)}
-}
 function draw(){
- const st=state(EV,T);
- if(st.n!==lastN||sk!==lastSk){renderNew(st);renderOld(st);renderLog(st);lastN=st.n;lastSk=sk}else renderNew(st,true);
- moveSkater(st);
- scrub.value=T;tout.textContent=mmss(T);
- playB.textContent=play?'Пауза':T>=TOTAL?'Повторить':'Старт';
+ const st=state(T);
+ if(st.cur!==lastCur){if(st.cur>lastCur||selEl>st.cur)selEl=st.cur;lastCur=st.cur}
+ const cardOn=st.cur>=0&&st.fin[st.cur]&&T-st.finT[st.cur]<5;
+ const key=st.n+'|'+st.ph+'|'+cardOn+'|'+selEl+'|'+sk+seg+N+mode;
+ if(key!==lastKey){renderNew(st);renderOld(st);renderLog(st);renderPanel(st);lastKey=key}
+ tickClock();drawFig(T,st);
+ $('scrub').value=T;$('tout').textContent=mmss(T);
+ $('play').textContent=play?'Пауза':T>=TOTAL?'Повторить':'Старт';
 }
 function frame(now){const dt=Math.min(.1,(now-prev)/1000);prev=now;
  if(play){T=Math.min(TOTAL,T+dt*spd);if(T>=TOTAL)play=false}
  draw();requestAnimationFrame(frame)}
 
-playB.addEventListener('click',()=>{if(T>=TOTAL)T=0;play=!play;draw()});
-document.getElementById('restart').addEventListener('click',()=>{T=0;play=true;lastN=-1;draw()});
-spdEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;spd=+b.dataset.v;spdEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-whoS.addEventListener('change',()=>{sk=+whoS.value;EV=build(SK[sk]);T=0;play=true;lastN=-1;draw()});
-scrub.addEventListener('input',()=>{T=+scrub.value;lastN=-1;draw()});
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();playB.click()}});
+$('play').addEventListener('click',()=>{if(T>=TOTAL)T=0;play=!play;draw()});
+$('restart').addEventListener('click',()=>{T=0;play=true;USER=[];merge();lastKey='';lastCur=-2;draw()});
+$('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;spd=+b.dataset.v;pressed('spd',spd)});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===mode)return;mode=b.dataset.v;pressed('mode',mode);if(mode==='judge'){spd=1;pressed('spd',1)}noteFor();T=0;play=true;setup();draw()});
+$('segm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===seg)return;seg=b.dataset.v;pressed('segm',seg);T=0;play=true;setup();draw()});
+$('nj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.v===N)return;N=+b.dataset.v;pressed('nj',N);setup(true);draw()});
+$('who').addEventListener('change',()=>{sk=+$('who').value;T=0;play=true;setup();draw()});
+$('scrub').addEventListener('input',()=>{T=+$('scrub').value;lastKey='';draw()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;selEl=+b.dataset.i;lastKey='';draw()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||selEl<0)return;addUser({k:'judge',i:selEl,j:+b.dataset.j,g:+b.dataset.v})});
+$('fillG').addEventListener('click',()=>{const st=state(T);if(selEl<0)return;st.g[selEl].forEach((v,j)=>{if(v===null)USER.push({u:1,t:r2(Math.min(T,TOTAL-2)),k:'judge',i:selEl,j,g:PR.els[selEl].g[j]})});merge();lastKey='';draw()});
+$('clrG').addEventListener('click',()=>{USER=USER.filter(e=>!(e.k==='judge'&&e.i===selEl));merge();lastKey='';draw()});
+$('pcs').addEventListener('input',e=>{if(e.target.dataset.j!==undefined)e.target.dataset.dirty=1});
+$('pcs').addEventListener('change',e=>{const j=+e.target.dataset.j;if(isNaN(j))return;
+ const v=[0,1,2].map(k=>{const x=parseFloat($(`p${j}_${k}`).value);return isNaN(x)?null:Math.max(.25,Math.min(10,Math.round(x*4)/4))});
+ if(v.every(x=>x!==null)){[0,1,2].forEach(k=>delete $(`p${j}_${k}`).dataset.dirty);addUser({k:'pcs',j,v})}});
+$('fillP').addEventListener('click',()=>{const st=state(T);st.pcs.forEach((v,j)=>{if(!v)USER.push({u:1,t:r2(Math.min(T,TOTAL-2)),k:'pcs',j,v:PR.pcs[j]})});merge();lastKey='';draw()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();$('play').click()}});
 
-const start=d=>{if(d&&typeof d.t==='number'){sk=d.sk|0;EV=build(SK[sk]);T=d.t;spd=d.spd||2;whoS.value=sk;spdEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===spd))}requestAnimationFrame(frame)};
-window.claude?.hot?.snapshot?.(()=>({sk,t:T,spd}));
+const start=d=>{
+ if(d&&typeof d.t==='number'){sk=d.sk|0;seg=d.seg||'sp';N=d.N||9;mode=d.mode||'demo';spd=d.spd||2;
+  $('who').value=sk;pressed('segm',seg);pressed('nj',N);pressed('mode',mode);pressed('spd',spd);setup();USER=d.user||[];merge();T=d.t}
+ else setup();
+ noteFor();requestAnimationFrame(frame)};
+window.claude?.hot?.snapshot?.(()=>({sk,seg,N,mode,spd,t:T,user:USER}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
