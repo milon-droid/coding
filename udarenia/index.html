@@ -182,7 +182,7 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
 .rvF .frame{display:flex;gap:10px;align-items:center;margin-top:10px}.rvF .frame img{width:72px;border-radius:8px}.drawbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .rvI{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}.rvI:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.rvI.near{background:color-mix(in srgb,var(--acc) 12%,transparent)}.rvI .tc{font:700 13px var(--fb,inherit);color:var(--acc)}.rvI img{width:40px;border-radius:6px;margin-left:6px}
 @media(max-width:820px){.rv{grid-template-columns:1fr}.rvBox{max-height:70vh;margin:0 auto}.rvTh{height:56px}.rvMk{top:57px}.rvHead,.rvZone{height:78px}}
-.fxFrame{display:block;max-width:200px;margin-top:8px;border-radius:10px;border:var(--bw) solid var(--line)}
+.fxFrame{display:block;max-width:140px;max-height:250px;object-fit:contain;margin-top:8px;border-radius:10px;border:var(--bw) solid var(--line)}
 .frec{margin-top:10px;padding:10px 12px;border:var(--bw) dashed var(--line);border-radius:12px;display:grid;gap:8px;background:none}.frec audio{width:100%}.frec.ok{border-style:solid;border-color:#2f9e5a;background:color-mix(in srgb,#2f9e5a 12%,transparent)}.b.ok{background:#2f9e5a;border-color:#2f9e5a;color:#fff}.recb{margin-top:10px}
 .ref>.ed{grid-column:1/-1;margin:4px 0 8px}.ref.open{background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:10px;padding:4px}.more{margin-top:8px}.find{border-color:var(--acc)}#dFind{margin-bottom:14px}
 @media(max-width:820px){.vd .fxe span{display:none}.vd .fxe{padding:0;width:36px;justify-content:center}}
@@ -210,13 +210,112 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
 @media(prefers-reduced-motion:reduce){.bulb,.mic.on{animation:none}}
 .scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+/* ---- search button ---- */
+.srch{flex:none;display:flex;align-items:center;gap:8px;min-height:38px;padding:0 12px 0 10px;border-radius:99px;border:var(--bw) solid color-mix(in srgb,var(--top-ink) 45%,transparent);background:color-mix(in srgb,var(--top-ink) 8%,transparent);color:var(--top-ink);font-weight:800;font-size:14px;cursor:pointer}
+.srch svg{width:18px;height:18px}.srch:hover{background:color-mix(in srgb,var(--top-ink) 16%,transparent)}
+@media(max-width:820px){.srch span{display:none}.srch{padding:0 10px}}
+/* ---- tooltip & kbd ---- */
+#tip{position:fixed;z-index:70;pointer-events:none;max-width:300px;padding:7px 10px;border-radius:10px;background:#15171d;color:#f2f4f9;font:600 13px/1.35 Manrope,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.4);opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;display:flex;gap:10px;align-items:center}
+#tip.on{opacity:1;transform:none}
+body[data-s=popal] #tip{background:#141208;color:#fff4c2;border:2px solid #ffd400;box-shadow:3px 3px 0 rgba(20,18,8,.6)}
+body[data-s=blackout] #tip{border:1px solid #2b3446;box-shadow:0 0 0 1px rgba(255,45,61,.15),0 10px 28px rgba(0,0,0,.6)}
+.kk{display:inline-flex;gap:3px;align-items:center;white-space:nowrap;opacity:.95}
+kbd{display:inline-block;min-width:20px;padding:0 6px;border-radius:5px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);border-bottom-width:2px;font:700 11.5px/18px ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center;background:color-mix(in srgb,currentColor 8%,transparent)}
+@media(hover:none){.kbOnly{display:none!important}}
+/* ---- dialogs ---- */
+dialog{border:var(--bw) solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:0;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(5,6,10,.55);backdrop-filter:blur(3px)}
+.pal{width:min(640px,calc(100% - 24px));margin-top:10vh;max-height:76vh;overflow:hidden}.pal[open]{display:flex;flex-direction:column}
+.palIn{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.palIn svg{width:20px;height:20px;color:var(--mute);flex:none}
+.pal .palIn input{border:0;background:transparent!important;padding:6px 0;font-size:18px;outline:none}
+.palL{overflow:auto;padding:6px 8px 10px;flex:1}
+.pg{font:800 11px/1 Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:12px 10px 6px}
+.pi{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;border:0;background:none;color:var(--ink);padding:8px 10px;border-radius:10px;cursor:pointer;font-size:15px}
+.pi.on,.pi:hover{background:var(--soft)}.pi.on{box-shadow:inset 3px 0 0 var(--acc)}
+.pico{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--soft);color:var(--acc);font-weight:800;font-size:14px}.pico svg{width:18px;height:18px}.pico .av{width:32px;height:32px}
+.pt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt b{color:var(--acc)}.pt mark{background:var(--hl);color:var(--ink);border-radius:3px;padding:0 2px}
+.ps{color:var(--mute);font-size:12px;white-space:nowrap}
+.palF{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+@media(hover:none){.palF{display:none}}
+.keys{width:min(860px,calc(100% - 24px));padding:20px 22px;max-height:86vh}.keys h2{font-size:22px}
+.keysB{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:4px 26px;margin-top:8px}
+.keysB h3{margin:16px 0 6px;color:var(--acc);font-size:14px}
+.kr{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:12px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}.kr i{font-style:normal;color:var(--mute);font-size:12px}.kr kbd{margin-right:3px}
+/* ---- sidebar flavour ---- */
+.side .stats{gap:6px}.side .hello{font-style:italic;color:var(--ink);opacity:.8;margin-bottom:6px;line-height:1.35}
+.hud{margin:0 0 10px;padding:10px;border-radius:10px;background:#05060a;border:1px solid #232b3a;font:600 11px/1.2 Oswald,Manrope,sans-serif;letter-spacing:.06em;color:#9fb0c8}
+.hudT{display:flex;justify-content:space-between;gap:6px;margin-bottom:8px}.hudT b{color:#ff2d3d;font-weight:700}.hud .net{color:#ff2d3d}.hud .net.on{color:#39d47a}
+.bat{position:relative;height:18px;border:1.5px solid #5b6780;border-radius:4px;padding:2px}.bat::after{content:'';position:absolute;right:-5px;top:4px;width:3px;height:7px;background:#5b6780;border-radius:0 2px 2px 0}
+.bat i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#ff2d3d,#ffb400 60%,#39d47a);background-size:200px 100%;transition:width .6s}.bat span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:11px;text-shadow:0 1px 2px #000}
+.hud small{display:block;margin-top:6px;font:500 11px Manrope,sans-serif;letter-spacing:0;color:#7d8aa1}
+.rpg{margin:0 0 10px;padding:10px;border-radius:12px;background:#141208;color:#fff4c2;border:2px solid #141208;box-shadow:3px 3px 0 #ff3b1f}
+.rpg .lv{display:flex;justify-content:space-between;font:700 12px 'Rubik Mono One',Manrope,sans-serif}.rpg .lv b{color:#ffd400}
+.rpg .xp{height:10px;margin:8px 0;border-radius:99px;background:#3a3620;overflow:hidden}.rpg .xp i{display:block;height:100%;background:#ffd400;border-radius:99px;transition:width .6s}
+.rpg .st{display:flex;justify-content:space-between;gap:4px;font-size:11px;color:#d9cf9e}.rpg .st b{color:#fff;font-size:13px}
+.quote{display:flex;gap:4px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.side .quote button{width:auto;min-height:0;padding:6px 8px;font-weight:600;color:var(--ink);font-size:13px;line-height:1.35;display:block}
+.side .quote .qt{flex:1;font-style:italic}.side .quote .qt small{display:block;font-style:normal;color:var(--mute);margin-top:3px;font-size:11px}.side .quote .qn{flex:none;color:var(--mute);font-size:15px}
+.side .kbtn{margin-top:8px;min-height:34px;font-size:12px;color:var(--mute);border:var(--bw) dashed var(--line);justify-content:center}
+/* ---- celebrations ---- */
+.fxLight{position:fixed;inset:0;z-index:80;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,rgba(255,230,170,.5),rgba(255,200,120,.12) 45%,transparent 70%);animation:lightOn 1.2s ease-out forwards}
+.fxLight.big{background:radial-gradient(ellipse at 50% 40%,rgba(255,240,200,.75),rgba(255,210,140,.25) 50%,transparent 80%)}
+@keyframes lightOn{0%{opacity:0}8%{opacity:1}14%{opacity:.2}22%{opacity:1}100%{opacity:0}}
+.fxBonk{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center}
+.fxBonk b{font:400 clamp(44px,9vw,96px)/1 'Rubik Mono One',sans-serif;color:#ffd400;-webkit-text-stroke:3px #141208;text-shadow:6px 6px 0 #ff3b1f;padding:20px 36px;background:radial-gradient(circle,#fff 0 35%,transparent 36%);animation:bonk 1.2s cubic-bezier(.2,1.6,.4,1) forwards}
+.fxBonk.big b{font-size:clamp(36px,7vw,80px)}
+@keyframes bonk{0%{transform:scale(.2) rotate(-14deg);opacity:0}25%{transform:scale(1.08) rotate(4deg);opacity:1}70%{transform:scale(1) rotate(-2deg);opacity:1}100%{transform:scale(.9) translateY(-30px);opacity:0}}
+/* ---- lists: keyboard cursor ---- */
+.ln,.item{scroll-margin:90px 0 110px}
+.ln.cur{box-shadow:inset 3px 0 0 var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.item.cur{outline:2px solid var(--acc);outline-offset:2px}
+.item.dn{opacity:.72}.item.dn:hover,.item.dn.cur{opacity:1}
+.ln.flash{animation:flash 1.6s}
+@keyframes flash{0%,40%{background:color-mix(in srgb,var(--acc) 30%,transparent)}100%{background:transparent}}
+.b.ok{background:#2f9e5a;border-color:#2f9e5a;color:#fff}
+button.pill{border:0;cursor:pointer;font-family:inherit}
+/* ---- review center ---- */
+#v-rev .head{align-items:flex-start}#v-rev .head .hint{margin-top:6px;max-width:640px}
+.rvL{position:sticky;top:72px}
+@media(min-width:821px){.rv{grid-template-columns:minmax(260px,390px) minmax(0,1fr)}}.rvBox{user-select:none;-webkit-user-select:none;max-height:calc(100vh - 250px);margin-inline:auto;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.rvCtl{gap:4px;justify-content:center;flex-wrap:nowrap}.rvCtl .ib{width:36px;height:36px}.rvCtl .ib.play{width:44px;height:44px}.ib.tx{font:800 13px/1 Manrope,sans-serif}.rvTime{font:600 12px/1 ui-monospace,Menlo,monospace;color:var(--mute);padding:0 4px;white-space:nowrap}.rvTime b{color:var(--ink)}
+.rvCtl select{min-height:36px;width:auto;padding:0 4px 0 8px;border-radius:99px;font-size:13px}
+.rvAdd{width:100%;margin-top:12px;min-height:52px;font-size:17px}
+.rv.editing .rvAdd{opacity:.55}
+.drawH{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.7);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;white-space:nowrap;pointer-events:none}
+.drawT{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;display:flex;gap:6px;align-items:center;padding:6px;border-radius:14px;background:rgba(10,12,16,.82);backdrop-filter:blur(6px)}
+.drawT button{height:36px;min-width:36px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:800;cursor:pointer;padding:0 8px}
+.drawT [data-col]{width:28px;min-width:28px;height:28px;padding:0;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.3)}.drawT [data-col].on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.drawT i{flex:1}.drawT .ok{background:#2f9e5a;border-color:#2f9e5a}
+.rvF{position:relative;border:0;border-radius:18px;padding:16px 16px 0;background:var(--panel);box-shadow:0 0 0 var(--bw) var(--acc),0 18px 50px rgba(0,0,0,.28);animation:pop .18s ease-out}
+body[data-s=popal] .rvF{box-shadow:0 0 0 2px var(--line),5px 5px 0 var(--acc)}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.rvFh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.rvFh>div{flex:1}.rvFh h3{font-size:22px;margin:2px 0 0}
+.kick{font:800 11px/1 Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.rvF .lab{display:flex;gap:8px;align-items:baseline;margin:14px 0 6px;color:var(--ink);font-size:13px}.rvF .lab small{font-weight:600;color:var(--mute);font-size:12px}
+.rvLs{display:grid;gap:2px;border:var(--bw) solid var(--line);border-radius:12px;padding:4px;background:var(--bg)}
+.rvLn{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center;padding:6px 8px;border-radius:9px;cursor:pointer;opacity:.62;transition:opacity .1s,background .1s}
+.rvLn:hover{opacity:1;background:var(--soft)}.rvLn.on{opacity:1;background:color-mix(in srgb,var(--acc) 14%,var(--panel));box-shadow:inset 3px 0 0 var(--acc)}
+.rvLn .ib.play{width:34px;height:34px}.rvLn .ib.play svg{width:15px;height:15px}.rvLn .av{width:30px;height:30px}
+.rvLn .tx{font-size:15px;line-height:1.35}.rvLn .tx small{display:block;font:800 11px/1.2 Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}.rvLn .tx b{color:var(--acc)}
+.rvLn.none{grid-template-columns:minmax(0,1fr);padding:6px 12px}.rvLn.none .tx{font-size:13px;color:var(--mute)}
+.rvF .chips{margin:0}.rvF .chips button{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 7px;font-size:14px}.rvF .chips kbd{min-width:18px;padding:0 4px;font-size:11px;line-height:16px;opacity:.7}
+.chips.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.se.compact .toks{margin-top:0}.se.compact .prev{display:none}.se.compact .seEd{margin-top:6px;padding:0 6px;min-height:30px;font-size:13px}.se.compact textarea{margin-top:6px}
+#rvNote{margin-top:14px;min-height:56px}
+.rvTools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.att{display:flex;align-items:center;gap:8px;padding:4px;border-radius:12px;border:var(--bw) solid var(--line);background:var(--bg)}.att img{width:44px;height:78px;object-fit:cover;border-radius:8px}.att.au{flex:1 1 260px}.att audio{flex:1;min-width:0;height:36px}
+.ib.sm{width:32px;height:32px;font-size:13px}
+.rvFoot{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px -16px 0;padding:12px 16px;background:linear-gradient(to top,var(--panel) 75%,transparent);border-radius:0 0 18px 18px;z-index:2}
+.rvFoot .pri{min-width:190px}
+.rvLh{margin:18px 0 6px}.rvI.dn{opacity:.6}
+@media(max-width:820px){.rvL{position:static}.rvBox{max-height:62vh}.rv.editing .rvBox{max-height:44vh}.rv.drawing .rvBox{max-height:72vh}#rvB5,#rvF5{display:none}.drawT{flex-wrap:wrap;justify-content:center}.drawT i{display:none}.drawH{white-space:normal;width:86%;text-align:center}.rv.editing .rvAdd{display:none}.rvFoot{bottom:64px}#v-rev .head .hint{display:none}.rvF{scroll-margin-top:66px}.drawT{left:4px;right:4px;bottom:4px;gap:4px}.drawT button{height:34px;min-width:34px;padding:0 6px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body data-s="popal">
 
 <header class="top"><div class="in">
  <span id="mark"></span>
- <div class="series" id="series"><button data-p="popal" aria-pressed="true">ПОПАЛ</button><button data-p="blackout" aria-pressed="false">Блэкаут</button></div>
+ <div class="series" id="series"><button data-p="popal" aria-pressed="true" data-tip="Сериал ПОПАЛ" data-k="S">ПОПАЛ</button><button data-p="blackout" aria-pressed="false" data-tip="Сериал Блэкаут" data-k="S">Блэкаут</button></div>
  <div class="epbar" id="eps"></div>
+ <button class="srch" id="palB" type="button" data-tip="Быстрый поиск: персонажи, реплики, слова, действия" data-k="Ctrl K или /"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Поиск</span></button>
 </div></header>
 
 <div class="shell">
@@ -232,14 +331,15 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
 </section>
 
 <section id="v-rev" hidden>
- <div class="head"><h1 id="revH">Центр правок</h1><div class="row"><button class="b sm ghost" id="rvUp" title="Заменить видео серии своим файлом (mp4)">Загрузить своё видео</button><input type="file" id="rvUpIn" accept="video/mp4,video/*" hidden></div></div>
- <p class="hint" id="rvHint">Смотрите серию. Увидели или услышали ошибку — пауза и «Правка тут» (или клик по полосе). Точки на полосе — правки; чем краснее полоса, тем больше там новых правок.</p>
+ <div class="head"><div><h1 id="revH">Центр правок</h1><p class="hint" id="rvHint">Пауза → «Правка тут». Клик по ленте кадров — правка на этом месте. Точки — правки, красная полоса — там их больше.</p></div><div class="row"><button class="b sm ghost kbOnly" data-keys data-tip="Все горячие клавиши" data-k="?">⌨ Клавиши</button><button class="b sm ghost" id="rvUp" data-tip="Заменить видео серии своим файлом (mp4)">Загрузить своё видео</button><input type="file" id="rvUpIn" accept="video/mp4,video/*" hidden></div></div>
  <div class="rvMap" id="rvMap"><div class="rvTh" id="rvTh"></div><div class="rvHeat" id="rvHeat"></div><div class="rvMk" id="rvMk"></div><div class="rvHead" id="rvHead"></div><div class="rvTicks" id="rvTicks"></div></div>
- <div class="rv">
+ <div class="rv" id="rvW">
   <div class="rvL">
-   <div class="rvBox" id="rvBox"><video id="rvV" playsinline preload="auto"></video><canvas id="rvC" hidden></canvas><div class="rvSafe" id="rvSafe" hidden><i></i><b></b></div><div class="rvNone" id="rvNone" hidden>Видео этой серии ещё нет — загрузите mp4 кнопкой «Загрузить своё видео».</div></div>
-   <div class="rvCtl"><button class="ib play" id="rvP" aria-label="Играть"></button><button class="b sm" id="rvPrev" title="Кадр назад (,)">‹ кадр</button><button class="b sm" id="rvNext" title="Кадр вперёд (.)">кадр ›</button><span class="meta" id="rvT">0:00</span><select id="rvSp" aria-label="Скорость"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select><button class="b sm" id="rvSafeB" aria-pressed="false" title="Зоны, которые закрывает интерфейс TikTok и Reels">Безопасные зоны</button></div>
-   <button class="b pri" id="rvAdd" style="width:100%;margin-top:10px">＋ Правка тут</button>
+   <div class="rvBox" id="rvBox"><video id="rvV" playsinline preload="auto"></video><canvas id="rvC" hidden></canvas><div class="rvSafe" id="rvSafe" hidden><i></i><b></b></div><div class="rvNone" id="rvNone" hidden>Видео этой серии ещё нет — загрузите mp4 кнопкой «Загрузить своё видео».</div>
+    <div class="drawH" id="rvDH" hidden>Обведите ошибку прямо на кадре</div>
+    <div class="drawT" id="rvDT" hidden><button data-col="#ff2d3d" class="on" data-tip="Красный" style="--c:#ff2d3d"></button><button data-col="#ffd400" data-tip="Жёлтый" style="--c:#ffd400"></button><button data-col="#ffffff" data-tip="Белый" style="--c:#fff"></button><i></i><button id="rvDU" data-tip="Отменить штрих" data-k="Ctrl Z">↶</button><button id="rvDClr" data-tip="Стереть всё">⌫</button><button id="rvDNo" data-tip="Не сохранять рисунок" data-k="Esc">✕</button><button id="rvDOk" class="ok" data-tip="Сохранить кадр с пометкой" data-k="Enter">✓ Готово</button></div></div>
+   <div class="rvCtl"><button class="ib play" id="rvP" aria-label="Играть" data-tip="Играть / пауза" data-k="Пробел"></button><button class="ib tx" id="rvB5" data-tip="Назад 5 секунд" data-k="J">−5</button><button class="ib tx" id="rvPrev" data-tip="Кадр назад" data-k=",">‹</button><button class="ib tx" id="rvNext" data-tip="Кадр вперёд" data-k=".">›</button><button class="ib tx" id="rvF5" data-tip="Вперёд 5 секунд" data-k="L">+5</button><span class="rvTime" id="rvT">0:00</span><select id="rvSp" aria-label="Скорость" data-tip="Скорость просмотра"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select><button class="ib tx" id="rvSafeB" aria-pressed="false" data-tip="Безопасные зоны: где интерфейс TikTok и Reels закроет субтитры">▣</button></div>
+   <button class="b pri rvAdd" id="rvAdd" data-tip="Пауза и новая правка на этом моменте" data-k="N">＋ Правка тут</button>
   </div>
   <div class="rvR"><div id="rvForm"></div><div id="rvList"></div></div>
  </div>
@@ -277,7 +377,7 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
 </section>
 
 <section id="v-char" hidden>
- <div class="cnav"><button class="backc" id="backChars" type="button"><span class="arr">←</span><span class="stk" id="backStk"></span><span class="bl"><b>Все персонажи</b><small id="backSub"></small></span></button><span class="sib" id="cSib"></span></div>
+ <div class="cnav"><button class="backc" id="backChars" type="button" data-tip="Ко всем персонажам" data-k="Esc"><span class="arr">←</span><span class="stk" id="backStk"></span><span class="bl"><b>Все персонажи</b><small id="backSub"></small></span></button><span class="sib" id="cSib"></span></div>
  <div class="cpage">
   <div class="ph" id="cPhoto"></div>
   <div>
@@ -356,7 +456,10 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
 </main>
 </div>
 
-<div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastB">Вернуть</button></div>
+<div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastB" data-k="Ctrl Z" data-tip="Отменить">Вернуть</button></div>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="pal" class="pal" aria-label="Быстрый поиск"><div class="palIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="palQ" placeholder="Персонаж, реплика, слово или действие…" autocomplete="off" aria-label="Что найти"></div><div id="palL" class="palL"></div><div class="palF"><span><kbd>↑</kbd><kbd>↓</kbd> выбрать</span><span><kbd>Enter</kbd> открыть</span><span><kbd>Esc</kbd> закрыть</span></div></dialog>
+<dialog id="keys" class="keys" aria-label="Горячие клавиши"><div class="row sp"><h2>Горячие клавиши</h2><button class="ib" data-x aria-label="Закрыть">✕</button></div><p class="hint">Работают, когда курсор не в поле ввода. Раскладка не важна — русская тоже работает.</p><div id="keysB" class="keysB"></div></dialog>
 
 <script>
 {
@@ -407,10 +510,12 @@ let tt;function toast(m,fn){$('toastT').textContent=m;$('toastB').hidden=!fn;und
 $('toastB').onclick=async()=>{$('toast').hidden=true;if(undo)try{await undo()}catch{}};
 
 // ===== stress editor component =====
-function StressEditor(root,{text='',label='Фраза',rows=3,onChange}={}){
+function StressEditor(root,{text='',label='Фраза',rows=3,onChange,compact=false}={}){
  const st={stress:{},sel:null};
  root.classList.add('se');
- root.innerHTML=`<label>${esc(label)}</label><textarea rows="${rows}" placeholder="Он закрыл з+амок"></textarea><div class="toks"></div><div class="letters" hidden></div><div class="prev"></div>`;
+ root.classList.toggle('compact',compact);
+ root.innerHTML=compact?`<div class="toks"></div><div class="letters" hidden></div><button type="button" class="b sm ghost seEd" data-tip="Поменять сами слова реплики">✎ Изменить слова</button><textarea rows="${rows}" hidden></textarea><div class="prev"></div>`:`<label>${esc(label)}</label><textarea rows="${rows}" placeholder="Он закрыл з+амок"></textarea><div class="toks"></div><div class="letters" hidden></div><div class="prev"></div>`;
+ root.querySelector('.seEd')?.addEventListener('click',e=>{const t=root.querySelector('textarea');t.hidden=!t.hidden;e.currentTarget.textContent=t.hidden?'✎ Изменить слова':'Скрыть текст';if(!t.hidden)t.focus()});
  const ta=root.querySelector('textarea'),tk=root.querySelector('.toks'),lt=root.querySelector('.letters'),pv=root.querySelector('.prev');
  const sync=()=>{const t=toks(ta.value);t.forEach((w,i)=>{const r=parseW(w);if(r.i!=null)st.stress[i]=r.i});for(const k in st.stress)if(+k>=t.length)delete st.stress[k];if(st.sel!=null&&st.sel>=t.length)st.sel=null};
  const marked=()=>{let i=-1;return ta.value.replace(TOK,w=>{i++;const p=parseW(w).p;return st.stress[i]==null?p:mark(p,st.stress[i])}).trim()};
@@ -444,12 +549,12 @@ function renderTop(){
  const p=S.proj;document.body.dataset.s=p;$('mark').innerHTML=MARK[p];
  document.querySelectorAll('#series button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));
  const list=eps(p);if(!list.includes(S.ep))S.ep=list[list.length-1];
- $('eps').innerHTML=list.map(n=>{const s=stageOf(p,n);return `<button class="ep" data-e="${n}" aria-pressed="${S.ep===n}">Серия ${n}${s?`<small>${esc(s)}</small>`:''}</button>`}).join('')+(db?`<button class="ep" id="addEp" aria-label="Добавить серию">+</button>`:'');
+ $('eps').innerHTML=list.map(n=>{const s=stageOf(p,n);return `<button class="ep" data-e="${n}" aria-pressed="${S.ep===n}" data-tip="Серия ${n}${s?' · '+esc(s):''}" data-k="[ или ]">Серия ${n}${s?`<small>${esc(s)}</small>`:''}</button>`}).join('')+(db?`<button class="ep" id="addEp" aria-label="Добавить серию">+</button>`:'');
  $('stage').innerHTML=`<option value="">Этап: не указан</option>`+STAGES.map(s=>`<option value="${s}"${stageOf(p,S.ep)===s?' selected':''}>Этап: ${s}</option>`).join('');$('stage').disabled=!db;
  const nNew=fixes.filter(f=>f.project===p&&f.episode===S.ep&&f.status!=='done').length;
  const cur=S.view==='char'?'chars':S.view==='tts'?'ep':S.view,nDisp=disputed.filter(d=>d.project===p&&d.status==='open').length;
- $('nav').innerHTML=NAV.map(([k,t])=>`<button data-v="${k}" aria-current="${cur===k}">${IC[k]}<span>${t}</span>${k==='fix'&&nNew?`<span class="n">${nNew}</span>`:k==='dict'&&nDisp?`<span class="n">${nDisp}</span>`:''}</button>`).join('')+
-  `<div class="stats"><span><b>${fixes.filter(f=>f.project===p&&f.status!=='done').length}</b> новых правок в сериале</span><span><b>${buildDict(p).length}</b> слов в словаре</span><span><b>${chars(p).length}</b> персонажей</span></div>`;
+ $('nav').innerHTML=NAV.map(([k,t],i)=>`<button data-v="${k}" aria-current="${cur===k}" data-tip="${t}" data-k="${i+1}">${IC[k]}<span>${t}</span>${k==='fix'&&nNew?`<span class="n">${nNew}</span>`:k==='dict'&&nDisp?`<span class="n">${nDisp}</span>`:''}</button>`).join('')+
+  `<div class="stats"><span class="hello">${esc(S.hello[p]??=pick(TH[p].hello))}</span>${meterHtml(p)}<span><b>${fixes.filter(f=>f.project===p&&f.status!=='done').length}</b> новых правок в сериале</span><span><b>${buildDict(p).length}</b> слов в словаре</span><span><b>${chars(p).length}</b> персонажей</span>${quoteHtml(p)}<button class="kbtn kbOnly" data-keys data-k="?" data-tip="Все горячие клавиши">⌨ Горячие клавиши</button></div>`;
  ['ep','rev','fix','chars','char','tts','dict'].forEach(v=>$('v-'+v).hidden=S.view!==v);
  $('whoList').innerHTML=chars(p).map(v=>`<option value="${esc(v.name)}">`).join('');
  const vep=$('vEp').value;$('vEp').innerHTML=list.map(n=>`<option value="${n}">Серия ${n}</option>`).join('');if(vep)$('vEp').value=vep;
@@ -457,7 +562,7 @@ function renderTop(){
  lsSet('studio',JSON.stringify({proj:p,view:cur}));
 }
 $('series').onclick=e=>{const b=e.target.closest('[data-p]');if(b&&b.dataset.p!==S.proj){S.proj=b.dataset.p;if(S.view==='char')S.view='chars';loadScript();all()}};
-$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){S.view=b.dataset.v;all();scrollTo(0,0)}};
+$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 $('eps').onclick=async e=>{
  const b=e.target.closest('[data-e]');if(b){S.ep=+b.dataset.e;loadScript();all();return}
  if(e.target.closest('#addEp')){const n=Math.max(...eps(S.proj))+1;try{await db.doc(`episodes/${S.proj}-${n}`).set({project:S.proj,n,stage:'Сценарий'});S.ep=n;loadScript();toast(`Серия ${n} добавлена`)}catch(x){toast('Не удалось: '+(x.message||x.code))}}
@@ -483,21 +588,21 @@ $('save').onclick=async()=>{
  }catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}
  $('save').disabled=false;
 };
-function fixCard(f){const ch=f.original&&plain(f.marked).trim()!==f.original.trim();return `<div class="item">
+function fixCard(f){const ch=f.original&&plain(f.marked).trim()!==f.original.trim(),ft=fixT(f),rv=ft!=null&&scripts[`${f.project}-${f.episode}`]?.epvideo;return `<div class="item${f.status==='done'?' dn':''}${S.fcur===f.id?' cur':''}" data-fid="${esc(f.id)}">
   <div class="row sp" style="align-items:flex-start"><span class="w">${f.words.length?f.words.map(w=>hl(w.m)).join(', '):ch?'Новый текст реплики':'Замечание к озвучке'}</span><span class="pill${f.status==='done'?' off':''}">${f.status==='done'?'внесено':'новая'}</span></div>
   ${ch?`<div class="meta"><s>${esc(f.original)}</s></div>`:''}
   <div style="margin-top:4px">${hl(f.marked)}</div>
   <div class="meta">${[fixT(f)!=null?'⏱ '+tmT(fixT(f)):'',f.character,f.scene,f.cats?.length?f.cats.join(', '):'',f.allEpisodes?'во всех сериях':'только эта серия',f.note].filter(Boolean).map(esc).join(' · ')}</div>
   ${f.frameId?`<a href="/_blob/${encodeURIComponent(f.frameId)}" target="_blank"><img class="fxFrame" src="/_blob/${encodeURIComponent(f.frameId)}" alt="кадр с пометкой"></a>`:''}
   ${f.audioId?`<div class="frec${f.audioOk?' ok':''}"><div class="row sp"><strong>${f.audioOk?'✓ Запись утверждена':'Ваша запись — послушайте'}</strong><span class="meta">${esc(f.audioName||'')}</span></div><audio controls preload="none" src="/_blob/${encodeURIComponent(f.audioId)}"></audio><div class="row">${f.audioOk?`<button class="b sm" data-aok="${esc(f.id)}">Снять утверждение</button>`:`<button class="b sm ok" data-aok="${esc(f.id)}">✓ Утвердить</button>`}<button class="b sm" data-rec="${esc(f.id)}">Перезаписать</button><button class="b sm ghost" data-adel="${esc(f.id)}">Удалить запись</button></div></div>`:(assets?`<button class="b sm recb" data-rec="${esc(f.id)}">🎙 Загрузить свою запись</button>`:'')}
-  <div class="row" style="margin-top:8px"><button class="b sm" data-done="${esc(f.id)}">${f.status==='done'?'Вернуть в новые':'Внесено'}</button><button class="b sm" data-edit="${esc(f.id)}">${I.pen} Изменить</button><button class="b sm ghost" data-del="${esc(f.id)}">Удалить</button></div></div>`}
+  <div class="row" style="margin-top:8px"><button class="b sm${f.status==='done'?'':' ok'}" data-done="${esc(f.id)}" data-k="D" data-tip="${f.status==='done'?'Вернуть правку в работу':'Правка внесена в озвучку'}">${f.status==='done'?'Вернуть в новые':'✓ Внесено'}</button><button class="b sm" data-edit="${esc(f.id)}" data-k="E" data-tip="Изменить правку">${I.pen} Изменить</button>${rv?`<button class="b sm" data-rvgo="${esc(f.id)}" data-k="P" data-tip="Открыть кадр в Центре правок">${IC.rev} ${tmT(ft)}</button>`:''}<button class="b sm ghost" data-del="${esc(f.id)}">Удалить</button></div></div>`}
 function renderFixes(){
  const all=fixes.filter(f=>f.project===S.proj&&f.episode===S.ep),q=$('q').value.trim().toLowerCase();
  $('fixH').textContent=`Правки · серия ${S.ep}`;
  const c=k=>all.filter(f=>k==='all'||(k==='done')===(f.status==='done')).length;
  $('filt').innerHTML=[['all','Все'],['new','Новые'],['done','Внесены']].map(([k,t])=>`<button data-f="${k}" aria-pressed="${S.filt===k}">${t} ${c(k)}</button>`).join('');
  const L=all.filter(f=>S.filt==='all'||(S.filt==='done')===(f.status==='done')).filter(f=>!q||(f.phrase+' '+f.character+' '+f.note).toLowerCase().includes(q)).sort((a,b)=>(a.status==='done')-(b.status==='done')||b.created.localeCompare(a.created));
- $('fixList').innerHTML=L.length?L.map(fixCard).join(''):`<div class="empty">${all.length?'Ничего не найдено':`В серии ${S.ep} правок нет. Откройте «Серия», послушайте реплику и нажмите «Исправить».`}</div>`;
+ $('fixList').innerHTML=L.length?L.map(fixCard).join(''):`<div class="empty">${all.length?(S.filt==='new'?esc(TH[S.proj].allDone):'Ничего не найдено'):`<b>${esc(TH[S.proj].empty.fix)}</b><br>Откройте «Центр правок» или «Серия» и нажмите «Исправить».`}</div>`;
 }
 $('filt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){S.filt=b.dataset.f;renderFixes()}};
 $('q').oninput=renderFixes;
@@ -507,6 +612,7 @@ $('recIn').onchange=async e=>{const file=e.target.files[0],isD=String(recFor).st
  toast('Загружаю запись…');try{const a=await assets.upload(file);const prev={audioId:f.audioId??null,audioName:f.audioName??null,audioOk:f.audioOk??false};
   await db.doc(col+'/'+f.id).update({audioId:a.id,audioName:file.name,audioOk:false,updated:new Date().toISOString()});toast('Запись добавлена — послушайте и утвердите',()=>db.doc(col+'/'+f.id).update(prev))}catch(x){saveErr(x)}};
 $('fixList').onclick=async e=>{
+ const rg=e.target.closest('[data-rvgo]');if(rg){const f=fixes.find(x=>x.id===rg.dataset.rvgo);if(f)goRev(f.episode,fixT(f),f.id);return}
  const rc=e.target.closest('[data-rec]'),ak=e.target.closest('[data-aok]'),ad=e.target.closest('[data-adel]');
  if(rc){recFor=rc.dataset.rec;$('recIn').click();return}
  if(ak){const f=fixes.find(x=>x.id===ak.dataset.aok);if(f)try{await db.doc('fixes/'+f.id).update({audioOk:!f.audioOk});toast(f.audioOk?'Утверждение снято':'Запись утверждена')}catch(x){saveErr(x)}return}
@@ -518,7 +624,7 @@ $('fixList').onclick=async e=>{
    S.view='ep';S.ep=f.episode;S.editLine=`${f.episode}:${f.lineIndex}`;$('lq').value='';$('lw').value='';all();requestAnimationFrame(()=>$('lnEd')?.scrollIntoView({block:'center'}));return}
   S.editFix=f.id;$('manual').open=true;SE.set(f.marked);$('who').value=f.character||'';$('tc').value=f.scene||'';$('note').value=f.note||'';$('all').checked=f.allEpisodes!==false;$('save').textContent='Обновить правку';$('manual').scrollIntoView({block:'start'});return}
  try{
-  if(d){const f=fixes.find(f=>f.id===d.dataset.done);await db.doc('fixes/'+f.id).update({status:f.status==='done'?'new':'done'})}
+  if(d){await setDone(d.dataset.done);return}
   if(x){const f=fixes.find(f=>f.id===x.dataset.del);const {id,...data}=f;await db.doc('fixes/'+id).delete();toast('Правка удалена',()=>db.doc('fixes/'+id).set(data))}
  }catch(err){toast('Не получилось: '+(err.message||err.code))}
 };
@@ -582,7 +688,7 @@ $('mdFix').onclick=async()=>{const p=S.proj,md=fixesMd(p),fn=`${p}-pravki-${new 
  try{await dls.save({filename:fn,data:new Blob([md],{type:'text/markdown'})})}catch(x){if(x?.code==='declined')return;copy(md,$('mdFix'));toast('Не скачалось — текст .md скопирован в буфер')}};
 
 // ===== review center =====
-const rvV=$('rvV'),RV={new:null,zone:null,sel:null,thumbs:{},se:null,draw:null};
+const rvV=$('rvV'),RV={new:null,zone:null,sel:null,thumbs:{},se:null,draw:null,stopAt:null,last:null,col:'#ff2d3d'};
 const tmT=t=>{t=Math.max(0,t||0);return `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`};
 const rvKey=()=>`${S.proj}-${S.ep}`;
 const fixT=f=>f.t!=null?+f.t:(f.lineIndex!=null?scripts[`${f.project}-${f.episode}`]?.times?.[f.lineIndex]?.[0]??null:null);
@@ -590,6 +696,7 @@ const rvDur=()=>{const d=rvV.duration;if(isFinite(d)&&d>0)return d;const tm=scri
 const rvLines=()=>epLines(S.proj,S.ep).filter(l=>l.tm);
 const nearLine=t=>{const L=rvLines();let b=null;for(const l of L)if(l.tm[0]<=t+0.2)b=l;return b||L[0]||null};
 const rvFixes=()=>fixes.filter(f=>f.project===S.proj&&f.episode===S.ep).map(f=>({f,t:fixT(f)})).filter(x=>x.t!=null).sort((a,b)=>a.t-b.t);
+const isMob=()=>matchMedia('(max-width:820px)').matches;
 function rvThumbs(id){if(RV.thumbs[id])return;RV.thumbs[id]=[];const v=document.createElement('video');v.muted=true;v.preload='auto';v.src='/_blob/'+encodeURIComponent(id);
  v.addEventListener('loadedmetadata',async()=>{const n=16,out=[];for(let i=0;i<n;i++){const t=(i+.5)*v.duration/n;await new Promise(r=>{v.onseeked=r;v.currentTime=t;setTimeout(r,2500)});
   const c=document.createElement('canvas');c.width=90;c.height=160;try{c.getContext('2d').drawImage(v,0,0,90,160);out.push(c.toDataURL('image/jpeg',.6))}catch{out.push('')}}
@@ -602,82 +709,122 @@ function renderRev(){if(S.view!=='rev')return;
 function rvMap(){const D=rvDur(),sc=scripts[rvKey()],id=sc?.epvideo,th=RV.thumbs[id]||[],X=[...rvFixes()];
  $('rvTh').innerHTML=sc?.thumbs?Array.from({length:16},(_,i)=>`<span style="flex:1;min-width:0;background:url('/_blob/${encodeURIComponent(sc.thumbs)}') ${(i/15*100).toFixed(3)}% 50%/1600% 100% no-repeat"></span>`).join(''):th.length?th.map(u=>u?`<img src="${u}" alt="" style="flex:1;min-width:0;height:100%;object-fit:cover">`:'<span style="flex:1"></span>').join(''):'';
  const B=24,bins=Array(B).fill(0);X.forEach(({f,t})=>{if(f.status!=='done')bins[Math.min(B-1,Math.floor(t/D*B))]++});
- $('rvHeat').innerHTML=bins.map((b,i)=>`<i data-z="${i}" style="background:rgba(255,51,71,${Math.min(1,b*.34).toFixed(2)})" title="${tmT(i*D/B)}–${tmT((i+1)*D/B)}: новых правок ${b}"></i>`).join('');
+ $('rvHeat').innerHTML=bins.map((b,i)=>`<i data-z="${i}" style="background:rgba(255,51,71,${Math.min(1,b*.34).toFixed(2)})" data-tip="${tmT(i*D/B)}–${tmT((i+1)*D/B)} · новых правок: ${b}. Нажмите — показать только этот отрезок"></i>`).join('');
  $('rvMk').innerHTML=X.map(({f,t})=>{const c=f.status==='done'?'d':f.audioId&&!f.audioOk?'r':'';const txt=plain(f.marked||f.original||'');
   return `<button class="${c}${RV.sel===f.id?' on':''}" data-rf="${esc(f.id)}" style="left:${(t/D*100).toFixed(2)}%" aria-label="Правка ${tmT(t)}"><span class="tip"><small>${tmT(t)} · ${esc(f.character||'')} · ${f.status==='done'?'внесена':'новая'}</small><b>${esc(txt.slice(0,80))}</b>${f.cats?.length?`<br>${esc(f.cats.join(', '))}`:''}${f.note?`<br>${esc(f.note.slice(0,90))}`:''}${f.frameId?'<br>🖼 кадр с пометкой':''}</span></button>`}).join('');
  $('rvTicks').innerHTML=Array.from({length:Math.floor(D/30)+1},(_,i)=>`<span style="left:${(i*30/D*100).toFixed(2)}%">${tmT(i*30)}</span>`).join('');
  document.querySelector('.rvZone')?.remove();if(RV.zone){const z=document.createElement('div');z.className='rvZone';z.style.left=(RV.zone[0]/D*100)+'%';z.style.width=((RV.zone[1]-RV.zone[0])/D*100)+'%';$('rvMap').append(z)}}
 let rvNear=null;
-function rvTick(){const t=rvV.currentTime||0,D=rvDur();$('rvHead').style.left=(t/D*100)+'%';$('rvT').textContent=`${tmT(t)} / ${tmT(D)}`;$('rvP').innerHTML=rvV.paused?I.play:I.stop;
- const n=nearLine(t),k=n?n.idx:null;if(k!==rvNear){rvNear=k;document.querySelectorAll('.rvI').forEach(e=>e.classList.toggle('near',e.dataset.li===String(k)))}}
+function rvTick(){const t=rvV.currentTime||0,D=rvDur();
+ if(RV.stopAt!=null&&t>=RV.stopAt){RV.stopAt=null;rvV.pause()}
+ $('rvHead').style.left=(t/D*100)+'%';$('rvT').innerHTML=`<b>${tmT(t)}</b> / ${tmT(D)}`;$('rvP').innerHTML=rvV.paused?I.play:I.stop;
+ const n=nearLine(t),k=n?n.idx:null;if(k!==rvNear){rvNear=k;document.querySelectorAll('.rvI').forEach(e=>e.classList.toggle('near',e.dataset.li===String(k)))}
+ const rb=$('rvRet');if(rb&&RV.new){const d=Math.abs(t-RV.new.t)>.4;rb.hidden=!d;if(d)rb.textContent=`⏱ Перенести на ${tmT(t)}`}}
 rvV.addEventListener('timeupdate',rvTick);rvV.addEventListener('play',()=>{stopDraw();rvTick();(function f(){if(!rvV.paused&&S.view==='rev'){rvTick();requestAnimationFrame(f)}})()});rvV.addEventListener('pause',rvTick);rvV.addEventListener('loadedmetadata',()=>{rvMap();rvTick()});
-$('rvP').onclick=()=>rvV.paused?rvV.play():rvV.pause();
-$('rvPrev').onclick=()=>{rvV.pause();rvV.currentTime=Math.max(0,rvV.currentTime-1/30)};$('rvNext').onclick=()=>{rvV.pause();rvV.currentTime=Math.min(rvDur(),rvV.currentTime+1/30)};
-$('rvSp').onchange=e=>rvV.playbackRate=+e.target.value;
-$('rvSafeB').onclick=e=>{const on=$('rvSafe').hidden;$('rvSafe').hidden=!on;e.target.setAttribute('aria-pressed',on)};
+const rvToggle=()=>{RV.stopAt=null;rvV.paused?rvV.play():rvV.pause()};
 const seek=t=>{rvV.currentTime=Math.max(0,Math.min(rvDur()-.05,t));rvTick()};
+const step=d=>{rvV.pause();seek((rvV.currentTime||0)+d)};
+$('rvP').onclick=rvToggle;
+$('rvPrev').onclick=()=>step(-1/30);$('rvNext').onclick=()=>step(1/30);
+$('rvB5').onclick=()=>seek((rvV.currentTime||0)-5);$('rvF5').onclick=()=>seek((rvV.currentTime||0)+5);
+$('rvSp').onchange=e=>rvV.playbackRate=+e.target.value;
+$('rvSafeB').onclick=e=>{const on=$('rvSafe').hidden;$('rvSafe').hidden=!on;e.currentTarget.setAttribute('aria-pressed',on)};
 $('rvMap').onclick=e=>{const mk=e.target.closest('[data-rf]');const D=rvDur();
- if(mk){const x=rvFixes().find(x=>x.f.id===mk.dataset.rf);if(!x)return;rvV.pause();seek(x.t);RV.sel=x.f.id;RV.zone=null;rvMap();rvList();document.querySelector(`.rvI[data-f="${CSS.escape(x.f.id)}"]`)?.scrollIntoView({block:'nearest'});return}
+ if(mk){rvSelect(mk.dataset.rf);return}
  const z=e.target.closest('[data-z]');if(z){const i=+z.dataset.z,B=24;const a=i*D/B,b=(i+1)*D/B;RV.zone=RV.zone&&RV.zone[0]===a?null:[a,b];rvV.pause();seek(a);rvMap();rvList();return}
  const r=$('rvTh').getBoundingClientRect();if(e.clientY>r.bottom+2)return;const t=(e.clientX-r.left)/r.width*D;rvV.pause();seek(t);rvOpenNew()};
+function rvSelect(id){const x=rvFixes().find(x=>x.f.id===id);if(!x)return;rvV.pause();seek(x.t);RV.sel=id;RV.zone=null;rvMap();rvList();document.querySelector(`.rvI[data-f="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function rvJump(d){const X=rvFixes(),t=rvV.currentTime||0;const x=d>0?X.find(x=>x.t>t+.05):[...X].reverse().find(x=>x.t<t-.3);if(x)rvSelect(x.f.id);else toast(d>0?'Дальше правок нет':'Раньше правок нет')}
 $('rvAdd').onclick=()=>{rvV.pause();rvOpenNew()};
-function rvOpenNew(){const t=rvV.currentTime||0,l=nearLine(t);RV.new={t,li:l?l.idx:null,cats:[],note:'',frame:null,frameUrl:'',audio:null,audioUrl:''};RV.sel=null;rvForm(true);$('rvForm').scrollIntoView({block:'nearest'})}
+function rvOpenNew(){rvV.pause();const t=rvV.currentTime||0;
+ if(RV.new){RV.new.t=t;rvForm(true);rvFocusForm();return}
+ const l=nearLine(t);RV.new={t,li:l?l.idx:null,cats:[],note:'',frame:null,frameUrl:'',audio:null,audioUrl:''};RV.sel=null;rvForm(true);rvFocusForm()}
+const rvFocusForm=()=>requestAnimationFrame(()=>{const f=$('rvFbox');if(!f)return;if(isMob())f.scrollIntoView({block:'start',behavior:'smooth'});else{const r=f.getBoundingClientRect();if(r.top<70||r.top>innerHeight-200)f.scrollIntoView({block:'start',behavior:'smooth'})}});
 const CATS=['Ударение','Пауза','Эмоция','Громкость','Темп','Не тот голос','Анимация','Логика','Субтитры','Другое'];
-function rvForm(rebuild){const n=RV.new,box=$('rvForm');if(!n){box.innerHTML='';RV.se=null;return}
+function rvForm(rebuild){const n=RV.new,box=$('rvForm');$('rvW').classList.toggle('editing',!!n);if(!n){box.innerHTML='';RV.se=null;return}
  if(!rebuild&&box.firstChild)return;
- const L=rvLines(),l=L.find(x=>x.idx===n.li),pos=l?L.indexOf(l):-1;
- box.innerHTML=`<div class="rvF"><div class="row sp"><h3>Новая правка на ${tmT(n.t)}</h3><button class="b sm ghost" id="rvX">Отмена</button></div>
-  ${l?`<div class="row" style="gap:6px;margin:4px 0 8px"><button class="b sm" id="rvLp"${pos<=0?' disabled':''}>‹</button><span class="meta">Реплика ${l.idx+1} · ${esc(l.who)} · ${tmT(l.tm[0])}</span><button class="b sm" id="rvLn"${pos>=L.length-1?' disabled':''}>›</button><button class="b sm ghost" id="rvLpl">▶ послушать реплику</button></div><div id="rvSE"></div>`:'<p class="meta">Реплик рядом нет — правка будет по времени.</p>'}
-  <div class="chips" id="rvCats">${CATS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${n.cats.includes(c)}">${c}</button>`).join('')}</div>
-  <textarea id="rvNote" rows="2" placeholder="Что не так — коротко (необязательно, если отметили ударение или нарисовали)">${esc(n.note)}</textarea>
-  <div class="frame" id="rvFr">${n.frameUrl?`<img src="${n.frameUrl}" alt="кадр"><button class="b sm" id="rvDraw">✏ Перерисовать</button><button class="b sm ghost" id="rvFrX">Убрать кадр</button>`:`<button class="b sm" id="rvDraw">✏ Рисовать на кадре</button>`}</div>
-  <div class="drawbar" id="rvDB" hidden><span class="meta">Рисуйте прямо на видео слева</span><button class="b sm pri" id="rvDOk">Готово</button><button class="b sm" id="rvDClr">Стереть</button><button class="b sm ghost" id="rvDNo">Отмена</button></div>
-  <div class="frame">${n.audioUrl?`<audio controls src="${n.audioUrl}" style="flex:1"></audio><button class="b sm ghost" id="rvAuX">Убрать</button>`:(assets?`<button class="b sm" id="rvAu">🎙 Загрузить запись «как правильно»</button>`:'')}<input type="file" id="rvAuIn" accept="audio/*" capture hidden></div>
-  <div class="row" style="margin-top:12px"><button class="b pri" id="rvSave">В правки серии ${S.ep}</button><span class="msg" id="rvS"></span></div></div>`;
- if(l){RV.se=StressEditor($('rvSE'),{text:l.text,label:'Нажмите слово с ошибкой и правильную ударную гласную — или поправьте текст',rows:2});if(n.se)RV.se.restore(n.se)}else RV.se=null}
-$('rvForm').addEventListener('input',e=>{if(!RV.new)return;if(e.target.id==='rvNote')RV.new.note=e.target.value;if(RV.se)RV.new.se=RV.se.state()});
-$('rvForm').addEventListener('click',e=>{const n=RV.new;if(!n)return;const id=e.target.closest('button')?.id;if(RV.se)setTimeout(()=>{if(RV.new&&RV.se)RV.new.se=RV.se.state()});
- const c=e.target.closest('[data-c]');if(c){const k=c.dataset.c;n.cats=n.cats.includes(k)?n.cats.filter(x=>x!==k):[...n.cats,k];c.setAttribute('aria-pressed',n.cats.includes(k));return}
- if(id==='rvX'){stopDraw();RV.new=null;rvForm();return}
- if(id==='rvLp'||id==='rvLn'){const L=rvLines(),i=L.findIndex(x=>x.idx===n.li),j=i+(id==='rvLn'?1:-1);if(L[j]){n.li=L[j].idx;n.se=null;rvForm(true)}return}
- if(id==='rvLpl'){const l=rvLines().find(x=>x.idx===n.li);if(l){seek(l.tm[0]);rvV.play();setTimeout(()=>{if(rvV.currentTime>=l.tm[0]+l.tm[1]-.05)rvV.pause()},(l.tm[1]+.3)*1000/(rvV.playbackRate||1))}return}
+ const L=rvLines(),pos=L.findIndex(x=>x.idx===n.li),nl=nearLine(n.t),c=pos>=0?pos:Math.max(0,L.indexOf(nl)),a=Math.max(0,Math.min(c-2,L.length-5)),W=L.slice(a,a+5),l=L[pos];
+ box.innerHTML=`<div class="rvF" id="rvFbox">
+  <div class="rvFh"><div><span class="kick">Новая правка</span><h3>на ${tmT(n.t)}</h3></div><button class="b sm" id="rvRet" hidden data-tip="Видео сейчас на другом месте — сдвинуть правку туда"></button><button class="ib" id="rvX" aria-label="Отменить правку" data-tip="Отменить правку" data-k="Esc">✕</button></div>
+  ${L.length?`<div class="lab">Реплика <small class="kbOnly">↑ ↓ — выбрать</small></div><div class="rvLs" id="rvLs">${W.map(x=>{const v=charOf(x.who);return `<div class="rvLn${x.idx===n.li?' on':''}" data-li="${x.idx}" role="button" tabindex="-1"><button type="button" class="ib play" data-lpl="${x.idx}" aria-label="Послушать реплику" data-tip="Послушать реплику"${x.idx===n.li?' data-k="R"':''}>${I.play}</button><span class="av">${photo(v||{})}</span><span class="tx"><small>${esc(x.who||'—')} · ${tmT(x.tm[0])}</small>${hl(x.text)}</span></div>`}).join('')}<div class="rvLn none${n.li==null?' on':''}" data-li="" role="button" tabindex="-1"><span class="tx"><small>без реплики</small>Правка только по картинке или времени</span></div></div>`:''}
+  <div class="lab">Что не так <small class="kbOnly">клавиши 1–0</small></div>
+  <div class="chips" id="rvCats">${CATS.map((c,i)=>`<button type="button" data-c="${c}" aria-pressed="${n.cats.includes(c)}"><kbd class="kbOnly">${(i+1)%10}</kbd>${c}</button>`).join('')}</div>
+  ${l?`<div class="lab">Ударение <small>нажмите слово, потом ударную гласную</small></div><div id="rvSE"></div>`:''}
+  <textarea id="rvNote" rows="2" placeholder="Комментарий: что именно не так (необязательно)">${esc(n.note)}</textarea>
+  <div class="rvTools">${n.frameUrl?`<span class="att"><img src="${n.frameUrl}" alt="кадр с пометкой"><button type="button" class="b sm" id="rvDraw" data-tip="Нарисовать заново" data-k="D">✏ Перерисовать</button><button type="button" class="ib sm" id="rvFrX" aria-label="Убрать кадр" data-tip="Убрать кадр">✕</button></span>`:`<button type="button" class="b sm" id="rvDraw" data-tip="Обвести ошибку прямо на кадре" data-k="D">✏ Нарисовать на кадре</button>`}${n.audioUrl?`<span class="att au"><audio controls src="${n.audioUrl}"></audio><button type="button" class="ib sm" id="rvAuX" aria-label="Убрать запись" data-tip="Убрать запись">✕</button></span>`:(assets?`<button type="button" class="b sm" id="rvAu" data-tip="Загрузить вашу запись: как должно звучать">🎙 Запись «как надо»</button>`:'')}<input type="file" id="rvAuIn" accept="audio/*" capture hidden></div>
+  <div class="rvFoot"><button type="button" class="b pri" id="rvSave" data-tip="Сохранить в правки серии ${S.ep}" data-k="Ctrl Enter">Сохранить правку</button><button type="button" class="b ghost" id="rvX2" data-k="Esc" data-tip="Отменить правку">Отмена</button><span class="msg" id="rvS"></span></div></div>`;
+ RV.se=null;
+ if(l){let se=null;se=StressEditor($('rvSE'),{text:l.text,compact:true,onChange:()=>{if(!se||RV.se!==se||!RV.new)return;RV.new.se=se.state();if(se.get().words.length&&!RV.new.cats.includes('Ударение'))rvCat('Ударение')}});RV.se=se;if(n.se)se.restore(n.se)}
+ rvTick()}
+function rvCat(k){const n=RV.new;if(!n)return;n.cats=n.cats.includes(k)?n.cats.filter(x=>x!==k):[...n.cats,k];$('rvCats')?.querySelector(`[data-c="${k}"]`)?.setAttribute('aria-pressed',n.cats.includes(k))}
+function rvSetLine(li){const n=RV.new;if(!n||n.li===li)return;n.li=li;n.se=null;rvForm(true)}
+function rvPickLine(d){const n=RV.new,L=rvLines();if(!n||!L.length)return;const i=L.findIndex(x=>x.idx===n.li),j=i<0?(d>0?L.indexOf(nearLine(n.t)):L.length-1):Math.max(0,Math.min(L.length-1,i+d));rvSetLine(L[j].idx)}
+function rvPlayLine(li){const l=rvLines().find(x=>x.idx===(li??RV.new?.li));if(!l)return;stopDraw();seek(l.tm[0]);RV.stopAt=l.tm[0]+l.tm[1]+.15;rvV.play()}
+function rvCancel(){if(!RV.new)return;stopDraw();const n=RV.new,has=n.cats.length||n.note.trim()||n.frame||n.audio||(n.se&&Object.keys(n.se.s||{}).length);RV.last=n;RV.new=null;rvForm();if(has)toast('Правка отменена',()=>{RV.new=RV.last;rvForm(true)})}
+$('rvForm').addEventListener('input',e=>{if(RV.new&&e.target.id==='rvNote')RV.new.note=e.target.value;if(RV.new&&RV.se)RV.new.se=RV.se.state()});
+$('rvForm').addEventListener('click',e=>{const n=RV.new;if(!n)return;const b=e.target.closest('button'),id=b?.id;
+ const c=e.target.closest('[data-c]');if(c){rvCat(c.dataset.c);return}
+ const lp=e.target.closest('[data-lpl]');if(lp){rvPlayLine(+lp.dataset.lpl);return}
+ const ln=e.target.closest('.rvLn');if(ln){rvSetLine(ln.dataset.li===''?null:+ln.dataset.li);return}
+ if(id==='rvX'||id==='rvX2'){rvCancel();return}
+ if(id==='rvRet'){n.t=rvV.currentTime||0;rvForm(true);return}
  if(id==='rvDraw'){startDraw();return}
  if(id==='rvFrX'){n.frame=null;n.frameUrl='';rvForm(true);return}
- if(id==='rvDOk'){$('rvC').toBlob(b=>{n.frame=b;n.frameUrl=URL.createObjectURL(b);stopDraw();rvForm(true)},'image/png');return}
- if(id==='rvDClr'){if(RV.draw)RV.draw.reset();return}
- if(id==='rvDNo'){stopDraw();return}
  if(id==='rvAu'){$('rvAuIn').click();return}
  if(id==='rvAuX'){n.audio=null;n.audioUrl='';rvForm(true);return}
  if(id==='rvSave')rvSave()});
 $('rvForm').addEventListener('change',e=>{if(e.target.id!=='rvAuIn'||!RV.new)return;const f=e.target.files[0];if(!f)return;RV.new.audio=f;RV.new.audioUrl=URL.createObjectURL(f);rvForm(true)});
-function startDraw(){rvV.pause();const c=$('rvC'),v=rvV;if(!v.videoWidth){toast('Видео ещё грузится');return}c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');
- const reset=()=>{x.drawImage(v,0,0,c.width,c.height)};reset();x.strokeStyle='#ff2d3d';x.lineWidth=Math.max(4,c.width/90);x.lineCap='round';x.lineJoin='round';
- let dn=false;const pt=e=>{const r=c.getBoundingClientRect(),sc=Math.min(r.width/c.width,r.height/c.height),ox=(r.width-c.width*sc)/2,oy=(r.height-c.height*sc)/2;return[(e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc]};
- c.onpointerdown=e=>{dn=true;c.setPointerCapture(e.pointerId);const [a,b]=pt(e);x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b+.1);x.stroke()};
- c.onpointermove=e=>{if(!dn)return;const [a,b]=pt(e);x.lineTo(a,b);x.stroke()};c.onpointerup=c.onpointercancel=()=>{dn=false};
- RV.draw={reset};c.hidden=false;$('rvDB')&&($('rvDB').hidden=false);try{c.toDataURL()}catch{toast('Этот кадр нельзя сохранить картинкой');stopDraw()}}
-function stopDraw(){RV.draw=null;$('rvC').hidden=true;if($('rvDB'))$('rvDB').hidden=true}
-async function rvSave(){const n=RV.new,st=$('rvS');if(!n||!db)return;const l=rvLines().find(x=>x.idx===n.li),g=RV.se?RV.se.get():{phrase:'',marked:'',words:[]};
+function startDraw(){if(!RV.new)rvOpenNew();rvV.pause();const v=rvV,c=$('rvC');if(!v.videoWidth){toast('Видео ещё грузится');return}
+ c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d'),bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;bg.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ try{bg.toDataURL()}catch{toast('Этот кадр нельзя сохранить картинкой');return}
+ const st={strokes:[],col:RV.col},lw=Math.max(5,c.width/80);
+ const paint=()=>{x.drawImage(bg,0,0);x.lineCap='round';x.lineJoin='round';x.lineWidth=lw;for(const s of st.strokes){x.strokeStyle=s.col;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=lw/2;x.beginPath();s.pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(s.pts.length===1)x.lineTo(s.pts[0][0]+.1,s.pts[0][1]+.1);x.stroke()}x.shadowBlur=0};
+ const pt=e=>{const r=c.getBoundingClientRect(),sc=Math.min(r.width/c.width,r.height/c.height),ox=(r.width-c.width*sc)/2,oy=(r.height-c.height*sc)/2;return[(e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc]};
+ let cur=null;c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);cur={col:st.col,pts:[pt(e)]};st.strokes.push(cur);paint()};
+ c.onpointermove=e=>{if(!cur)return;cur.pts.push(pt(e));paint()};c.onpointerup=c.onpointercancel=()=>{cur=null};
+ RV.draw={undo(){st.strokes.pop();paint()},clear(){st.strokes=[];paint()},color(k){st.col=RV.col=k}};
+ paint();c.hidden=false;$('rvW').classList.add('drawing');$('rvDT').hidden=false;$('rvDH').hidden=false;$('rvDT').querySelectorAll('[data-col]').forEach(b=>b.classList.toggle('on',b.dataset.col===RV.col));
+ if(isMob())$('rvBox').scrollIntoView({block:'center',behavior:'smooth'})}
+function stopDraw(){RV.draw=null;$('rvW').classList.remove('drawing');$('rvC').hidden=true;$('rvDT').hidden=true;$('rvDH').hidden=true}
+function drawDone(){const n=RV.new;if(!n||!RV.draw)return;$('rvC').toBlob(b=>{n.frame=b;n.frameUrl=URL.createObjectURL(b);stopDraw();rvForm(true);rvFocusForm()},'image/png')}
+$('rvDT').onclick=e=>{const b=e.target.closest('button');if(!b||!RV.draw)return;
+ if(b.dataset.col){RV.draw.color(b.dataset.col);$('rvDT').querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(b.id==='rvDU')RV.draw.undo();else if(b.id==='rvDClr')RV.draw.clear();else if(b.id==='rvDNo')stopDraw();else if(b.id==='rvDOk')drawDone()};
+async function rvSave(){const n=RV.new,st=$('rvS');if(!n||!db)return;if(RV.draw){drawDone();return}const l=rvLines().find(x=>x.idx===n.li),g=RV.se?RV.se.get():{phrase:'',marked:'',words:[]};
  const orig=l?plain(l.text).trim():'',changed=l&&plain(g.marked).trim()!==orig,note=(n.note||'').trim();
- if(!g.words.length&&!changed&&!note&&!n.cats.length&&!n.frame&&!n.audio){st.textContent='Отметьте ударение, выберите что не так, напишите или нарисуйте';st.className='msg err';return}
- st.textContent='Сохраняю…';st.className='msg';
+ if(!g.words.length&&!changed&&!note&&!n.cats.length&&!n.frame&&!n.audio){st.textContent='Выберите, что не так, отметьте ударение, напишите или нарисуйте';st.className='msg err';$('rvCats')?.classList.add('shake');setTimeout(()=>$('rvCats')?.classList.remove('shake'),500);return}
+ st.textContent=pick(TH[S.proj].load);st.className='msg';$('rvSave').disabled=true;
  try{let frameId=null,audioId=null;
   if(n.frame&&assets)frameId=(await assets.upload(new File([n.frame],`kadr-${tmT(n.t).replace(':','-')}.png`,{type:'image/png'}))).id;
   if(n.audio&&assets)audioId=(await assets.upload(n.audio)).id;
   const id=nid(),doc={project:S.proj,episode:S.ep,t:Math.round(n.t*100)/100,lineIndex:l?l.idx:null,phrase:g.phrase||orig,marked:(g.marked||orig),words:g.words,original:orig,character:l?.who||'',scene:'',note,cats:n.cats,allEpisodes:g.words.length>0,status:'new',source:'review',created:new Date().toISOString()};
   if(frameId)doc.frameId=frameId;if(audioId){doc.audioId=audioId;doc.audioName=n.audio.name;doc.audioOk=false}
-  await db.collection('fixes').doc(id).set(doc);RV.new=null;RV.sel=id;rvForm();renderRev();toast(`Правка на ${tmT(doc.t)} добавлена`,()=>db.doc('fixes/'+id).delete())}catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}}
+  await db.collection('fixes').doc(id).set(doc);RV.new=null;RV.sel=id;rvForm();renderRev();toast(`${tmT(doc.t)} · ${pick(TH[S.proj].saved)}`,()=>db.doc('fixes/'+id).delete())}catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err';$('rvSave').disabled=false}}
 function rvList(){const X=rvFixes().filter(x=>!RV.zone||(x.t>=RV.zone[0]&&x.t<RV.zone[1]));
- $('rvList').innerHTML=`<div class="row sp" style="margin-bottom:6px"><strong>${RV.zone?`${tmT(RV.zone[0])}–${tmT(RV.zone[1])} · правок: ${X.length}`:`Правки серии ${S.ep}: ${X.length}`}</strong>${RV.zone?'<span class="row" style="gap:6px"><button class="b sm" id="rvZp">▶ проиграть отрезок</button><button class="b sm ghost" id="rvZx">Показать все</button></span>':''}</div>`+
-  (X.length?X.map(({f,t})=>`<div class="rvI${RV.sel===f.id?' near':''}" data-f="${esc(f.id)}" data-li="${f.lineIndex??''}" data-t="${t}"><span class="tc">${tmT(t)}</span><span><span class="meta">${esc(f.character||'')}${f.cats?.length?' · '+esc(f.cats.join(', ')):''}</span><br>${hl(f.marked||f.original||'')}${f.note?`<br><span class="meta">${esc(f.note)}</span>`:''}</span><span class="row" style="gap:4px">${f.frameId?`<img src="/_blob/${encodeURIComponent(f.frameId)}" alt="кадр">`:''}${f.audioId?'🎙':''}<span class="pill${f.status==='done'?' off':''}">${f.status==='done'?'внесена':'новая'}</span></span></div>`).join(''):`<div class="empty">${RV.zone?'В этом отрезке правок нет':'Правок пока нет. Пауза → «Правка тут».'}</div>`)}
-$('rvList').onclick=e=>{if(e.target.id==='rvZx'){RV.zone=null;rvMap();rvList();return}
- if(e.target.id==='rvZp'&&RV.zone){const [a,b]=RV.zone;seek(a);rvV.play();const stop=()=>{if(rvV.currentTime>=b){rvV.pause();rvV.removeEventListener('timeupdate',stop)}};rvV.addEventListener('timeupdate',stop);return}
- const it=e.target.closest('.rvI');if(!it)return;rvV.pause();seek(+it.dataset.t);RV.sel=it.dataset.f;rvMap();document.querySelectorAll('.rvI').forEach(x=>x.classList.toggle('near',x===it))};
+ $('rvList').innerHTML=`<div class="row sp rvLh"><strong>${RV.zone?`${tmT(RV.zone[0])}–${tmT(RV.zone[1])} · правок: ${X.length}`:`Правки серии ${S.ep}: ${X.length}`}</strong>${RV.zone?'<span class="row" style="gap:6px"><button class="b sm" id="rvZp">▶ Проиграть отрезок</button><button class="b sm ghost" id="rvZx" data-k="Esc">Показать все</button></span>':X.length?'<span class="meta kbOnly"><kbd>↑</kbd><kbd>↓</kbd> по правкам</span>':''}</div>`+
+  (X.length?X.map(({f,t})=>`<div class="rvI${RV.sel===f.id?' near':''}${f.status==='done'?' dn':''}" data-f="${esc(f.id)}" data-li="${f.lineIndex??''}" data-t="${t}"><span class="tc">${tmT(t)}</span><span><span class="meta">${esc(f.character||'')}${f.cats?.length?' · '+esc(f.cats.join(', ')):''}</span><br>${hl(f.marked||f.original||'')}${f.note?`<br><span class="meta">${esc(f.note)}</span>`:''}</span><span class="row" style="gap:4px">${f.frameId?`<img src="/_blob/${encodeURIComponent(f.frameId)}" alt="кадр">`:''}${f.audioId?'🎙':''}<button class="pill${f.status==='done'?' off':''}" data-rdone="${esc(f.id)}" data-tip="${f.status==='done'?'Вернуть в новые':'Отметить: внесено'}">${f.status==='done'?'✓ внесена':'новая'}</button></span></div>`).join(''):`<div class="empty">${RV.zone?'В этом отрезке правок нет':esc(TH[S.proj].empty.rev)}</div>`)}
+$('rvList').onclick=async e=>{if(e.target.id==='rvZx'){RV.zone=null;rvMap();rvList();return}
+ if(e.target.id==='rvZp'&&RV.zone){seek(RV.zone[0]);RV.stopAt=RV.zone[1];rvV.play();return}
+ const dn=e.target.closest('[data-rdone]');if(dn){await setDone(dn.dataset.rdone);return}
+ const it=e.target.closest('.rvI');if(it)rvSelect(it.dataset.f)};
 $('rvUp').onclick=()=>$('rvUpIn').click();
 $('rvUpIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!assets||!db)return;const k=rvKey(),sc=scripts[k];if(!sc){toast('Сначала добавьте текст серии');return}
  toast('Загружаю видео… это может занять минуту');try{const a=await assets.upload(f);const prev=sc.epvideo||'';const pt=sc.thumbs||'';await db.doc('scripts/'+k).update({epvideo:a.id,thumbs:''});toast('Видео серии заменено',()=>db.doc('scripts/'+k).update({epvideo:prev,thumbs:pt}))}catch(x){saveErr(x)}};
-document.addEventListener('keydown',e=>{if(S.view!=='rev'||e.target.closest('input,textarea,select,[contenteditable]'))return;
- if(e.key===' '){e.preventDefault();$('rvP').click()}else if(e.key===','){$('rvPrev').click()}else if(e.key==='.'){$('rvNext').click()}else if(e.key==='n'||e.key==='т'){rvV.pause();rvOpenNew()}});
+function revKey(e){const c=e.code,f=!!RV.new;
+ if(RV.draw){if(c==='Enter'||c==='NumpadEnter'){drawDone();return 1}return 0}
+ if(c==='Space'||c==='KeyK'){rvToggle();return 1}
+ if(c==='ArrowLeft'||c==='ArrowRight'){seek((rvV.currentTime||0)+(c==='ArrowRight'?1:-1)*(e.shiftKey?5:1));return 1}
+ if(c==='KeyJ'||c==='KeyL'){seek((rvV.currentTime||0)+(c==='KeyL'?5:-5));return 1}
+ if(c==='Comma'){step(-1/30);return 1}if(c==='Period'){step(1/30);return 1}
+ if(c==='KeyD'){startDraw();return 1}
+ if(f){const d=c.match(/^(?:Digit|Numpad)(\d)$/);if(d){rvCat(CATS[(+d[1]+9)%10]);return 1}
+  if(c==='ArrowUp'||c==='ArrowDown'){rvPickLine(c==='ArrowDown'?1:-1);return 1}
+  if(c==='KeyR'){rvPlayLine();return 1}
+  if(c==='KeyN'){rvOpenNew();return 1}
+  return 0}
+ if(c==='KeyN'||(c==='Enter'&&!e.target.closest('button,a,[role=button]'))){rvOpenNew();return 1}
+ if(c==='ArrowUp'||c==='ArrowDown'){rvJump(c==='ArrowDown'?1:-1);return 1}
+ return 0}
 
 // ===== characters =====
 const initials=n=>esc(String(n||'?').trim().slice(0,1).toUpperCase());
@@ -692,18 +839,19 @@ const charOf=n=>chars(S.proj).find(v=>same(v.name,n));
 const charFixes=v=>fixes.filter(f=>f.project===v.project&&f.status!=='done'&&same(f.character||'',v.name));
 function doneSt(v){if(!v?.done)return '';return charFixes(v).some(f=>(f.updated||f.created||'')>v.done)?'again':'done'}
 async function toggleDone(id){const v=voices.find(x=>x.id===id);if(!v)return;const st=doneSt(v),prev=v.done||null,now=st==='done'?null:new Date().toISOString();
- try{await db.doc('voices/'+id).update({done:now});toast(now?`${v.name}: озвучка готова`:`${v.name}: снова в работе`,()=>db.doc('voices/'+id).update({done:prev}))}catch(x){saveErr(x)}}
+ try{await db.doc('voices/'+id).update({done:now});if(now)celebrate('char');toast(now?TH[v.project].charDone(v.name):`${v.name}: снова в работе`,()=>db.doc('voices/'+id).update({done:prev}))}catch(x){saveErr(x)}}
 document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.closest('.ph'))return;const r=+(t.naturalHeight/t.naturalWidth).toFixed(4),k=decodeURIComponent(t.getAttribute('src').split('/_blob/')[1]||'');if(k&&imgR[k]!==r){imgR[k]=r;try{localStorage.setItem('imgR',JSON.stringify(imgR))}catch{}}if(r>2){t.style.setProperty('--r',r);t.classList.add('tall')}},true);
 const lineFix=l=>fixes.find(f=>f.project===S.proj&&f.episode===l.ep&&f.lineIndex===l.idx&&f.status!=='done');
 const openFix=l=>fixes.some(f=>f.project===S.proj&&f.episode===l.ep&&f.lineIndex===l.idx&&f.status!=='done');
 function lineRow(l,who){
  const k=`${l.ep}:${l.idx}`,a=Array.isArray(l.m?.a),vd=Array.isArray(l.m?.v),pl=S.playing===k,ed=S.editLine===k,vo=S.vidOpen===k&&vidUrl[k],fx=openFix(l),v=who&&l.who?charOf(l.who):null;
- return `<div class="ln${fx?' fx':''}"><button class="ib play" data-play="${k}"${a?'':' disabled'} aria-label="${a?(pl?'Стоп':'Слушать'):'Озвучки нет'}" title="${a?(pl?'Стоп':'Слушать'):'Озвучки нет'}">${pl?I.stop:I.play}</button>
+ const rv=l.tm&&scripts[`${S.proj}-${l.ep}`]?.epvideo;
+ return `<div class="ln${fx?' fx':''}${S.cur===k?' cur':''}" data-k="${k}"><button class="ib play" data-play="${k}"${a?'':' disabled'} aria-label="${a?(pl?'Стоп':'Слушать'):'Озвучки нет'}" data-tip="${a?(pl?'Стоп':'Слушать реплику'):'Озвучки нет'}"${a?' data-k="Пробел"':''}>${pl?I.stop:I.play}</button>
  <div class="t">${who&&l.who?`<button class="who" ${v?`data-oc="${esc(v.id)}"`:`data-addv="${esc(l.who)}"`}><span class="av">${photo(v||{})}</span>${esc(l.who)}</button><br>`:''}${hl(l.text)}${fx?'<span class="pill">правка</span>':''}</div>
- <div class="acts">${vd?`<button class="ib" data-vid="${k}" aria-pressed="${!!vo}" title="Видео" aria-label="Видео">${I.film}</button>`:''}${a&&dls?`<button class="ib" data-dl="${k}" title="Скачать mp3" aria-label="Скачать mp3">${I.dl}</button>`:''}<button class="b sm ed-b" data-ln="${k}" aria-pressed="${ed}" title="Исправить: ударение, текст, пауза, эмоция">${I.pen}<span>${ed?'Закрыть':'Исправить'}</span></button></div>
+ <div class="acts">${rv?`<button class="ib" data-rvgo="${k}" data-tip="Открыть в Центре правок на ${tmT(l.tm[0])}" aria-label="В Центр правок" data-k="P">${IC.rev}</button>`:''}${vd?`<button class="ib" data-vid="${k}" aria-pressed="${!!vo}" data-tip="Видео реплики" aria-label="Видео" data-k="V">${I.film}</button>`:''}${a&&dls?`<button class="ib" data-dl="${k}" title="Скачать mp3" aria-label="Скачать mp3">${I.dl}</button>`:''}<button class="b sm ed-b" data-ln="${k}" aria-pressed="${ed}" data-tip="Исправить: ударение, текст, пауза, эмоция" data-k="E">${I.pen}<span>${ed?'Закрыть':'Исправить'}</span></button></div>
  ${vo?`<div class="vid"><video controls autoplay playsinline src="${vidUrl[k]}"></video>${dls?`<div class="row"><button class="b sm" data-vdl="${k}">${I.dl} Скачать mp4</button></div>`:''}</div>`:''}
  ${ed?edHtml(l):''}</div>`}
-const edHtml=l=>`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Что не так — пауза, эмоция, голос, темп</label><textarea id="lnNote" rows="2" style="min-height:64px" placeholder="например: после «Э» пауза полсекунды, злее"></textarea><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">${lineFix(l)?'Обновить правку':'В правки серии '+l.ep}</button>${lineFix(l)?'<button class="b ghost sm" id="lnDel">Удалить правку</button>':''}${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`;
+const edHtml=l=>`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Что не так — пауза, эмоция, голос, темп</label><textarea id="lnNote" rows="2" style="min-height:64px" placeholder="например: после «Э» пауза полсекунды, злее"></textarea><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave" data-k="Ctrl Enter" data-tip="Сохранить правку">${lineFix(l)?'Обновить правку':'В правки серии '+l.ep}</button>${lineFix(l)?'<button class="b ghost sm" id="lnDel">Удалить правку</button>':''}${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`;
 function refRow(l,w,d){const rf=`${l.ep}:${l.idx}`,t=plain(l.text),a=Array.isArray(l.m?.a),pl=S.playing===rf,ed=S.editLine===rf,fx=openFix(l);
  const f=d?findW(t,w):(i=>i<0?null:[i,w.length])(t.toLowerCase().indexOf(w.toLowerCase()));
  const tx=!f?esc(t):esc(t.slice(0,f[0]))+'<mark>'+esc(t.slice(f[0],f[0]+f[1]))+'</mark>'+esc(t.slice(f[0]+f[1]));
@@ -759,7 +907,7 @@ function renderCnav(v){const p=S.proj,L=chars(p).sort((a,b)=>(a.tier==='minor')-
  $('backStk').innerHTML=o.slice(0,4).map(x=>`<span class="av">${photo(x)}</span>`).join('');
  const nd=L.filter(x=>doneSt(x)==='done').length;$('backSub').textContent=`${L.length} · готово ${nd}`;
  const i=L.findIndex(x=>x.id===v?.id);if(i<0||L.length<2){$('cSib').innerHTML='';return}
- const a=L[(i-1+L.length)%L.length],b=L[(i+1)%L.length],bt=(x,c,t)=>`<button class="${c}" data-sib="${esc(x.id)}" title="${t}: ${esc(x.name)}">${c==='pv'?`<b>‹</b><span class="av">${photo(x)}</span><span class="n">${esc(x.name)}</span>`:`<span class="n">${esc(x.name)}</span><b>›</b><span class="av">${photo(x)}</span>`}</button>`;
+ const a=L[(i-1+L.length)%L.length],b=L[(i+1)%L.length],bt=(x,c,t)=>`<button class="${c}" data-sib="${esc(x.id)}" data-tip="${t}: ${esc(x.name)}" data-k="${c==='pv'?'←':'→'}">${c==='pv'?`<b>‹</b><span class="av">${photo(x)}</span><span class="n">${esc(x.name)}</span>`:`<span class="n">${esc(x.name)}</span><b>›</b><span class="av">${photo(x)}</span>`}</button>`;
  $('cSib').innerHTML=bt(a,'pv','Предыдущий')+bt(b,'nx','Следующий')}
 const VF={vTier:'tier',vName:'name',vDesc:'desc',vVoice:'voice',vVid:'voiceId',vModel:'model',vSpeed:'speed',vStab:'stability',vSim:'similarity',vStyle:'style',vManner:'manner',vRef:'reference'};
 let lineSE=null,formFor=null;
@@ -777,7 +925,7 @@ function renderChar(){
   $('cKv').innerHTML=[['Впервые',`серия ${v.firstEp}`],...(v.voice||v.voiceId?[]:[['Голос','не задан — нажмите «Изменить», чтобы вписать голос и Voice ID']]),['Голос',v.voice],['Voice ID',v.voiceId],['Модель',v.model],['Скорость',v.speed],['Stability',v.stability],['Similarity',v.similarity],['Style',v.style],['Манера',v.manner],['Эталон',v.reference]].filter(r=>r[1]).map(r=>`<span>${r[0]}</span><span>${esc(r[1])}</span>`).join('');
   $('cWarn').textContent=v.voiceId?'':'Нет Voice ID — в следующей серии голос может отличаться.';
   {const st=doneSt(v),nf=charFixes(v).length;$('cPhoto').className='ph'+(st?' '+st:nf?' hasfx':'');
-   $('cPhoto').insertAdjacentHTML('beforeend',`<button class="ok-t" type="button" title="${st==='done'?'Снять отметку — снова в работе':st==='again'?'После отметки появились новые правки. Нажмите, чтобы снова отметить готовым':'Отметить: озвучка закончена и правильная'}"><i>${st==='done'?'✓':st==='again'?'↻':'○'}</i><span>${st==='done'?'Готово':st==='again'?'Снова':'Готово?'}</span></button>`);
+   $('cPhoto').insertAdjacentHTML('beforeend',`<button class="ok-t" type="button" data-k="G" title="${st==='done'?'Снять отметку — снова в работе':st==='again'?'После отметки появились новые правки. Нажмите, чтобы снова отметить готовым':'Отметить: озвучка закончена и правильная'}"><i>${st==='done'?'✓':st==='again'?'↻':'○'}</i><span>${st==='done'?'Готово':st==='again'?'Снова':'Готово?'}</span></button>`);
    $('cPhoto').querySelector('.ok-t').onclick=()=>toggleDone(v.id);
    $('cDoneH').className='hint'+(nf?' fx':'');$('cDoneH').textContent=nf?`Открытых правок: ${nf}${st==='again'?' — появились после отметки':''}`:st==='done'?'Озвучка готова':'Открытых правок нет'}
  }
@@ -798,6 +946,7 @@ function onLines(e){
  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.oc){S.char=d.oc;S.view='char';S.cEdit=false;S.editLine=null;all();scrollTo(0,0);return}
  if(d.addv){openNew(d.addv);return}
+ if(d.rvgo){const l=lineByKey(d.rvgo);if(l?.tm){player.pause();S.playing=null;goRev(l.ep,l.tm[0]+.05)}return}
  if(d.zip){const k=d.k||'mp3zip',id=scripts[`${S.proj}-${d.zip}`]?.[k];if(id){toast('Готовлю архив…');zipOf(id).then(b=>dls.save({filename:`${S.proj}-${d.zip}-${k==='clipzip'?'video':'mp3'}.zip`,data:new Blob([b])})).catch(saveErr)}return}
  const key=d.play||d.dl||d.vid||d.vdl||d.ln;if(!key)return;
  if(d.ln){S.editLine=S.editLine===key?null:key;S.pre=d.dw&&S.editLine?preFor(d.dw,key):null;rr();$('lnSE')?.querySelector('textarea').focus();return}
@@ -1004,6 +1153,141 @@ $('mic').onclick=()=>{
  base=SE.ta.value.trim()?SE.ta.value.trim()+' ':'';
  dict.start().catch(x=>{if((x?.code||x)==='not_granted'){$('mic').hidden=true;$('micH').textContent='Микрофон не разрешён — впишите фразу.'}});
 };
+
+// ===== series flavour =====
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const TH={
+ blackout:{
+  empty:{fix:'Ни света. Ни связи. Ни правок — в этой серии чисто.',rev:'Тишина. Правок пока нет — пауза и «Правка тут».',find:'Темнота. Ничего не нашлось.',chars:'Персонажей пока нет.'},
+  saved:['Принято. Сеть появилась на полсекунды.','Записано. Ровной линией — дальше.','Есть. У Алихана всегда есть план — у нас тоже.','Сигнал пойман.'],
+  done:['Свет дали — ещё один квартал.','Минус одна правка. В городе светлее.','Связь восстановлена.','Аварийная лампа больше не нужна.'],
+  charDone:n=>`${n}: озвучка готова. В окне горит свет.`,
+  allDone:'Весь город со светом — новых правок в серии нет!',
+  load:['Часы деда тикают…','Ищем сеть…','Аварийная лампа мигает…','Сигнал слабый, держим…'],
+  hello:['Через пять минут весь Алматы погаснет. Успеем?','Ни света. Ни связи. Только правки.','Тьма идёт с запада. Мы — с правками.']
+ },
+ popal:{
+  empty:{fix:'Правок нет. Кукуха на месте.',rev:'Пока чисто. Увидишь косяк — пауза и «Правка тут».',find:'Не выпало. Додеп?',chars:'Персонажей пока нет.'},
+  saved:['Правка доставлена. Пять звёзд поставите?','+1 к ауре.','Избранная правка доставлена.','Записано в свиток.'],
+  done:['БОНК! Сковорода Судьбы не промахивается.','+1 сила. Бобик растёт.','Гусь повержен.','Минус баг, плюс аура.'],
+  charDone:n=>`${n}: озвучка готова ★★★★★`,
+  allDone:'Серия зачищена! Король демонов в ярости.',
+  load:['Крутим барабан…','Шавуха в пути…','Курьер летит через измерения…','Небеса грузятся…'],
+  hello:['Это Бобик. Через минуту он попадёт. А правки — нет.','Сила — один. Аура — ноль. Пора качаться.','Эльфийки или дракон? Сначала правки.']
+ }};
+function celebrate(kind){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const d=document.createElement('div');
+ if(S.proj==='blackout'){d.className='fxLight'+(kind==='big'?' big':'')}
+ else{d.className='fxBonk'+(kind==='big'?' big':'');d.innerHTML=kind==='char'?'<b>★★★★★</b>':kind==='big'?'<b>ЗАЧИЩЕНО!</b>':'<b>БОНК!</b>'}
+ document.body.append(d);setTimeout(()=>d.remove(),1400)}
+async function setDone(id){const f=fixes.find(x=>x.id===id);if(!f||!db)return;const to=f.status==='done'?'new':'done';
+ try{await db.doc('fixes/'+id).update({status:to,updated:new Date().toISOString()});
+  if(to==='done'){const left=fixes.filter(x=>x.project===f.project&&x.episode===f.episode&&x.status!=='done'&&x.id!==id).length;
+   if(!left){celebrate('big');toast(TH[f.project].allDone,()=>db.doc('fixes/'+id).update({status:'new'}))}else{celebrate();toast(`${pick(TH[f.project].done)} Осталось: ${left}`,()=>db.doc('fixes/'+id).update({status:'new'}))}}
+  else toast('Правка снова в работе')}catch(x){saveErr(x)}}
+function meterHtml(p){const F=fixes.filter(f=>f.project===p),E=F.filter(f=>f.episode===S.ep),dn=E.filter(f=>f.status==='done').length,tot=E.length,pc=tot?Math.round(dn/tot*100):100;
+ if(p==='blackout'){const tm=new Date().toLocaleTimeString('ru-RU',{timeZone:'Asia/Almaty',hour:'2-digit',minute:'2-digit'}),ok=dn===tot;
+  return `<div class="hud" data-tip="Заряд серии ${S.ep}: внесено ${dn} из ${tot} правок. Когда все внесены — сеть возвращается."><div class="hudT"><span>АЛМАТЫ <b>${tm}</b></span><span class="net${ok?' on':''}">${ok?'СЕТЬ ЕСТЬ':'НЕТ СЕТИ'}</span></div><div class="bat"><i style="width:${pc}%"></i><span>${pc}%</span></div><small>${tot?`Серия ${S.ep}: внесено ${dn} из ${tot}`:`Серия ${S.ep}: правок нет`}</small></div>`}
+ const str=F.filter(f=>f.status==='done').length,hp=chars(p).filter(v=>doneSt(v)==='done').length,au=F.filter(f=>f.audioOk).length+dictW.filter(d=>d.project===p&&d.audioOk).length,xp=str+hp*3+au*2,lv=Math.floor(xp/5)+1;
+ return `<div class="rpg" data-tip="Сила — внесённые правки, Здоровье — персонажи «Готово», Аура — утверждённые записи. Каждые 5 очков — новый уровень."><div class="lv"><span>Бобик</span><b>Ур. ${lv}</b></div><div class="xp"><i style="width:${(xp%5)/5*100}%"></i></div><div class="st"><span>Сила <b>${str}</b></span><span>Здоровье <b>${hp}</b></span><span>Аура <b>${au}</b></span></div></div>`}
+S.quote={};S.hello={};
+function quoteHtml(p){const L=eps(p).flatMap(n=>epLines(p,n)).filter(l=>l.who&&plain(l.text).length>12&&plain(l.text).length<80);if(!L.length)return '';
+ let q=S.quote[p];if(!q||!L.some(l=>`${l.ep}:${l.idx}`===q))q=S.quote[p]=(l=>`${l.ep}:${l.idx}`)(pick(L));const l=L.find(l=>`${l.ep}:${l.idx}`===q);
+ return `<div class="quote"><button class="qt" data-qgo="${q}" data-tip="Открыть эту реплику в серии ${l.ep}">«${esc(plain(l.text))}»<small>— ${esc(l.who)}, серия ${l.ep}</small></button><button class="qn" data-qnew data-tip="Другая цитата">↻</button></div>`}
+$('nav').addEventListener('click',e=>{const g=e.target.closest('[data-qgo]');if(g){e.stopPropagation();const [a,b]=g.dataset.qgo.split(':').map(Number);gotoLine(a,b);return}
+ if(e.target.closest('[data-qnew]')){e.stopPropagation();S.quote[S.proj]=null;renderTop()}
+ if(e.target.closest('[data-keys]'))openKeys()},true);
+function gotoLine(ep,idx){S.view='ep';S.ep=ep;S.editLine=null;$('lq').value='';$('lw').value='';S.cur=`${ep}:${idx}`;loadScript();all();
+ requestAnimationFrame(()=>{const r=document.querySelector(`#epLines .ln[data-k="${ep}:${idx}"]`);if(r){r.scrollIntoView({block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600)}})}
+function goRev(ep,t,id){S.view='rev';S.ep=ep;loadScript();all();const go=()=>{seek(t);if(id){RV.sel=id;rvMap();rvList()}};if(rvV.readyState>=1)go();else rvV.addEventListener('loadedmetadata',go,{once:true});scrollTo(0,0)}
+
+// ===== tooltips =====
+const MOD=/Mac|iP/.test(navigator.platform)?'⌘':'Ctrl';
+const tip=$('tip');let tipT=0,tipEl=null;
+const kbHtml=k=>k?`<span class="kk">${k.split(' или ').map(g=>g.split(' ').map(x=>`<kbd>${esc(x==='Ctrl'?MOD:x)}</kbd>`).join('')).join(' / ')}</span>`:'';
+function tipOf(el){if(el.hasAttribute('title')){el.dataset.tip=el.getAttribute('title');el.removeAttribute('title')}return el.dataset.tip||el.getAttribute('aria-label')||''}
+function showTip(el){if(!el.isConnected||!tipEl)return;const t=tipOf(el),k=el.dataset.k;if(!t&&!k)return;
+ tip.innerHTML=`<span>${esc(t||el.textContent.trim())}</span>${matchMedia('(hover:hover)').matches?kbHtml(k):''}`;tip.style.left='0px';tip.style.top='0px';tip.hidden=false;
+ const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=r.top-h-8;if(y<8)y=r.bottom+8;
+ tip.style.left=x+'px';tip.style.top=y+'px';requestAnimationFrame(()=>tip.classList.add('on'))}
+function hideTip(){clearTimeout(tipT);tipEl=null;tip.classList.remove('on');tip.hidden=true}
+const TIPSEL='[title],[data-tip],[data-k],button[aria-label]';
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=e.target.closest(TIPSEL);if(el===tipEl)return;hideTip();if(!el||el.closest('.rvMk'))return;tipEl=el;tipT=setTimeout(()=>showTip(el),320)});
+document.addEventListener('pointerout',e=>{if(tipEl&&!tipEl.contains(e.relatedTarget))hideTip()});
+document.addEventListener('focusin',e=>{const el=e.target.closest?.(TIPSEL);if(el&&el.matches(':focus-visible')&&!el.closest('.rvMk')){hideTip();tipEl=el;showTip(el)}});
+document.addEventListener('focusout',hideTip);addEventListener('scroll',hideTip,true);document.addEventListener('pointerdown',hideTip);
+
+// ===== shortcuts help =====
+const KEYS=[
+ ['Везде',[['1 2 3 4 5','Вкладки: Серия · Центр правок · Правки · Персонажи · Словарь'],['[ ]','Предыдущая / следующая серия'],['S','ПОПАЛ ⇄ Блэкаут'],[`${MOD} K или /`,'Быстрый поиск: персонажи, реплики, слова, действия'],['?','Эта шпаргалка'],['Esc','Закрыть, отменить, назад'],[`${MOD} Z`,'«Вернуть» последнее действие']]],
+ ['Центр правок',[['Пробел или K','Играть / пауза'],['← →','±1 секунда (с Shift — ±5)'],['J L','−5 / +5 секунд'],[', .','Кадр назад / вперёд'],['↑ ↓','Предыдущая / следующая правка'],['N или Enter','Правка тут'],['D','Рисовать на кадре'],[`${MOD} Z`,'Отменить штрих'],['Enter','Рисунок готов']]],
+ ['Открыта правка',[['1 … 0','Что не так: 1 Ударение · 2 Пауза · 3 Эмоция · 4 Громкость · 5 Темп · 6 Голос · 7 Анимация · 8 Логика · 9 Субтитры · 0 Другое'],['↑ ↓','Выбрать реплику'],['R','Послушать реплику'],[`${MOD} Enter`,'Сохранить'],['Esc','Отмена']]],
+ ['Серия и персонаж',[['↑ ↓ или J K','По репликам'],['Пробел','Слушать реплику'],['E','Исправить'],['V','Видео реплики'],['P','Открыть в Центре правок'],[`${MOD} Enter`,'Сохранить правку'],['← →','Предыдущий / следующий персонаж'],['G','Персонаж: «Готово»']]],
+ ['Правки',[['↑ ↓','По карточкам'],['D','Внесено / вернуть'],['E','Изменить'],['P','Открыть в Центре правок']]]];
+function openKeys(){hideTip();$('keysB').innerHTML=KEYS.map(([h,L])=>`<section><h3>${esc(h)}</h3>${L.map(([k,t])=>`<div class="kr"><span>${k.split(' или ').map(g=>g.split(' ').map(x=>`<kbd>${esc(x)}</kbd>`).join('')).join(' <i>или</i> ')}</span><span>${esc(t)}</span></div>`).join('')}</section>`).join('');$('keys').showModal()}
+$('keys').addEventListener('click',e=>{if(e.target===$('keys')||e.target.closest('[data-x]'))$('keys').close()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-keys]')&&!e.target.closest('#nav'))openKeys()});
+
+// ===== quick search (palette) =====
+let palSel=0,palRes=[];
+function openPal(q=''){hideTip();$('palQ').value=q;palRun();$('pal').showModal();$('palQ').focus()}
+function palItems(q){const p=S.proj,ql=plain(q).toLowerCase().trim(),R=[],has=s=>!ql||String(s).toLowerCase().includes(ql);
+ const add=(g,ico,html,sub,run)=>R.push({g,ico,html,sub,run});
+ const other=p==='popal'?'blackout':'popal';
+ [['Правка тут — в Центре правок','N',()=>{go('rev');setTimeout(()=>rvOpenNew(),60)}],['Скачать .md со всеми правками','',()=>$('mdFix').click()],[`Перейти в ${P[other].t}`,'S',()=>{S.proj=other;if(S.view==='char')S.view='chars';loadScript();all()}],['Горячие клавиши','?',openKeys]].forEach(([t,k,run])=>{if(has(t))add('Действия','⚡',esc(t),k?kbHtml(k):'',run)});
+ NAV.forEach(([v,t],i)=>{if(has(t))add('Вкладки',IC[v],esc(t),kbHtml(String(i+1)),()=>go(v))});
+ eps(p).forEach(n=>{if(has('серия '+n))add('Серии','#',`Серия ${n}`,esc(stageOf(p,n)),()=>{S.ep=n;loadScript();all()})});
+ chars(p).filter(v=>has(v.name)).sort((a,b)=>(a.tier==='minor')-(b.tier==='minor')).slice(0,ql?12:6).forEach(v=>add('Персонажи',`<span class="av">${photo(v)}</span>`,esc(v.name),v.tier==='minor'?'эпизод':'главный',()=>{S.char=v.id;S.cEdit=false;S.view='char';S.editLine=null;all();scrollTo(0,0)}));
+ if(ql.length>=2){const re=new RegExp(ql.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+  buildDict(p).filter(d=>has(d.w)).slice(0,6).forEach(d=>add('Словарь','Аа',hl(d.m),esc(d.src),()=>{go('dict');S.dtab='ok';$('dq').value=d.w;renderDisp();renderDict()}));
+  disputed.filter(d=>d.project===p&&d.status==='open'&&has(d.w)).slice(0,4).forEach(d=>add('Словарь','?',esc(d.w),'спорное',()=>{go('dict');S.dtab='disp';renderDisp();requestAnimationFrame(()=>document.querySelector(`[data-pk="${CSS.escape(d.id)}"]`)?.closest('.item')?.scrollIntoView({block:'center'}))}));
+  eps(p).flatMap(n=>epLines(p,n)).filter(l=>re.test(plain(l.text))||re.test(l.who)).slice(0,40).forEach(l=>{const t=plain(l.text),m=re.exec(t);add('Реплики','“',m?esc(t.slice(0,m.index))+'<mark>'+esc(m[0])+'</mark>'+esc(t.slice(m.index+m[0].length)):esc(t),`${esc(l.who)} · серия ${l.ep}`,()=>gotoLine(l.ep,l.idx))})}
+ return R}
+function palRun(){palRes=palItems($('palQ').value);palSel=0;palDraw()}
+function palDraw(){let g='';$('palL').innerHTML=palRes.length?palRes.map((r,i)=>(r.g!==g?`<div class="pg">${esc(g=r.g)}</div>`:'')+`<button type="button" class="pi${i===palSel?' on':''}" data-pi="${i}"><span class="pico">${r.ico}</span><span class="pt">${r.html}</span><span class="ps">${r.sub}</span></button>`).join(''):`<div class="empty">${esc(TH[S.proj].empty.find)}</div>`;
+ $('palL').querySelector('.pi.on')?.scrollIntoView({block:'nearest'})}
+function palGo(i){const r=palRes[i];if(!r)return;$('pal').close();r.run()}
+$('palQ').addEventListener('input',palRun);
+$('palQ').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();palSel=Math.max(0,Math.min(palRes.length-1,palSel+(e.key==='ArrowDown'?1:-1)));palDraw()}else if(e.key==='Enter'){e.preventDefault();palGo(palSel)}});
+$('palL').addEventListener('click',e=>{const b=e.target.closest('[data-pi]');if(b)palGo(+b.dataset.pi)});
+$('pal').addEventListener('click',e=>{if(e.target===$('pal'))$('pal').close()});
+$('palB')?.addEventListener('click',()=>openPal());
+
+// ===== hotkeys =====
+const typing=e=>e.target.closest?.('input,textarea,select,[contenteditable]');
+function go(v){S.view=v;if(v!=='rev')stopDraw();all();scrollTo(0,0)}
+function stepEp(d){const L=eps(S.proj),i=L.indexOf(S.ep),n=L[i+d];if(n==null){toast(d>0?'Это последняя серия':'Это первая серия');return}S.ep=n;loadScript();all()}
+function escAct(){if(RV.draw){stopDraw();return 1}if(S.view==='rev'&&RV.new){rvCancel();return 1}if(S.view==='rev'&&RV.zone){RV.zone=null;rvMap();rvList();return 1}
+ if(S.editLine){S.editLine=null;rr();return 1}if(S.view==='char'){if(S.cEdit){$('vCancel').click();return 1}$('backChars').click();return 1}if(S.view==='tts'){$('backEp').click();return 1}return 0}
+function saveAct(){if(S.view==='rev'&&RV.new){rvSave();return 1}if(S.editLine&&$('lnSave')){saveLine();return 1}
+ if(S.view==='char'&&S.cEdit){$('cForm').requestSubmit();return 1}if(S.view==='fix'&&$('manual').open){$('save').click();return 1}return 0}
+function rowsOf(){return S.view==='fix'?[...$('fixList').querySelectorAll('.item[data-fid]')]:[...(S.view==='ep'?$('epLines'):$('cLines')).querySelectorAll('.ln[data-k]')]}
+function setCur(r,scroll=true){if(!r)return;const fx=S.view==='fix';if(fx)S.fcur=r.dataset.fid;else S.cur=r.dataset.k;rowsOf().forEach(x=>x.classList.toggle('cur',x===r));if(scroll)r.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function listKey(e){const c=e.code,R=rowsOf();if(!R.length)return 0;const fx=S.view==='fix';let i=R.findIndex(r=>fx?r.dataset.fid===S.fcur:r.dataset.k===S.cur);
+ const dn=c==='ArrowDown'||(!fx&&c==='KeyJ'),up=c==='ArrowUp'||(!fx&&c==='KeyK');
+ if(dn||up){const d=dn?1:-1;i=i<0?(d>0?0:R.length-1):Math.max(0,Math.min(R.length-1,i+d));setCur(R[i]);return 1}
+ if(i<0)return 0;const r=R[i];
+ if(fx){if(c==='KeyD'){r.querySelector('[data-done]')?.click();return 1}if(c==='KeyE'){r.querySelector('[data-edit]')?.click();return 1}if(c==='KeyP'){r.querySelector('[data-rvgo]')?.click();return 1}return 0}
+ if(c==='Space'||(c==='Enter'&&!e.target.closest('button,a,[role=button]'))){r.querySelector('[data-play]:not(:disabled)')?.click();return 1}
+ if(c==='KeyE'){r.querySelector('[data-ln]')?.click();return 1}if(c==='KeyV'){r.querySelector('[data-vid]')?.click();return 1}if(c==='KeyP'){r.querySelector('[data-rvgo]')?.click();return 1}
+ return 0}
+function charKey(e){const c=e.code;if(S.cEdit)return 0;if(c==='ArrowLeft'){$('cSib').querySelector('.pv')?.click();return 1}if(c==='ArrowRight'){$('cSib').querySelector('.nx')?.click();return 1}if(c==='KeyG'){$('cPhoto').querySelector('.ok-t')?.click();return 1}return 0}
+document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing)return;hideTip();const c=e.code,mod=e.ctrlKey||e.metaKey;
+ if($('pal').open||$('keys').open)return;
+ if(mod&&c==='KeyK'){e.preventDefault();openPal();return}
+ if(e.key==='Escape'){if(typing(e)&&!(S.view==='rev'&&RV.new)){e.target.blur();return}if(escAct())e.preventDefault();return}
+ if(mod&&(e.key==='Enter'||c==='NumpadEnter')){if(saveAct())e.preventDefault();return}
+ if(mod&&c==='KeyZ'&&!typing(e)){if(RV.draw){RV.draw.undo();e.preventDefault();return}if(!$('toast').hidden&&undo){e.preventDefault();$('toastB').click()}return}
+ if(typing(e)||mod||e.altKey)return;
+ if((c==='Slash'&&e.shiftKey)||e.key==='?'){e.preventDefault();openKeys();return}
+ if(c==='Slash'){e.preventDefault();openPal();return}
+ if(S.view==='rev'&&revKey(e)){e.preventDefault();return}
+ if(S.view==='char'&&charKey(e)){e.preventDefault();return}
+ if((S.view==='ep'||S.view==='char'||S.view==='fix')&&listKey(e)){e.preventDefault();return}
+ const d=c.match(/^Digit([1-5])$/);if(d){e.preventDefault();go(NAV[d[1]-1][0]);return}
+ if(c==='BracketLeft'||c==='BracketRight'){e.preventDefault();stepEp(c==='BracketRight'?1:-1);return}
+ if(c==='KeyS'){e.preventDefault();$('series').querySelector(`[data-p="${S.proj==='popal'?'blackout':'popal'}"]`).click()}});
+for(const id of ['epLines','cLines'])$(id).addEventListener('click',e=>{const r=e.target.closest('.ln[data-k]');if(r)setCur(r,false)});
+$('fixList').addEventListener('click',e=>{const r=e.target.closest('.item[data-fid]');if(r)setCur(r,false)});
 
 // ===== render & state =====
 function all(){renderTop();renderRev();renderEp();renderFixes();renderChars();renderChar();renderDict();renderDisp();snap()}
