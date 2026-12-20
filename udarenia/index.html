@@ -418,18 +418,20 @@ $('stage').onchange=async()=>{const p=S.proj,n=S.ep;try{await db.doc(`episodes/$
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(P[h]&&h!==S.proj){S.proj=h;loadScript();all()}});
 
 // ===== fixes =====
-function clearEd(){SE.set('');$('tc').value='';$('note').value='';$('aud').value='';audioFile=null;snap()}
+function clearEd(){S.editFix=null;$('save').textContent='Сохранить правку';SE.set('');$('tc').value='';$('note').value='';$('aud').value='';audioFile=null;snap()}
 $('clear').onclick=clearEd;
 $('aud').onchange=e=>audioFile=e.target.files[0]||null;
 $('save').onclick=async()=>{
  const st=$('saveS');st.className='msg';const g=SE.get();
- if(!g.words.length){st.textContent='Отметьте ударение хотя бы в одном слове';st.className='msg err';return}
+ if(!g.words.length&&!$('note').value.trim()){st.textContent='Отметьте ударение или напишите комментарий';st.className='msg err';return}
  if(!db){st.textContent='Хранилище недоступно — нажмите «Копировать».';st.className='msg err';return}
  $('save').disabled=true;st.textContent='Сохраняю…';
  try{
   const o={project:S.proj,episode:S.ep,...g,scene:$('tc').value.trim(),character:$('who').value.trim(),note:$('note').value.trim(),allEpisodes:$('all').checked,status:'new',created:new Date().toISOString()};
   if(audioFile&&assets){try{const a=await assets.upload(audioFile);o.audioId=a.id;o.audioName=audioFile.name}catch(x){toast('Запись не загрузилась: '+(x.message||x.code))}}
-  await db.collection('fixes').doc(nid()).set(o);st.textContent='';toast('Правка сохранена — Claude её видит');clearEd();SE.ta.focus();
+  if(S.editFix&&fixes.some(f=>f.id===S.editFix)){const {project,episode,status,created,...u}=o;await db.doc('fixes/'+S.editFix).update({...u,updated:new Date().toISOString()});toast('Правка обновлена')}
+  else{await db.collection('fixes').doc(nid()).set(o);toast('Правка сохранена — Claude её видит')}
+  st.textContent='';clearEd();SE.ta.focus();
  }catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}
  $('save').disabled=false;
 };
@@ -439,7 +441,7 @@ function fixCard(f){const ch=f.original&&plain(f.marked).trim()!==f.original.tri
   <div style="margin-top:4px">${hl(f.marked)}</div>
   <div class="meta">${[f.character,f.scene,f.allEpisodes?'во всех сериях':'только эта серия',f.note].filter(Boolean).map(esc).join(' · ')}</div>
   ${f.audioId?`<audio controls preload="none" src="/_blob/${encodeURIComponent(f.audioId)}" style="width:100%;margin-top:8px"></audio>`:''}
-  <div class="row" style="margin-top:8px"><button class="b sm" data-done="${esc(f.id)}">${f.status==='done'?'Вернуть в новые':'Внесено'}</button><button class="b sm ghost" data-del="${esc(f.id)}">Удалить</button></div></div>`}
+  <div class="row" style="margin-top:8px"><button class="b sm" data-done="${esc(f.id)}">${f.status==='done'?'Вернуть в новые':'Внесено'}</button><button class="b sm" data-edit="${esc(f.id)}">${I.pen} Изменить</button><button class="b sm ghost" data-del="${esc(f.id)}">Удалить</button></div></div>`}
 function renderFixes(){
  const all=fixes.filter(f=>f.project===S.proj&&f.episode===S.ep),q=$('q').value.trim().toLowerCase();
  $('fixH').textContent=`Правки · серия ${S.ep}`;
@@ -451,7 +453,11 @@ function renderFixes(){
 $('filt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){S.filt=b.dataset.f;renderFixes()}};
 $('q').oninput=renderFixes;
 $('fixList').onclick=async e=>{
- const d=e.target.closest('[data-done]'),x=e.target.closest('[data-del]');
+ const d=e.target.closest('[data-done]'),x=e.target.closest('[data-del]'),ed=e.target.closest('[data-edit]');
+ if(ed){const f=fixes.find(f=>f.id===ed.dataset.edit);if(!f)return;
+  if(f.lineIndex!=null&&lineByKey(`${f.episode}:${f.lineIndex}`)){if(f.status==='done')await db.doc('fixes/'+f.id).update({status:'new'}).catch(()=>{});
+   S.view='ep';S.ep=f.episode;S.editLine=`${f.episode}:${f.lineIndex}`;$('lq').value='';$('lw').value='';all();requestAnimationFrame(()=>$('lnEd')?.scrollIntoView({block:'center'}));return}
+  S.editFix=f.id;$('manual').open=true;SE.set(f.marked);$('who').value=f.character||'';$('tc').value=f.scene||'';$('note').value=f.note||'';$('all').checked=f.allEpisodes!==false;$('save').textContent='Обновить правку';$('manual').scrollIntoView({block:'start'});return}
  try{
   if(d){const f=fixes.find(f=>f.id===d.dataset.done);await db.doc('fixes/'+f.id).update({status:f.status==='done'?'new':'done'})}
   if(x){const f=fixes.find(f=>f.id===x.dataset.del);const {id,...data}=f;await db.doc('fixes/'+id).delete();toast('Правка удалена',()=>db.doc('fixes/'+id).set(data))}
@@ -469,6 +475,7 @@ const epLines=(p,n)=>{const sc=scripts[`${p}-${n}`];return sc?lineSplit(sc.out||
 function linesOf(p,name){return eps(p).flatMap(n=>epLines(p,n).filter(l=>same(l.who,name)))}
 const lineByKey=k=>{const [e,i]=k.split(':').map(Number);return epLines(S.proj,e).find(l=>l.idx===i)};
 const charOf=n=>chars(S.proj).find(v=>same(v.name,n));
+const lineFix=l=>fixes.find(f=>f.project===S.proj&&f.episode===l.ep&&f.lineIndex===l.idx&&f.status!=='done');
 const openFix=l=>fixes.some(f=>f.project===S.proj&&f.episode===l.ep&&f.lineIndex===l.idx&&f.status!=='done');
 function lineRow(l,who){
  const k=`${l.ep}:${l.idx}`,a=Array.isArray(l.m?.a),vd=Array.isArray(l.m?.v),pl=S.playing===k,ed=S.editLine===k,vo=S.vidOpen===k&&vidUrl[k],fx=openFix(l),v=who&&l.who?charOf(l.who):null;
@@ -476,12 +483,12 @@ function lineRow(l,who){
  <div class="t">${who&&l.who?`<button class="who" ${v?`data-oc="${esc(v.id)}"`:`data-addv="${esc(l.who)}"`}><span class="av">${photo(v||{})}</span>${esc(l.who)}</button><br>`:''}${hl(l.text)}${fx?'<span class="pill">правка</span>':''}</div>
  <div class="acts">${vd?`<button class="ib" data-vid="${k}" aria-pressed="${!!vo}" title="Видео" aria-label="Видео">${I.film}</button>`:''}${a&&dls?`<button class="ib" data-dl="${k}" title="Скачать mp3" aria-label="Скачать mp3">${I.dl}</button>`:''}<button class="b sm ed-b" data-ln="${k}" aria-pressed="${ed}" title="Исправить: ударение, текст, пауза, эмоция">${I.pen}<span>${ed?'Закрыть':'Исправить'}</span></button></div>
  ${vo?`<div class="vid"><video controls autoplay playsinline src="${vidUrl[k]}"></video>${dls?`<div class="row"><button class="b sm" data-vdl="${k}">${I.dl} Скачать mp4</button></div>`:''}</div>`:''}
- ${ed?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Что не так — пауза, эмоция, голос, темп</label><textarea id="lnNote" rows="2" style="min-height:64px" placeholder="например: после «Э» пауза полсекунды, злее"></textarea><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">В правки серии ${l.ep}</button>${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`}
+ ${ed?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Что не так — пауза, эмоция, голос, темп</label><textarea id="lnNote" rows="2" style="min-height:64px" placeholder="например: после «Э» пауза полсекунды, злее"></textarea><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">${lineFix(l)?'Обновить правку':'В правки серии '+l.ep}</button>${lineFix(l)?'<button class="b ghost sm" id="lnDel">Удалить правку</button>':''}${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`}
 const dlBtns=n=>{const sc=scripts[`${S.proj}-${n}`];if(!dls||!sc)return '';return (sc.mp3zip?`<button class="b sm" data-zip="${n}">${I.dl} mp3 серии</button>`:'')+(sc.clipzip?`<button class="b sm" data-zip="${n}" data-k="clipzip">${I.dl} видео серии</button>`:'')};
 const drafts={};
 function mountEd(){if(!S.editLine)return;const k=S.editLine,l=lineByKey(k);if(!l||!$('lnSE'))return;
  lineSE=StressEditor($('lnSE'),{text:l.text,label:'Как должно звучать — можно менять и слова',rows:2});lineSE.line=l;
- const d=drafts[k];if(d){lineSE.restore(d.se);$('lnNote').value=d.note}
+ const d=drafts[k],fx=lineFix(l);if(d){lineSE.restore(d.se);$('lnNote').value=d.note}else if(fx){lineSE.set(fx.marked);$('lnNote').value=fx.note||''}
  const keep=()=>{if(S.editLine!==k||!$('lnNote'))return;drafts[k]={se:lineSE.state(),note:$('lnNote').value}};
  $('lnEd').addEventListener('input',keep);$('lnEd').addEventListener('click',()=>setTimeout(keep))}
 function renderEp(){
@@ -561,7 +568,7 @@ function onLines(e){
  if(d.vid){if(S.vidOpen===key){S.vidOpen=null;rr();return}
   t.disabled=true;clipBlob(l).then(b=>{vidUrl[key]??=URL.createObjectURL(b);player.pause();S.playing=null;S.vidOpen=key;rr()}).catch(x=>{toast('Видео не загрузилось: '+(x.message||x));rr()})}
 }
-for(const id of ['cLines','epLines','dispList'])$(id).addEventListener('click',e=>{if(e.target.id==='lnSave')return saveLine();if(e.target.id==='lnAsk')return askClaude(lineSE,$('lnS'));if(e.target.closest('#lnEd'))return;onLines(e)});
+for(const id of ['cLines','epLines','dispList'])$(id).addEventListener('click',e=>{if(e.target.id==='lnSave')return saveLine();if(e.target.id==='lnDel')return delLineFix();if(e.target.id==='lnAsk')return askClaude(lineSE,$('lnS'));if(e.target.closest('#lnEd'))return;onLines(e)});
 const zipCache={},player=new Audio();player.onended=()=>{S.playing=null;rr()};
 let dls=null;
 const zipOf=id=>zipCache[id]??=fetch('/_blob/'+encodeURIComponent(id)).then(r=>{if(!r.ok){delete zipCache[id];throw new Error(r.status)}return r.arrayBuffer()});
@@ -579,13 +586,17 @@ async function saveLine(){
  if(!g.words.length&&!changed&&!note){st.textContent='Отметьте ударение, измените текст или напишите, что не так';st.className='msg err';return}
  if(!db)return;st.textContent='Сохраняю…';st.className='msg';
  try{
-  await db.collection('fixes').doc(nid()).set({project:S.proj,episode:l.ep,...g,original:orig,character:v.name,scene:'',note,allEpisodes:true,status:'new',source:'character',lineIndex:l.idx,created:new Date().toISOString()});
+  const fx=lineFix(l);
+  if(fx)await db.doc('fixes/'+fx.id).update({...g,note,updated:new Date().toISOString()});
+  else await db.collection('fixes').doc(nid()).set({project:S.proj,episode:l.ep,...g,original:orig,character:v.name,scene:'',note,allEpisodes:true,status:'new',source:'character',lineIndex:l.idx,created:new Date().toISOString()});
   const k=`${S.proj}-${l.ep}`,sc=scripts[k];
   if(sc){const repl=src=>{const a=String(src).split('\n');if(a[l.idx]!=null){const m=a[l.idx].match(/^(\s*[^:\n]{1,30}:\s*)/);a[l.idx]=(m?m[1]:'')+g.marked}return a.join('\n')};
    await db.doc('scripts/'+k).set({...sc,text:repl(sc.text).replace(/\u0301/g,''),out:repl(sc.out||sc.text),updated:new Date().toISOString()})}
-  delete drafts[`${l.ep}:${l.idx}`];S.editLine=null;rr();toast(`Правка добавлена в серию ${l.ep}`);
+  delete drafts[`${l.ep}:${l.idx}`];S.editLine=null;rr();toast(fx?'Правка обновлена':`Правка добавлена в серию ${l.ep}`);
  }catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}
 }
+async function delLineFix(){const fx=lineSE&&lineFix(lineSE.line);if(!fx||!db)return;const {id,...data}=fx;
+ try{await db.doc('fixes/'+id).delete();delete drafts[S.editLine];S.editLine=null;rr();toast('Правка удалена',()=>db.doc('fixes/'+id).set(data))}catch(x){toast('Не получилось: '+(x.message||x.code))}}
 $('cEditB').onclick=()=>{S.cEdit=true;renderChar();$('vName').focus()};
 $('vCancel').onclick=()=>{if(S.char==='new'){S.view='chars';all()}else{S.cEdit=false;renderChar()}};
 $('vVoice').addEventListener('input',()=>{const m=elVoices.find(x=>x.name===$('vVoice').value);if(m)$('vVid').value=m.id});
