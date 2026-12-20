@@ -169,6 +169,9 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
 .refs{display:grid;gap:6px;margin-top:10px}.ref{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
 .ref{grid-template-columns:36px minmax(0,1fr) auto}.vd{display:flex;gap:4px}.vd button{width:36px;height:36px;border-radius:50%;border:var(--bw) solid var(--line);background:none;color:var(--mute);font-weight:800;cursor:pointer}
 .vd button[data-v="ok"][aria-pressed=true]{background:#2e9e5b;border-color:#2e9e5b;color:#fff}.vd button[data-v="bad"][aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.vd .fxe{width:auto;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:var(--ink)}.vd .fxe svg{width:14px;height:14px}.vd .fxe[aria-pressed=true]{border-color:var(--acc)}
+.ref>.ed{grid-column:1/-1;margin:4px 0 8px}.ref.open{background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:10px;padding:4px}.more{margin-top:8px}.find{border-color:var(--acc)}#dFind{margin-bottom:14px}
+@media(max-width:820px){.vd .fxe span{display:none}.vd .fxe{padding:0;width:36px;justify-content:center}}
 .ref .ib.play{width:36px;height:36px}.ref .ib.play svg{width:16px;height:16px}.ref mark{background:var(--hl);color:var(--ink);border-radius:3px;padding:0 2px;font-weight:800}
 .dw .acts2{display:flex;gap:6px;flex-wrap:wrap}
 .manual{margin-top:24px}.manual>summary{cursor:pointer;font-weight:800;min-height:28px;display:flex;align-items:center}.manual[open]>summary{margin-bottom:12px}
@@ -301,8 +304,9 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
  <div class="head"><h1>Словарь ударений</h1><button class="b sm" id="copyDict">Копировать проверенные</button></div>
  <div class="filters" id="dtabs" style="margin-bottom:14px"></div>
  <div id="dispBox">
-  <p class="hint" style="margin:0 0 12px">Послушайте каждое место, где звучит слово, и отметьте: ✓ — прозвучало верно, ✗ — ошибка. Нажмите ударную гласную и «В словарь»: ударение закрепится, а места с ✗ уйдут в «Правки» на переозвучку. Если слово везде звучит правильно — «Убрать из списка».</p>
-  <form class="row" id="dNewF" style="margin-bottom:14px"><input id="dNew" placeholder="Своё слово, например: Байконур" style="flex:1 1 220px;width:auto"><button class="b sm" type="submit">Добавить в спорные</button><span class="msg" id="dNewS"></span></form>
+  <p class="hint" style="margin:0 0 12px">Послушайте, как звучит слово. ✓ — верно. ✗ — ошибка: сразу откроется правка с нужным ударением, нажмите «В правки серии» — реплика уйдёт во вкладку «Правки» на переозвучку. «Правка» — написать свою (пауза, эмоция, другое слово). «В словарь» закрепит ударение для будущих серий; «Убрать из списка» — если слово везде звучит верно.</p>
+  <form class="row" id="dNewF" style="margin-bottom:14px"><input id="dNew" placeholder="Найти слово в сериях, например: хаос" autocomplete="off" style="flex:1 1 220px;width:auto"><button class="b sm" type="submit">Добавить в спорные</button><span class="msg" id="dNewS"></span></form>
+  <div class="list" id="dFind" hidden></div>
   <div class="list" id="dispList"></div>
  </div>
  <div class="grid" id="okBox">
@@ -503,12 +507,20 @@ function lineRow(l,who){
  <div class="t">${who&&l.who?`<button class="who" ${v?`data-oc="${esc(v.id)}"`:`data-addv="${esc(l.who)}"`}><span class="av">${photo(v||{})}</span>${esc(l.who)}</button><br>`:''}${hl(l.text)}${fx?'<span class="pill">правка</span>':''}</div>
  <div class="acts">${vd?`<button class="ib" data-vid="${k}" aria-pressed="${!!vo}" title="Видео" aria-label="Видео">${I.film}</button>`:''}${a&&dls?`<button class="ib" data-dl="${k}" title="Скачать mp3" aria-label="Скачать mp3">${I.dl}</button>`:''}<button class="b sm ed-b" data-ln="${k}" aria-pressed="${ed}" title="Исправить: ударение, текст, пауза, эмоция">${I.pen}<span>${ed?'Закрыть':'Исправить'}</span></button></div>
  ${vo?`<div class="vid"><video controls autoplay playsinline src="${vidUrl[k]}"></video>${dls?`<div class="row"><button class="b sm" data-vdl="${k}">${I.dl} Скачать mp4</button></div>`:''}</div>`:''}
- ${ed?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Что не так — пауза, эмоция, голос, темп</label><textarea id="lnNote" rows="2" style="min-height:64px" placeholder="например: после «Э» пауза полсекунды, злее"></textarea><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">${lineFix(l)?'Обновить правку':'В правки серии '+l.ep}</button>${lineFix(l)?'<button class="b ghost sm" id="lnDel">Удалить правку</button>':''}${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`}
+ ${ed?edHtml(l):''}</div>`}
+const edHtml=l=>`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Что не так — пауза, эмоция, голос, темп</label><textarea id="lnNote" rows="2" style="min-height:64px" placeholder="например: после «Э» пауза полсекунды, злее"></textarea><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">${lineFix(l)?'Обновить правку':'В правки серии '+l.ep}</button>${lineFix(l)?'<button class="b ghost sm" id="lnDel">Удалить правку</button>':''}${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`;
+function refRow(l,w,d){const rf=`${l.ep}:${l.idx}`,t=plain(l.text),a=Array.isArray(l.m?.a),pl=S.playing===rf,ed=S.editLine===rf,fx=openFix(l);
+ const f=d?findW(t,w):(i=>i<0?null:[i,w.length])(t.toLowerCase().indexOf(w.toLowerCase()));
+ const tx=!f?esc(t):esc(t.slice(0,f[0]))+'<mark>'+esc(t.slice(f[0],f[0]+f[1]))+'</mark>'+esc(t.slice(f[0]+f[1]));
+ const mk=d?.marks?.[rf];
+ return `<div class="ref${ed?' open':''}"><button class="ib play" data-play="${rf}"${a?'':' disabled'} aria-label="Слушать">${pl?I.stop:I.play}</button><span><span class="meta">Серия ${l.ep} · ${esc(l.who)}:</span> ${tx}${fx?' <span class="pill">в правках</span>':''}</span><span class="vd">${d?`<button data-mk="${esc(d.id)}" data-rf="${rf}" data-v="ok" aria-pressed="${mk==='ok'}" title="Прозвучало верно">✓</button><button data-mk="${esc(d.id)}" data-rf="${rf}" data-v="bad" aria-pressed="${mk==='bad'}" title="Ошибка — откроется правка">✗</button>`:''}<button class="fxe" data-ln="${rf}"${d?` data-dw="${esc(d.id)}"`:''} aria-pressed="${ed}" title="Своя правка для этой реплики — уйдёт во вкладку «Правки» на переозвучку">${I.pen}<span>${ed?'Закрыть':fx?'Правка':'Правка'}</span></button></span>${ed?edHtml(l):''}</div>`}
+const preFor=(dw,rf)=>{const d=disputed.find(x=>x.id===dw),l=lineByKey(rf);if(!d||!l)return null;const sg=parseW(d.sug),k=S.pick[d.id]??sg.i;if(k==null)return null;const t=plain(l.text),f=findW(t,d.w);if(!f)return null;
+ return {key:rf,marked:t.slice(0,f[0])+mark(d.w,k)+t.slice(f[0]+d.w.length),note:`спорное слово: ${mark(d.w,k)}`}};
 const dlBtns=n=>{const sc=scripts[`${S.proj}-${n}`];if(!dls||!sc)return '';return (sc.mp3zip?`<button class="b sm" data-zip="${n}">${I.dl} mp3 серии</button>`:'')+(sc.clipzip?`<button class="b sm" data-zip="${n}" data-k="clipzip">${I.dl} видео серии</button>`:'')};
 const drafts={};
 function mountEd(){if(!S.editLine)return;const k=S.editLine,l=lineByKey(k);if(!l||!$('lnSE'))return;
  lineSE=StressEditor($('lnSE'),{text:l.text,label:'Как должно звучать — можно менять и слова',rows:2});lineSE.line=l;
- const d=drafts[k],fx=lineFix(l);if(d){lineSE.restore(d.se);$('lnNote').value=d.note}else if(fx){lineSE.set(fx.marked);$('lnNote').value=fx.note||''}
+ const d=drafts[k],fx=lineFix(l);if(d){lineSE.restore(d.se);$('lnNote').value=d.note}else if(fx){lineSE.set(fx.marked);$('lnNote').value=fx.note||''}else if(S.pre?.key===k){lineSE.set(S.pre.marked);$('lnNote').value=S.pre.note}
  const keep=()=>{if(S.editLine!==k||!$('lnNote'))return;drafts[k]={se:lineSE.state(),note:$('lnNote').value}};
  $('lnEd').addEventListener('input',keep);$('lnEd').addEventListener('click',()=>setTimeout(keep))}
 function renderEp(){
@@ -593,7 +605,7 @@ function onLines(e){
  if(d.addv){openNew(d.addv);return}
  if(d.zip){const k=d.k||'mp3zip',id=scripts[`${S.proj}-${d.zip}`]?.[k];if(id){toast('Готовлю архив…');zipOf(id).then(b=>dls.save({filename:`${S.proj}-${d.zip}-${k==='clipzip'?'video':'mp3'}.zip`,data:new Blob([b])})).catch(saveErr)}return}
  const key=d.play||d.dl||d.vid||d.vdl||d.ln;if(!key)return;
- if(d.ln){S.editLine=S.editLine===key?null:key;rr();$('lnSE')?.querySelector('textarea').focus();return}
+ if(d.ln){S.editLine=S.editLine===key?null:key;S.pre=d.dw&&S.editLine?preFor(d.dw,key):null;rr();$('lnSE')?.querySelector('textarea').focus();return}
  const l=lineByKey(key);if(!l)return;
  if(d.play){if(S.playing===key){player.pause();S.playing=null;rr();return}
   mp3Of(l).then(u=>{player.src=u;player.play();S.playing=key;rr()}).catch(x=>toast('Не загрузилось: '+(x.message||x)));return}
@@ -602,7 +614,7 @@ function onLines(e){
  if(d.vid){if(S.vidOpen===key){S.vidOpen=null;rr();return}
   t.disabled=true;clipBlob(l).then(b=>{vidUrl[key]??=URL.createObjectURL(b);player.pause();S.playing=null;S.vidOpen=key;rr()}).catch(x=>{toast('Видео не загрузилось: '+(x.message||x));rr()})}
 }
-for(const id of ['cLines','epLines','dispList'])$(id).addEventListener('click',e=>{if(e.target.id==='lnSave')return saveLine();if(e.target.id==='lnDel')return delLineFix();if(e.target.id==='lnAsk')return askClaude(lineSE,$('lnS'));if(e.target.closest('#lnEd'))return;onLines(e)});
+for(const id of ['cLines','epLines','dispList','dFind'])$(id).addEventListener('click',e=>{if(e.target.id==='lnSave')return saveLine();if(e.target.id==='lnDel')return delLineFix();if(e.target.id==='lnAsk')return askClaude(lineSE,$('lnS'));if(e.target.closest('#lnEd'))return;onLines(e)});
 const zipCache={},player=new Audio();player.onended=()=>{S.playing=null;rr()};
 let dls=null;
 const zipOf=id=>zipCache[id]??=fetch('/_blob/'+encodeURIComponent(id)).then(r=>{if(!r.ok){delete zipCache[id];throw new Error(r.status)}return r.arrayBuffer()});
@@ -701,8 +713,16 @@ function buildDict(p){
 }
 S.dtab=null;S.pick={};
 const findW=(t,w)=>{const m=new RegExp('(^|[^\\p{L}])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\p{L}{0,2})(?!\\p{L})','iu').exec(t);return m?[m.index+m[1].length,m[2].length]:null};
+function renderFind(){const q=plain($('dNew').value.trim()),box=$('dFind');
+ if(q.length<2){box.hidden=true;box.innerHTML='';return}
+ const p=S.proj,ql=q.toLowerCase(),L=eps(p).flatMap(n=>epLines(p,n)).filter(l=>plain(l.text).toLowerCase().includes(ql));
+ box.hidden=false;
+ box.innerHTML=`<div class="item dw find"><div class="row sp"><strong>«${esc(q)}» в текстах серий: ${L.length}</strong><span class="meta">▶ послушать · «Правка» — отправить реплику на переозвучку</span></div>${L.length?`<div class="refs">${(S.findAll?L:L.slice(0,5)).map(l=>refRow(l,q,null)).join('')}</div>${L.length>5?`<button class="b ghost sm more" data-fa="1">${S.findAll?'Свернуть':`Показать все ${L.length}`}</button>`:''}`:'<div class="empty">Не найдено</div>'}</div>`;if(S.view==='dict')mountEd()}
+$('dNew').addEventListener('input',()=>{S.findAll=false;renderFind()});
+$('dFind').addEventListener('click',e=>{if(e.target.closest('[data-fa]')){S.findAll=!S.findAll;renderFind()}});
 function renderDisp(){
  if(S.view!=='dict')return;
+ renderFind();
  const p=S.proj,open=disputed.filter(d=>d.project===p&&d.status==='open').sort((a,b)=>(a.refs[0]||'').localeCompare(b.refs[0]||'',undefined,{numeric:true})),nOk=buildDict(p).length;
  const tab=S.dtab||(open.length?'disp':'ok');
  $('dtabs').innerHTML=`<button data-dt="disp" aria-pressed="${tab==='disp'}">Спорные ${open.length}</button><button data-dt="ok" aria-pressed="${tab==='ok'}">Проверенные ${nOk}</button>`;
@@ -713,11 +733,9 @@ function renderDisp(){
  $('dispList').innerHTML=open.map(d=>{
   const sg=parseW(d.sug),k=S.pick[d.id]??sg.i,w=d.w,vs=vow(w);
   const pick=vs.length?[...w].map((c,i)=>VW.includes(c)?`<button class="v${k===i?' on':''}" data-pk="${esc(d.id)}" data-i="${i}" aria-label="ударение на ${esc(c)}">${esc(c)}${k===i?AC:''}</button>`:`<span>${esc(c)}</span>`).join(''):`<span>${esc(w)}</span>`;
-  const refs=d.refs.slice(0,8).map(rf=>{const l=lineByKey(rf);if(!l)return '';const t=plain(l.text),f=findW(t,w),a=Array.isArray(l.m?.a),pl=S.playing===rf;
-   const tx=!f?esc(t):esc(t.slice(0,f[0]))+'<mark>'+esc(t.slice(f[0],f[0]+f[1]))+'</mark>'+esc(t.slice(f[0]+f[1]));
-   const mk=d.marks?.[rf];
-   return `<div class="ref"><button class="ib play" data-play="${rf}"${a?'':' disabled'} aria-label="Слушать">${pl?I.stop:I.play}</button><span><span class="meta">Серия ${l.ep} · ${esc(l.who)}:</span> ${tx}</span><span class="vd"><button data-mk="${esc(d.id)}" data-rf="${rf}" data-v="ok" aria-pressed="${mk==='ok'}" title="Прозвучало верно">✓</button><button data-mk="${esc(d.id)}" data-rf="${rf}" data-v="bad" aria-pressed="${mk==='bad'}" title="Ошибка в озвучке">✗</button></span></div>`}).join('');
-  return `<div class="item dw"><div class="row sp" style="align-items:flex-end"><div class="pick">${pick}</div><div class="acts2"><button class="b pri sm" data-ok="${esc(d.id)}" title="Закрепить это ударение — синтез будет брать его из словаря">В словарь</button><button class="b ghost sm" data-skip="${esc(d.id)}" title="Синтез и так читает правильно — убрать, ничего не закрепляя">Убрать из списка</button></div></div><div class="meta">${esc(d.why)}${d.refs.length>8?` · ещё ${d.refs.length-8}`:''}${d.refs.length?'':' · в текстах серий не найдено'}</div><div class="refs">${refs}</div></div>`}).join('');
+  const all8=S.refAll?.[d.id],refs=(all8?d.refs:d.refs.slice(0,5)).map(rf=>{const l=lineByKey(rf);return l?refRow(l,w,d):''}).join('')+(d.refs.length>5?`<button class="b ghost sm more" data-ra="${esc(d.id)}">${all8?'Свернуть':`Показать все ${d.refs.length}`}</button>`:'');
+  return `<div class="item dw"><div class="row sp" style="align-items:flex-end"><div class="pick">${pick}</div><div class="acts2"><button class="b pri sm" data-ok="${esc(d.id)}" title="Закрепить это ударение — синтез будет брать его из словаря">В словарь</button><button class="b ghost sm" data-skip="${esc(d.id)}" title="Синтез и так читает правильно — убрать, ничего не закрепляя">Убрать из списка</button></div></div><div class="meta">${esc(d.why)} · мест: ${d.refs.length}${d.refs.length?'':' — в текстах серий не найдено'}</div><div class="refs">${refs}</div></div>`}).join('');
+ mountEd();
 }
 $('dNewF').onsubmit=async e=>{e.preventDefault();const raw=$('dNew').value.trim(),st=$('dNewS');st.className='msg';if(!raw||!db)return;
  const r0=parseW(raw.split(/\s+/).length>1?raw:raw),w=raw.includes(' ')?plain(raw):r0.p,lw=w.toLowerCase(),p=S.proj;
@@ -725,12 +743,15 @@ $('dNewF').onsubmit=async e=>{e.preventDefault();const raw=$('dNew').value.trim(
  const refs=eps(p).flatMap(n=>epLines(p,n).filter(l=>findW(plain(l.text),w)).map(l=>`${l.ep}:${l.idx}`));
  const id=`${p}-u${nid()}`;
  try{await db.doc('disputed/'+id).set({project:p,w,sug:r0.i!=null&&!raw.includes(' ')?mark(w,r0.i):w,why:'добавлено вручную',refs,status:'open',created:new Date().toISOString()});
-  $('dNew').value='';S.dtab='disp';toast(refs.length?`«${w}» — найдено мест: ${refs.length}`:`«${w}» добавлено, в текстах серий не найдено`)}catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}};
+  $('dNew').value='';renderFind();S.dtab='disp';toast(refs.length?`«${w}» — найдено мест: ${refs.length}`:`«${w}» добавлено, в текстах серий не найдено`)}catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}};
 $('dtabs').onclick=e=>{const b=e.target.closest('[data-dt]');if(b){S.dtab=b.dataset.dt;renderDisp()}};
 $('dispList').addEventListener('click',async e=>{
  const pk=e.target.closest('[data-pk]');if(pk){S.pick[pk.dataset.pk]=+pk.dataset.i;renderDisp();return}
  const mb=e.target.closest('[data-mk]');if(mb&&db){const d=disputed.find(x=>x.id===mb.dataset.mk),rf=mb.dataset.rf,cur=d?.marks?.[rf];if(!d)return;
-  try{await db.doc('disputed/'+d.id).update({marks:{...(d.marks||{}),[rf]:cur===mb.dataset.v?null:mb.dataset.v}})}catch(x){toast('Не сохранилось: '+(x.message||x.code))}return}
+  const nv=cur===mb.dataset.v?null:mb.dataset.v;
+  if(nv==='bad'&&!openFix(lineByKey(rf)||{})){S.editLine=rf;S.pre=preFor(d.id,rf)}else if(S.editLine===rf&&nv!=='bad')S.editLine=null;
+  try{await db.doc('disputed/'+d.id).update({marks:{...(d.marks||{}),[rf]:nv}})}catch(x){toast('Не сохранилось: '+(x.message||x.code))}rr();return}
+ const ra=e.target.closest('[data-ra]');if(ra){S.refAll={...S.refAll,[ra.dataset.ra]:!S.refAll?.[ra.dataset.ra]};renderDisp();return}
  const ok=e.target.closest('[data-ok]'),sk=e.target.closest('[data-skip]');if(!ok&&!sk||!db)return;
  const d=disputed.find(x=>x.id===(ok||sk).dataset[ok?'ok':'skip']);if(!d)return;
  try{
@@ -739,7 +760,7 @@ $('dispList').addEventListener('click',async e=>{
   if(k==null&&[...d.w].some(c=>VW.includes(c))){toast('Сначала нажмите ударную гласную');return}
   const m=k==null?d.w:mark(d.w,k),did=nid(),now=new Date().toISOString(),fx=[];
   await db.collection('dict').doc(did).set({project:d.project,w:d.w,m,note:(d.why?d.why+' · ':'')+'проверено по озвучке',created:now});
-  for(const [rf,v] of Object.entries(d.marks||{})){if(v!=='bad')continue;const l=lineByKey(rf);if(!l)continue;
+  for(const [rf,v] of Object.entries(d.marks||{})){if(v!=='bad')continue;const l=lineByKey(rf);if(!l||openFix(l))continue;
    const t=plain(l.text),f=findW(t,d.w);if(!f)continue;const ix=f[0],marked=t.slice(0,ix)+m+t.slice(ix+d.w.length),id=nid();
    await db.collection('fixes').doc(id).set({project:d.project,episode:l.ep,phrase:t,marked,original:t,words:k==null?[]:[{w:d.w,i:k,m}],character:l.who||'',scene:'',note:`спорное слово: ${m}`,allEpisodes:true,status:'new',source:'disputed',lineIndex:l.idx,created:now});fx.push(id)}
   await db.doc('disputed/'+d.id).update({status:'done',m});
