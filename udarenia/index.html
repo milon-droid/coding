@@ -478,7 +478,12 @@ function lineRow(l,who){
  ${vo?`<div class="vid"><video controls autoplay playsinline src="${vidUrl[k]}"></video>${dls?`<div class="row"><button class="b sm" data-vdl="${k}">${I.dl} Скачать mp4</button></div>`:''}</div>`:''}
  ${ed?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Комментарий</label><input id="lnNote" placeholder="что не так"><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">В правки серии ${l.ep}</button>${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`}
 const dlBtns=n=>{const sc=scripts[`${S.proj}-${n}`];if(!dls||!sc)return '';return (sc.mp3zip?`<button class="b sm" data-zip="${n}">${I.dl} mp3 серии</button>`:'')+(sc.clipzip?`<button class="b sm" data-zip="${n}" data-k="clipzip">${I.dl} видео серии</button>`:'')};
-function mountEd(){if(!S.editLine)return;const l=lineByKey(S.editLine);if(l&&$('lnSE')){lineSE=StressEditor($('lnSE'),{text:l.text,label:'Как должно звучать — можно менять и слова',rows:2});lineSE.line=l}}
+const drafts={};
+function mountEd(){if(!S.editLine)return;const k=S.editLine,l=lineByKey(k);if(!l||!$('lnSE'))return;
+ lineSE=StressEditor($('lnSE'),{text:l.text,label:'Как должно звучать — можно менять и слова',rows:2});lineSE.line=l;
+ const d=drafts[k];if(d){lineSE.restore(d.se);$('lnNote').value=d.note}
+ const keep=()=>{if(S.editLine!==k||!$('lnNote'))return;drafts[k]={se:lineSE.state(),note:$('lnNote').value}};
+ $('lnEd').addEventListener('input',keep);$('lnEd').addEventListener('click',()=>setTimeout(keep))}
 function renderEp(){
  if(S.view!=='ep')return;
  const L=epLines(S.proj,S.ep),q=$('lq').value.trim().toLowerCase();
@@ -577,7 +582,7 @@ async function saveLine(){
   const k=`${S.proj}-${l.ep}`,sc=scripts[k];
   if(sc){const repl=src=>{const a=String(src).split('\n');if(a[l.idx]!=null){const m=a[l.idx].match(/^(\s*[^:\n]{1,30}:\s*)/);a[l.idx]=(m?m[1]:'')+g.marked}return a.join('\n')};
    await db.doc('scripts/'+k).set({...sc,text:repl(sc.text).replace(/\u0301/g,''),out:repl(sc.out||sc.text),updated:new Date().toISOString()})}
-  S.editLine=null;rr();toast(`Правка добавлена в серию ${l.ep}`);
+  delete drafts[`${l.ep}:${l.idx}`];S.editLine=null;rr();toast(`Правка добавлена в серию ${l.ep}`);
  }catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}
 }
 $('cEditB').onclick=()=>{S.cEdit=true;renderChar();$('vName').focus()};
