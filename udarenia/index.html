@@ -252,6 +252,8 @@ dialog::backdrop{background:rgba(5,6,10,.55);backdrop-filter:blur(3px)}
 .rpg .lv{display:flex;justify-content:space-between;font:700 12px 'Rubik Mono One',Manrope,sans-serif}.rpg .lv b{color:#ffd400}
 .rpg .xp{height:10px;margin:8px 0;border-radius:99px;background:#3a3620;overflow:hidden}.rpg .xp i{display:block;height:100%;background:#ffd400;border-radius:99px;transition:width .6s}
 .rpg .st{display:flex;justify-content:space-between;gap:4px;font-size:11px;color:#d9cf9e}.rpg .st b{color:#fff;font-size:13px}
+.todo{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:4px}.todoH{font:800 11px/1 Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.side .td{min-height:0;padding:7px 8px;gap:8px;align-items:center;color:var(--ink);font-weight:600;font-size:13px;line-height:1.25;border:var(--bw) solid var(--line);background:var(--panel)}.side .td:hover{border-color:var(--acc)}.td b{flex:none;min-width:26px;height:22px;display:grid;place-items:center;border-radius:99px;background:var(--acc);color:var(--acc-ink);font-size:12px}.tdOk{margin:0;font-size:13px;color:var(--ink)}
 .quote{display:flex;gap:4px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .side .quote button{width:auto;min-height:0;padding:6px 8px;font-weight:600;color:var(--ink);font-size:13px;line-height:1.35;display:block}
 .side .quote .qt{flex:1;font-style:italic}.side .quote .qt small{display:block;font-style:normal;color:var(--mute);margin-top:3px;font-size:11px}.side .quote .qn{flex:none;color:var(--mute);font-size:15px}
@@ -308,6 +310,45 @@ body[data-s=popal] .rvF{box-shadow:0 0 0 2px var(--line),5px 5px 0 var(--acc)}
 .rvFoot .pri{min-width:190px}
 .rvLh{margin:18px 0 6px}.rvI.dn{opacity:.6}
 @media(max-width:820px){.rvL{position:static}.rvBox{max-height:62vh}.rv.editing .rvBox{max-height:44vh}.rv.drawing .rvBox{max-height:72vh}#rvB5,#rvF5{display:none}.drawT{flex-wrap:wrap;justify-content:center}.drawT i{display:none}.drawH{white-space:normal;width:86%;text-align:center}.rv.editing .rvAdd{display:none}.rvFoot{bottom:64px}#v-rev .head .hint{display:none}.rvF{scroll-margin-top:66px}.drawT{left:4px;right:4px;bottom:4px;gap:4px}.drawT button{height:34px;min-width:34px;padding:0 6px}}
+
+/* ---- nav: common ---- */
+.side button[data-v]>span:first-of-type{white-space:nowrap}@media(max-width:820px){.side button[data-v]>span:first-of-type{font-size:10.5px;letter-spacing:-.01em}}.side button[data-v]{position:relative;transition:background .15s,color .15s,transform .15s,box-shadow .15s}
+.side .nk{margin-inline-start:auto;font:700 10.5px/1 ui-monospace,Menlo,monospace;font-style:normal;opacity:0;padding:3px 5px;border-radius:5px;border:1px solid currentColor;transition:opacity .15s}
+.side button[data-v]:hover .nk,.side button[aria-current=true] .nk{opacity:.5}.side .n~.nk{margin-inline-start:6px}
+/* ---- nav: Блэкаут — неон в темноте ---- */
+body[data-s=blackout] .side{background:radial-gradient(120% 40% at 0 0,rgba(120,160,220,.07),transparent 60%),linear-gradient(180deg,#0b0d12,#06070a)}
+body[data-s=blackout] .side button[data-v]{color:#76829a;border-radius:8px}
+body[data-s=blackout] .side button[data-v]>span:first-of-type{font:500 15px/1 Oswald,Manrope,sans-serif;text-transform:uppercase;letter-spacing:.07em}
+body[data-s=blackout] .side button[data-v]:hover{color:#e6ebf3;background:rgba(200,228,255,.04);animation:flickT .35s}
+body[data-s=blackout] .side button[data-v]:hover svg{filter:drop-shadow(0 0 5px rgba(200,228,255,.7))}
+body[data-s=blackout] .side button[aria-current=true]{color:#fff;background:linear-gradient(90deg,rgba(255,45,61,.24),rgba(255,45,61,.05) 65%,transparent);box-shadow:inset 0 0 0 1px rgba(255,45,61,.22)}
+body[data-s=blackout] .side button[aria-current=true]::before{content:'';position:absolute;left:-10px;top:9px;bottom:9px;width:3px;border-radius:3px;background:#ff2d3d;box-shadow:0 0 10px #ff2d3d,0 0 26px rgba(255,45,61,.7)}
+body[data-s=blackout] .side button[aria-current=true] svg{color:#ff2d3d;filter:drop-shadow(0 0 6px rgba(255,45,61,.85))}
+body[data-s=blackout] .side .n{box-shadow:0 0 10px rgba(255,45,61,.6)}
+@keyframes flickT{0%{opacity:1}20%{opacity:.55}30%{opacity:1}55%{opacity:.75}70%{opacity:1}}
+/* ---- nav: ПОПАЛ — меню из игры ---- */
+body[data-s=popal] .side{padding-left:16px;background:radial-gradient(circle,rgba(20,18,8,.07) 1.2px,transparent 1.6px) 0 0/12px 12px,var(--bg)}
+body[data-s=popal] .side button[data-v]{color:#141208;font-weight:800;border:2px solid transparent;border-radius:12px;margin-bottom:4px}
+body[data-s=popal] .side button[data-v]:hover{background:#fff;border-color:#141208;box-shadow:3px 3px 0 #141208;transform:translate(-1px,-1px)}
+body[data-s=popal] .side button[aria-current=true]{background:#ffd400;border-color:#141208;box-shadow:4px 4px 0 #ff3b1f;color:#141208}
+body[data-s=popal] .side button[aria-current=true]::before{content:'▶';position:absolute;left:-15px;top:50%;transform:translateY(-50%);font-size:11px;color:#ff3b1f;animation:blinkP 1s steps(2) infinite}
+body[data-s=popal] .side button[aria-current=true] svg{color:#ff3b1f}
+body[data-s=popal] .side .n{border:2px solid #141208;line-height:16px}
+@keyframes blinkP{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.side button::before,.side button:hover{animation:none!important}}
+/* ---- nav: телефон ---- */
+@media(max-width:820px){
+ .side .nk{display:none}
+ body[data-s=popal] .side{padding:0 0 env(safe-area-inset-bottom);background:#ffd400;border-top:2px solid #141208}
+ body[data-s=popal] .side button[data-v]{margin:0;border:0;border-radius:0;box-shadow:none!important;transform:none!important;background:none!important}
+ body[data-s=popal] .side button[aria-current=true]::before{display:none}
+ body[data-s=popal] .side button[data-v] svg{width:38px;height:28px;padding:4px 9px;border-radius:12px;border:2px solid transparent;box-sizing:border-box}
+ body[data-s=popal] .side button[aria-current=true] svg{background:#fff;border-color:#141208;box-shadow:2px 2px 0 #ff3b1f;color:#ff3b1f}
+ body[data-s=blackout] .side{background:#07080b;border-top:1px solid #1d2431;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+ body[data-s=blackout] .side button[data-v]>span:first-of-type{font-size:11px;letter-spacing:.04em}
+ body[data-s=blackout] .side button[aria-current=true]{background:radial-gradient(60% 70% at 50% 0,rgba(255,45,61,.25),transparent 70%);box-shadow:none}
+ body[data-s=blackout] .side button[aria-current=true]::before{left:28%;right:28%;top:0;bottom:auto;width:auto;height:3px}
+}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body data-s="popal">
 
@@ -553,8 +594,8 @@ function renderTop(){
  $('stage').innerHTML=`<option value="">Этап: не указан</option>`+STAGES.map(s=>`<option value="${s}"${stageOf(p,S.ep)===s?' selected':''}>Этап: ${s}</option>`).join('');$('stage').disabled=!db;
  const nNew=fixes.filter(f=>f.project===p&&f.episode===S.ep&&f.status!=='done').length;
  const cur=S.view==='char'?'chars':S.view==='tts'?'ep':S.view,nDisp=disputed.filter(d=>d.project===p&&d.status==='open').length;
- $('nav').innerHTML=NAV.map(([k,t],i)=>`<button data-v="${k}" aria-current="${cur===k}" data-tip="${t}" data-k="${i+1}">${IC[k]}<span>${t}</span>${k==='fix'&&nNew?`<span class="n">${nNew}</span>`:k==='dict'&&nDisp?`<span class="n">${nDisp}</span>`:''}</button>`).join('')+
-  `<div class="stats"><span class="hello">${esc(S.hello[p]??=pick(TH[p].hello))}</span>${meterHtml(p)}<span><b>${fixes.filter(f=>f.project===p&&f.status!=='done').length}</b> новых правок в сериале</span><span><b>${buildDict(p).length}</b> слов в словаре</span><span><b>${chars(p).length}</b> персонажей</span>${quoteHtml(p)}<button class="kbtn kbOnly" data-keys data-k="?" data-tip="Все горячие клавиши">⌨ Горячие клавиши</button></div>`;
+ $('nav').innerHTML=NAV.map(([k,t],i)=>`<button data-v="${k}" aria-current="${cur===k}" data-tip="${t}" data-k="${i+1}">${IC[k]}<span>${t}</span>${k==='fix'&&nNew?`<span class="n">${nNew}</span>`:k==='dict'&&nDisp?`<span class="n">${nDisp}</span>`:''}<i class="nk kbOnly">${i+1}</i></button>`).join('')+
+  `<div class="stats"><span class="hello">${esc(S.hello[p]??=pick(TH[p].hello))}</span>${meterHtml(p)}<span><b>${fixes.filter(f=>f.project===p&&f.status!=='done').length}</b> новых правок в сериале</span><span><b>${buildDict(p).length}</b> слов в словаре</span><span><b>${chars(p).length}</b> персонажей</span>${todoHtml(p)}<button class="kbtn kbOnly" data-keys data-k="?" data-tip="Все горячие клавиши">⌨ Горячие клавиши</button></div>`;
  ['ep','rev','fix','chars','char','tts','dict'].forEach(v=>$('v-'+v).hidden=S.view!==v);
  $('whoList').innerHTML=chars(p).map(v=>`<option value="${esc(v.name)}">`).join('');
  const vep=$('vEp').value;$('vEp').innerHTML=list.map(n=>`<option value="${n}">Серия ${n}</option>`).join('');if(vep)$('vEp').value=vep;
@@ -1189,12 +1230,22 @@ function meterHtml(p){const F=fixes.filter(f=>f.project===p),E=F.filter(f=>f.epi
   return `<div class="hud" data-tip="Заряд серии ${S.ep}: внесено ${dn} из ${tot} правок. Когда все внесены — сеть возвращается."><div class="hudT"><span>АЛМАТЫ <b>${tm}</b></span><span class="net${ok?' on':''}">${ok?'СЕТЬ ЕСТЬ':'НЕТ СЕТИ'}</span></div><div class="bat"><i style="width:${pc}%"></i><span>${pc}%</span></div><small>${tot?`Серия ${S.ep}: внесено ${dn} из ${tot}`:`Серия ${S.ep}: правок нет`}</small></div>`}
  const str=F.filter(f=>f.status==='done').length,hp=chars(p).filter(v=>doneSt(v)==='done').length,au=F.filter(f=>f.audioOk).length+dictW.filter(d=>d.project===p&&d.audioOk).length,xp=str+hp*3+au*2,lv=Math.floor(xp/5)+1;
  return `<div class="rpg" data-tip="Сила — внесённые правки, Здоровье — персонажи «Готово», Аура — утверждённые записи. Каждые 5 очков — новый уровень."><div class="lv"><span>Бобик</span><b>Ур. ${lv}</b></div><div class="xp"><i style="width:${(xp%5)/5*100}%"></i></div><div class="st"><span>Сила <b>${str}</b></span><span>Здоровье <b>${hp}</b></span><span>Аура <b>${au}</b></span></div></div>`}
-S.quote={};S.hello={};
-function quoteHtml(p){const L=eps(p).flatMap(n=>epLines(p,n)).filter(l=>l.who&&plain(l.text).length>12&&plain(l.text).length<80);if(!L.length)return '';
- let q=S.quote[p];if(!q||!L.some(l=>`${l.ep}:${l.idx}`===q))q=S.quote[p]=(l=>`${l.ep}:${l.idx}`)(pick(L));const l=L.find(l=>`${l.ep}:${l.idx}`===q);
- return `<div class="quote"><button class="qt" data-qgo="${q}" data-tip="Открыть эту реплику в серии ${l.ep}">«${esc(plain(l.text))}»<small>— ${esc(l.who)}, серия ${l.ep}</small></button><button class="qn" data-qnew data-tip="Другая цитата">↻</button></div>`}
-$('nav').addEventListener('click',e=>{const g=e.target.closest('[data-qgo]');if(g){e.stopPropagation();const [a,b]=g.dataset.qgo.split(':').map(Number);gotoLine(a,b);return}
- if(e.target.closest('[data-qnew]')){e.stopPropagation();S.quote[S.proj]=null;renderTop()}
+S.hello={};
+function todoHtml(p){const F=fixes.filter(f=>f.project===p),E=F.filter(f=>f.episode===S.ep&&f.status!=='done');
+ const T=[
+  [E.length,`${E.length} ${E.length===1?'новая правка':'новых правок'} в серии ${S.ep}`,'Открыть и внести','fix-new'],
+  [F.filter(f=>f.audioId&&!f.audioOk).length,'записей ждут прослушивания','Послушать и утвердить','fix-rec'],
+  [F.filter(f=>f.status!=='done'&&f.episode!==S.ep).length,'правок в других сериях','Перейти','fix-other'],
+  [disputed.filter(d=>d.project===p&&d.status==='open').length,'спорных слов не проверено','Разобрать в словаре','dict'],
+  [chars(p).filter(v=>v.tier!=='minor'&&!v.voiceId).length,'главных без Voice ID','Вписать голос','chars-vid'],
+  [chars(p).filter(v=>doneSt(v)==='again').length,'персонажей снова в работе','Проверить','chars']].filter(x=>x[0]>0);
+ return `<div class="todo"><div class="todoH">Что дальше</div>${T.length?T.slice(0,4).map(([n,t,h,k])=>`<button class="td" data-todo="${k}" data-tip="${h}"><b>${n}</b><span>${t.replace(/^\d+ /,'')}</span></button>`).join(''):`<p class="tdOk">${esc(TH[p].allDone)}</p>`}</div>`}
+$('nav').addEventListener('click',e=>{const t=e.target.closest('[data-todo]');if(t){e.stopPropagation();const k=t.dataset.todo;
+  if(k==='fix-new'){S.filt='new';go('fix')}
+  else if(k==='fix-rec'){S.filt='all';go('fix');const f=fixes.find(f=>f.project===S.proj&&f.audioId&&!f.audioOk);if(f&&f.episode!==S.ep){S.ep=f.episode;loadScript();all()}requestAnimationFrame(()=>document.querySelector('#fixList .frec:not(.ok)')?.closest('.item')?.scrollIntoView({block:'center'}))}
+  else if(k==='fix-other'){const f=fixes.find(f=>f.project===S.proj&&f.status!=='done'&&f.episode!==S.ep);if(f){S.ep=f.episode;loadScript()}S.filt='new';go('fix')}
+  else if(k==='dict'){S.dtab='disp';go('dict')}
+  else go('chars');return}
  if(e.target.closest('[data-keys]'))openKeys()},true);
 function gotoLine(ep,idx){S.view='ep';S.ep=ep;S.editLine=null;$('lq').value='';$('lw').value='';S.cur=`${ep}:${idx}`;loadScript();all();
  requestAnimationFrame(()=>{const r=document.querySelector(`#epLines .ln[data-k="${ep}:${idx}"]`);if(r){r.scrollIntoView({block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600)}})}
