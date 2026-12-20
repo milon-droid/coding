@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Студия озвучки</title>
-<meta name="claude:search" content="Рабочее приложение озвучки для двух анимационных сериалов: правки ударений голосом или текстом, страницы персонажей с фото, описанием, закреплённым голосом и репликами по сериям, текст серии для синтеза речи и словарь ударений. У каждого сериала своё оформление: жёлтое комиксное и тёмное ночное.">
+<meta name="claude:search" content="Рабочее приложение озвучки для двух анимационных сериалов. Серия открывается списком реплик: у каждой кнопка прослушивания, видеофрагмент, скачивание mp3 и правка ударения прямо в строке. Есть список правок, страницы персонажей с фото и голосом, словарь ударений и текст для синтеза речи. У каждого сериала своё оформление: жёлтое комиксное и тёмное ночное.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Oswald:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -52,8 +52,9 @@ main{padding:20px clamp(16px,2.5vw,32px) 60px;max-width:1200px;width:100%}
  .side .n{position:absolute;top:4px;right:calc(50% - 24px);margin:0}
  .side .stats{display:none}
  main{padding-bottom:100px}
- .top .in{gap:8px}
- .epbar{order:3;flex-basis:100%}
+ .top .in{gap:8px;flex-wrap:nowrap;min-height:56px}
+ .mark{display:none}
+ .series button{padding:0 12px}
 }
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .b{min-height:44px;padding:0 16px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap}
@@ -62,7 +63,7 @@ body[data-s=popal] .b.pri{border-color:var(--line);box-shadow:2px 2px 0 var(--li
 body[data-s=blackout] .b.pri{box-shadow:0 0 16px rgba(255,45,61,.3)}
 .b.ghost{background:transparent;border-color:transparent;color:var(--mute)}
 .b.sm{min-height:36px;font-size:14px;padding:0 12px}
-a.b{text-decoration:none}
+a.b{text-decoration:none}.b svg{width:16px;height:16px;flex:none}
 .b:disabled{opacity:.5;cursor:default}
 label,.lab{display:block;font-weight:700;font-size:13px;margin:12px 0 5px;color:var(--mute)}
 input,textarea,select{width:100%;font-size:16px;padding:10px 12px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--bg);color:var(--ink)}
@@ -108,7 +109,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;color:var(--mute)}
 td.big{font-size:18px;font-weight:800}td b{color:var(--acc)}
-.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:14px}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+@media(max-width:600px){.chars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ch{display:flex;flex-direction:column;text-align:start;padding:0;overflow:hidden;cursor:pointer;background:var(--panel);border:var(--bw) solid var(--line);border-radius:calc(var(--r) + 4px);box-shadow:var(--sh);color:var(--ink)}
 .ch .ph{aspect-ratio:1;width:100%}
 .ch .tx{padding:10px 12px 12px}
@@ -119,23 +121,44 @@ details.minor{margin-top:26px}details.minor>summary{cursor:pointer;list-style:no
 details.minor>summary::-webkit-details-marker{display:none}details.minor>summary::before{content:'▸';transition:transform .15s}details.minor[open]>summary::before{transform:rotate(90deg)}
 details.minor>summary .meta{font:400 14px var(--fb,inherit);opacity:.7}details.minor .chars{margin-top:14px}details.minor .ch .ph{aspect-ratio:4/3}
 .ph .ico{width:58%;height:58%;align-self:center;opacity:.85;color:var(--ink)}body[data-s=blackout] .ph .ico{color:#e8c070}
-.media{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.media audio{height:34px;max-width:100%;flex:1 1 220px}
-.media video{order:9;flex-basis:100%;max-width:min(100%,560px);aspect-ratio:16/9;border-radius:var(--r);border:var(--bw) solid var(--line);background:#000}.media .nomed{font-size:13px;opacity:.6}
 .ph{display:grid;place-items:end center;overflow:hidden;position:relative}
 body[data-s=popal] .ph{background:radial-gradient(circle at 50% 62%,#ffd400 0 52%,transparent 53%),radial-gradient(circle,rgba(20,18,8,.14) 1.6px,transparent 2px) 0 0/10px 10px,light-dark(#fff1a8,#2c2814)}
 body[data-s=blackout] .ph{background:radial-gradient(ellipse at 50% 22%,rgba(200,228,255,.28),transparent 62%),#07090d}
 .ph img{width:92%;height:92%;object-fit:contain;object-position:bottom}
 .ph .ini{font:700 64px var(--fd);align-self:center;opacity:.5}
-.cpage{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:820px){.cpage{grid-template-columns:minmax(0,1fr)}.cpage .ph{max-width:320px}}
+.cpage{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
 .cpage .ph{aspect-ratio:4/5;border-radius:calc(var(--r) + 4px);border:var(--bw) solid var(--line);box-shadow:var(--sh)}
-.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin-top:10px}
+@media(max-width:820px){.cpage{grid-template-columns:96px minmax(0,1fr);gap:14px}.cpage .ph{aspect-ratio:1}.cpage.edit>div:last-child{grid-column:1/-1}}
+.vset{margin-top:12px}.vset summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:700;min-height:36px;display:flex;align-items:center}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin-top:6px}
 .kv span:nth-child(odd){color:var(--mute)}
-.lines .ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
-.lines .ln:last-child{border-bottom:0}
-.lines .t{font-size:17px;overflow-wrap:anywhere}.lines .t b{color:var(--acc)}
-.lines .ed{grid-column:1/-1;background:var(--soft);border-radius:var(--r);padding:12px}
-.epH{display:flex;align-items:center;gap:10px;margin:18px 0 4px}
+.tools{display:flex;gap:8px;margin-bottom:6px}.tools input{flex:1 1 auto}.tools select{flex:0 1 220px}
+@media(max-width:600px){.tools select{flex-basis:140px}#v-ep .head{gap:8px}#v-ep .head .row{gap:6px}#v-ep .head .stage{min-height:36px}}
+.lines{border-top:1px solid var(--line)}
+.ln{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.ln.fx{background:color-mix(in srgb,var(--hl) 60%,transparent)}
+.ln .t{font-size:17px;overflow-wrap:anywhere;line-height:1.4}.ln .t b{color:var(--acc)}
+.ln .t .pill{margin-inline-start:6px;vertical-align:2px}
+.who{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:0;margin-bottom:3px;color:var(--mute);font:800 12px/1 var(--fb,Manrope),sans-serif;letter-spacing:.02em;cursor:pointer;text-transform:uppercase}
+.who:hover{color:var(--ink)}
+.av{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--soft);border:1px solid var(--line)}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;transform:scale(1.5);transform-origin:50% 0}.av .ico{width:70%;height:70%;color:var(--mute)}
+.acts{display:flex;gap:6px;align-items:center}
+.ib{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;border:var(--bw) solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;padding:0}
+.ib svg{width:18px;height:18px}.ib[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ib:disabled{opacity:.3;cursor:default}
+.ib.play{width:44px;height:44px;background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.ib.play svg{width:20px;height:20px}
+.ib.play:disabled{background:transparent;border-color:var(--line);color:var(--mute)}
+body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2px 2px 0 var(--line)}
+.ln .vid,.ln .ed{grid-column:2/-1;margin-top:8px}
+.ln video{display:block;width:min(100%,300px);aspect-ratio:9/16;max-height:60vh;border-radius:var(--r);border:var(--bw) solid var(--line);background:#000}
+.ln .vid .row{margin-top:6px}
+.lines .ed{background:var(--soft);border-radius:var(--r);padding:12px}
+.ed-b span{display:inline}
+@media(max-width:600px){.ln{gap:4px 10px;padding-inline:0}.acts{gap:4px}.acts .ib{width:36px;height:36px}.acts [data-dl]{display:none}.ed-b span{display:none}.ed-b{width:36px;min-height:36px;padding:0;border-radius:50%}.ln .ed,.ln .vid{grid-column:1/-1}}
+.epH{display:flex;align-items:center;gap:10px;margin:22px 0 6px;flex-wrap:wrap}
+.manual{margin-top:24px}.manual>summary{cursor:pointer;font-weight:800;min-height:28px;display:flex;align-items:center}.manual[open]>summary{margin-bottom:12px}
+.head .stage{background:var(--panel);color:var(--ink);border-color:var(--line)}
 .back{margin-bottom:12px}
 .out{white-space:pre-wrap;background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;font-size:16px;line-height:1.65;min-height:100px;overflow-wrap:anywhere}
 .out b{color:var(--acc)}
@@ -155,17 +178,26 @@ body[data-s=blackout] .ph{background:radial-gradient(ellipse at 50% 22%,rgba(200
  <span id="mark"></span>
  <div class="series" id="series"><button data-p="popal" aria-pressed="true">ПОПАЛ</button><button data-p="blackout" aria-pressed="false">Блэкаут</button></div>
  <div class="epbar" id="eps"></div>
- <select class="stage" id="stage" aria-label="Этап серии"></select>
 </div></header>
 
 <div class="shell">
 <nav class="side" id="nav"></nav>
 <main>
 
-<section id="v-fix">
- <div class="head"><h1 id="fixH">Правки</h1></div>
- <div class="grid">
-  <div class="card">
+<section id="v-ep">
+ <div class="head"><h1 id="epH">Серия</h1><div class="row"><select class="stage" id="stage" aria-label="Этап серии"></select><span id="epDl" class="row"></span></div></div>
+ <div class="tools"><input id="lq" type="search" placeholder="Найти реплику" aria-label="Найти реплику"><select id="lw" aria-label="Кто говорит"></select></div>
+ <p class="hint" id="epHint"></p>
+ <div class="lines" id="epLines"></div>
+</section>
+
+<section id="v-fix" hidden>
+ <div class="head"><h1 id="fixH">Правки</h1><button class="b sm" id="copyFix">Копировать новые</button></div>
+ <div class="row sp" style="margin-bottom:10px"><div class="filters" id="filt"></div><input id="q" type="search" placeholder="Поиск" aria-label="Поиск по правкам" style="max-width:260px"></div>
+ <div class="list" id="fixList"></div>
+ <p class="msg" id="dbS"></p>
+ <details class="card manual" id="manual"><summary>Добавить правку вручную или голосом</summary>
+  <div>
    <div class="rec">
     <button class="mic" id="mic" aria-label="Надиктовать фразу" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2Z"/></svg></button>
     <div><strong id="micT">Впишите фразу</strong><p class="hint" id="micH">«+» перед ударной гласной: «зам+ок». Или нажмите слово, затем гласную.</p></div>
@@ -181,13 +213,7 @@ body[data-s=blackout] .ph{background:radial-gradient(ellipse at 50% 22%,rgba(200
    <div id="audBox" hidden><label for="aud">Запись (по желанию)</label><input type="file" id="aud" accept="audio/*,video/*"></div>
    <div class="row" style="margin-top:14px"><button class="b pri" id="save">Сохранить правку</button><button class="b ghost" id="clear">Очистить</button><span class="msg" id="saveS"></span></div>
   </div>
-  <div>
-   <div class="row sp" style="margin-bottom:10px"><div class="filters" id="filt"></div><button class="b sm" id="copyFix">Копировать</button></div>
-   <input id="q" type="search" placeholder="Поиск" aria-label="Поиск по правкам">
-   <div class="list" id="fixList" style="margin-top:10px"></div>
-   <p class="msg" id="dbS"></p>
-  </div>
- </div>
+ </details>
 </section>
 
 <section id="v-chars" hidden>
@@ -198,21 +224,13 @@ body[data-s=blackout] .ph{background:radial-gradient(ellipse at 50% 22%,rgba(200
 <section id="v-char" hidden>
  <button class="b ghost back" id="backChars">← Все персонажи</button>
  <div class="cpage">
-  <div>
-   <div class="ph" id="cPhoto"></div>
-   <div id="photoBox" style="margin-top:10px">
-    <label for="photo" style="margin-top:0">Фото персонажа (лучше PNG без фона)</label>
-    <input type="file" id="photo" accept="image/*">
-    <label class="row" style="color:var(--ink);font-weight:600;font-size:14px"><input type="checkbox" id="cut" checked style="width:20px;height:20px;accent-color:var(--acc)"> Убрать однотонный фон</label>
-    <span class="msg" id="phS"></span>
-   </div>
-  </div>
+  <div class="ph" id="cPhoto"></div>
   <div>
    <div id="cView">
-    <div class="row sp"><h1 id="cName"></h1><button class="b sm" id="cEditB">Изменить карточку</button></div>
+    <div class="row sp"><h1 id="cName"></h1><button class="b sm" id="cEditB">Изменить</button></div>
     <p id="cDesc" style="margin:8px 0 0"></p>
-    <div class="kv" id="cKv"></div>
     <p class="hint" id="cWarn" style="color:var(--acc)"></p>
+    <details class="vset"><summary id="cVoiceS">Голос и настройки</summary><div class="kv" id="cKv"></div></details>
    </div>
    <form id="cForm" class="card" hidden>
     <input type="hidden" id="vId">
@@ -231,19 +249,25 @@ body[data-s=blackout] .ph{background:radial-gradient(ellipse at 50% 22%,rgba(200
      <div><label for="vSim">Similarity</label><input id="vSim" inputmode="decimal" placeholder="0.75"></div>
      <div><label for="vStyle">Style</label><input id="vStyle" inputmode="decimal" placeholder="0"></div>
     </div>
+    <div id="photoBox">
+     <label for="photo">Фото персонажа (лучше PNG без фона)</label>
+     <input type="file" id="photo" accept="image/*">
+     <label class="row" style="color:var(--ink);font-weight:600;font-size:14px"><input type="checkbox" id="cut" checked style="width:20px;height:20px;accent-color:var(--acc)"> Убрать однотонный фон</label>
+     <span class="msg" id="phS"></span>
+    </div>
     <label for="vManner">Манера речи</label><input id="vManner" placeholder="быстро, с хрипотцой">
     <label for="vRef">Эталонная реплика</label><input id="vRef">
     <div class="row" style="margin-top:14px"><button class="b pri" id="vSave" type="submit">Сохранить</button><button class="b ghost" id="vCancel" type="button">Отмена</button><button class="b ghost" id="vDel" type="button" style="margin-inline-start:auto">Удалить персонажа</button></div>
     <span class="msg" id="vS"></span>
    </form>
-   <div class="row sp" style="margin-top:24px"><h2>Реплики по сериям</h2><span class="msg" id="lnCount"></span></div>
-   <div class="lines" id="cLines"></div>
   </div>
  </div>
+ <div class="row sp" style="margin-top:28px"><h2>Реплики</h2><span class="msg" id="lnCount"></span></div>
+ <div class="lines" id="cLines"></div>
 </section>
 
 <section id="v-tts" hidden>
- <div class="head"><h1 id="ttsH">Текст серии</h1><span class="msg" id="scS"></span></div>
+ <div class="head"><h1 id="ttsH">Текст и синтез</h1><span class="msg" id="scS"></span></div>
  <div class="grid">
   <div class="card">
    <p class="hint" style="margin:0 0 8px">Реплики построчно: «ИМЯ: текст». Отсюда реплики попадают на страницы персонажей.</p>
@@ -294,12 +318,17 @@ const MARK={
  blackout:'<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="0" x2="20" y2="9" stroke="#5b6780" stroke-width="2"/><g class="bulb"><circle cx="20" cy="22" r="17" fill="rgba(200,228,255,.18)"/><path d="M20 10c-6 0-10 4-10 10 0 4 2 6 4 8h12c2-2 4-4 4-8 0-6-4-10-10-10z" fill="#e9f4ff"/><path d="M16 22c0-4 8-4 8 0" stroke="#ff2d3d" stroke-width="2" fill="none"/></g><rect x="15" y="29" width="10" height="5" fill="#5b6780"/></svg>'
 };
 const IC={
+ ep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h8"/><path d="M3 5l3 1.5L3 8zM3 11l3 1.5L3 14z" fill="currentColor"/></svg>',
  fix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>',
  chars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 6c1.5 1.5 1.5 4.5 0 6M20 4c2.7 2.7 2.7 7.3 0 10"/></svg>',
  tts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m16 16 2 2 4-4"/></svg>',
  dict:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>'
 };
-const NAV=[['fix','Правки'],['chars','Персонажи'],['tts','Текст серии'],['dict','Словарь']];
+const NAV=[['ep','Серия'],['fix','Правки'],['chars','Персонажи'],['dict','Словарь'],['tts','Синтез']];
+const I={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>',
+ film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
 const VW='аеёиоуыэюяАЕЁИОУЫЭЮЯ',AC='\u0301';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -316,7 +345,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,
 const lineSplit=t=>String(t).split('\n').map((l,idx)=>{const m=l.match(/^\s*([^:\n]{1,30}):\s*(.*)$/);return m?{idx,who:m[1].trim(),text:m[2]}:{idx,who:'',text:l}}).filter(x=>x.text.trim());
 const same=(a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
 
-let S={proj:'popal',ep:1,view:'fix',char:null,filt:'all',out:'',editLine:null,cEdit:false};
+let S={proj:'popal',ep:1,view:'ep',char:null,filt:'all',out:'',editLine:null,cEdit:false};
 let fixes=[],voices=[],extra=[],dictW=[],scripts={},elVoices=[],db=null,assets=null,sample=null,dict=null,listening=false,audioFile=null,undo=null;
 const epDoc=(p,n)=>extra.find(e=>e.project===p&&e.n===n);
 const eps=p=>[...new Set([...P[p].eps,...extra.filter(e=>e.project===p).map(e=>e.n)])].sort((a,b)=>a-b);
@@ -371,7 +400,7 @@ function renderTop(){
  const cur=S.view==='char'?'chars':S.view;
  $('nav').innerHTML=NAV.map(([k,t])=>`<button data-v="${k}" aria-current="${cur===k}">${IC[k]}<span>${t}</span>${k==='fix'&&nNew?`<span class="n">${nNew}</span>`:''}</button>`).join('')+
   `<div class="stats"><span><b>${fixes.filter(f=>f.project===p&&f.status!=='done').length}</b> новых правок в сериале</span><span><b>${buildDict(p).length}</b> слов в словаре</span><span><b>${chars(p).length}</b> персонажей</span></div>`;
- ['fix','chars','char','tts','dict'].forEach(v=>$('v-'+v).hidden=S.view!==v);
+ ['ep','fix','chars','char','tts','dict'].forEach(v=>$('v-'+v).hidden=S.view!==v);
  $('whoList').innerHTML=chars(p).map(v=>`<option value="${esc(v.name)}">`).join('');
  const vep=$('vEp').value;$('vEp').innerHTML=list.map(n=>`<option value="${n}">Серия ${n}</option>`).join('');if(vep)$('vEp').value=vep;
  if(location.hash!=='#'+p)history.replaceState(null,'','#'+p);
@@ -415,7 +444,7 @@ function renderFixes(){
  const c=k=>all.filter(f=>k==='all'||(k==='done')===(f.status==='done')).length;
  $('filt').innerHTML=[['all','Все'],['new','Новые'],['done','Внесены']].map(([k,t])=>`<button data-f="${k}" aria-pressed="${S.filt===k}">${t} ${c(k)}</button>`).join('');
  const L=all.filter(f=>S.filt==='all'||(S.filt==='done')===(f.status==='done')).filter(f=>!q||(f.phrase+' '+f.character+' '+f.note).toLowerCase().includes(q)).sort((a,b)=>(a.status==='done')-(b.status==='done')||b.created.localeCompare(a.created));
- $('fixList').innerHTML=L.length?L.map(fixCard).join(''):`<div class="empty">${all.length?'Ничего не найдено':'В серии '+S.ep+' правок нет'}</div>`;
+ $('fixList').innerHTML=L.length?L.map(fixCard).join(''):`<div class="empty">${all.length?'Ничего не найдено':`В серии ${S.ep} правок нет. Откройте «Серия», послушайте реплику и нажмите «Ударение».`}</div>`;
 }
 $('filt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){S.filt=b.dataset.f;renderFixes()}};
 $('q').oninput=renderFixes;
@@ -434,7 +463,33 @@ const initials=n=>esc(String(n||'?').trim().slice(0,1).toUpperCase());
 const ICONS={mic:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path d="M9 7h2M9 10h2" opacity=".6"/></svg>',
  person:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" opacity=".55"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>'};
 const photo=v=>v?.photoId?`<img src="/_blob/${encodeURIComponent(v.photoId)}" alt="${esc(v.name)}">`:(ICONS[v?.icon]||ICONS.person);
-function linesOf(p,name){const r=[];for(const n of eps(p)){const sc=scripts[`${p}-${n}`];if(!sc)continue;lineSplit(sc.out||sc.text).forEach(l=>{if(same(l.who,name))r.push({ep:n,idx:l.idx,text:l.text,m:sc.media?.[l.idx]||null})})}return r}
+const epLines=(p,n)=>{const sc=scripts[`${p}-${n}`];return sc?lineSplit(sc.out||sc.text).map(l=>({ep:n,idx:l.idx,who:l.who,text:l.text,m:sc.media?.[l.idx]||null})):[]};
+function linesOf(p,name){return eps(p).flatMap(n=>epLines(p,n).filter(l=>same(l.who,name)))}
+const lineByKey=k=>{const [e,i]=k.split(':').map(Number);return epLines(S.proj,e).find(l=>l.idx===i)};
+const charOf=n=>chars(S.proj).find(v=>same(v.name,n));
+const openFix=l=>fixes.some(f=>f.project===S.proj&&f.episode===l.ep&&f.lineIndex===l.idx&&f.status!=='done');
+function lineRow(l,who){
+ const k=`${l.ep}:${l.idx}`,a=Array.isArray(l.m?.a),vd=Array.isArray(l.m?.v),pl=S.playing===k,ed=S.editLine===k,vo=S.vidOpen===k&&vidUrl[k],fx=openFix(l),v=who&&l.who?charOf(l.who):null;
+ return `<div class="ln${fx?' fx':''}"><button class="ib play" data-play="${k}"${a?'':' disabled'} aria-label="${a?(pl?'Стоп':'Слушать'):'Озвучки нет'}" title="${a?(pl?'Стоп':'Слушать'):'Озвучки нет'}">${pl?I.stop:I.play}</button>
+ <div class="t">${who&&l.who?`<button class="who" ${v?`data-oc="${esc(v.id)}"`:`data-addv="${esc(l.who)}"`}><span class="av">${photo(v||{})}</span>${esc(l.who)}</button><br>`:''}${hl(l.text)}${fx?'<span class="pill">правка</span>':''}</div>
+ <div class="acts">${vd?`<button class="ib" data-vid="${k}" aria-pressed="${!!vo}" title="Видео" aria-label="Видео">${I.film}</button>`:''}${a&&dls?`<button class="ib" data-dl="${k}" title="Скачать mp3" aria-label="Скачать mp3">${I.dl}</button>`:''}<button class="b sm ed-b" data-ln="${k}" aria-pressed="${ed}" title="Исправить ударение">${I.pen}<span>${ed?'Закрыть':'Ударение'}</span></button></div>
+ ${vo?`<div class="vid"><video controls autoplay playsinline src="${vidUrl[k]}"></video>${dls?`<div class="row"><button class="b sm" data-vdl="${k}">${I.dl} Скачать mp4</button></div>`:''}</div>`:''}
+ ${ed?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Комментарий</label><input id="lnNote" placeholder="что не так"><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">В правки серии ${l.ep}</button>${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`}
+const dlBtns=n=>{const sc=scripts[`${S.proj}-${n}`];if(!dls||!sc)return '';return (sc.mp3zip?`<button class="b sm" data-zip="${n}">${I.dl} mp3 серии</button>`:'')+(sc.clipzip?`<button class="b sm" data-zip="${n}" data-k="clipzip">${I.dl} видео серии</button>`:'')};
+function mountEd(){if(!S.editLine)return;const l=lineByKey(S.editLine);if(l&&$('lnSE')){lineSE=StressEditor($('lnSE'),{text:l.text,label:'Как должно звучать — можно менять и слова',rows:2});lineSE.line=l}}
+function renderEp(){
+ if(S.view!=='ep')return;
+ const L=epLines(S.proj,S.ep),q=$('lq').value.trim().toLowerCase();
+ $('epH').textContent=`${P[S.proj].t} · серия ${S.ep}`;$('epDl').innerHTML=dlBtns(S.ep);
+ const names=[...new Set(L.map(l=>l.who).filter(Boolean))],w=names.includes($('lw').value)?$('lw').value:'';
+ $('lw').innerHTML=`<option value="">Все</option>`+names.map(n=>`<option${n===w?' selected':''}>${esc(n)}</option>`).join('');
+ const F=L.filter(l=>(!w||l.who===w)&&(!q||(l.who+' '+plain(l.text)).toLowerCase().includes(q)));
+ const na=L.filter(l=>l.m?.a).length;
+ $('epHint').textContent=L.length?`${L.length} реплик · озвучено ${na}${F.length!==L.length?` · показано ${F.length}`:''}. Нажмите ▶, чтобы послушать, и «Ударение», чтобы исправить.`:'';
+ $('epLines').innerHTML=L.length?(F.length?F.map(l=>lineRow(l,true)).join(''):`<div class="empty">Ничего не найдено</div>`):`<div class="empty">Текста серии ${S.ep} пока нет. Вставьте его во вкладке «Синтез» строками «ИМЯ: текст».</div>`;
+ mountEd();
+}
+$('lq').oninput=renderEp;$('lw').onchange=renderEp;
 function scriptNames(p){const s=new Map();for(const n of eps(p)){const sc=scripts[`${p}-${n}`];if(sc)lineSplit(sc.out||sc.text).forEach(l=>{if(l.who&&!s.has(l.who.toLowerCase()))s.set(l.who.toLowerCase(),l.who)})}return [...s.values()]}
 function renderChars(){
  const p=S.proj,L=chars(p).sort((a,b)=>a.firstEp-b.firstEp||a.name.localeCompare(b.name,'ru'));
@@ -464,9 +519,10 @@ function renderChar(){
  const name=v?v.name:(S.newName||'');
  $('cPhoto').innerHTML=photo(v||{name});
  $('photoBox').hidden=!v||!assets;
- $('cView').hidden=S.cEdit;$('cForm').hidden=!S.cEdit;
+ $('cView').hidden=S.cEdit;$('cForm').hidden=!S.cEdit;document.querySelector('.cpage').classList.toggle('edit',!!S.cEdit);
  if(v){
   $('cName').textContent=v.name;$('cDesc').textContent=v.desc||'Описания пока нет — добавьте в карточке.';
+  $('cVoiceS').textContent=v.voice?`Голос: ${v.voice}`:'Голос и настройки';
   $('cKv').innerHTML=[['Впервые',`серия ${v.firstEp}`],['Голос',v.voice],['Voice ID',v.voiceId],['Модель',v.model],['Скорость',v.speed],['Stability',v.stability],['Similarity',v.similarity],['Style',v.style],['Манера',v.manner],['Эталон',v.reference]].filter(r=>r[1]).map(r=>`<span>${r[0]}</span><span>${esc(r[1])}</span>`).join('');
   $('cWarn').textContent=v.voiceId?'':'Нет Voice ID — в следующей серии голос может отличаться.';
  }
@@ -474,33 +530,32 @@ function renderChar(){
  if(!S.cEdit)formFor=null;
  if(!v){$('cLines').innerHTML='<div class="empty">Сохраните карточку — здесь появятся реплики из текстов серий.</div>';$('lnCount').textContent='';return}
  const L=linesOf(S.proj,v.name);$('lnCount').textContent=L.length?`${L.length} реплик`:'';
- if(!L.length){$('cLines').innerHTML=`<div class="empty">Реплик пока нет. Вставьте текст серии во вкладке «Текст серии» строками «${esc(v.name.toUpperCase())}: текст».</div>`;return}
+ if(!L.length){$('cLines').innerHTML=`<div class="empty">Реплик пока нет. Вставьте текст серии во вкладке «Синтез» строками «${esc(v.name.toUpperCase())}: текст».</div>`;return}
  let h='',last=null;
  for(const l of L){
-  if(l.ep!==last){const zi=scripts[`${S.proj}-${l.ep}`]?.mp3zip;const nf=fixes.filter(f=>f.project===S.proj&&f.episode===l.ep&&same(f.character,v.name)&&f.status!=='done').length;h+=`<div class="epH"><h3>Серия ${l.ep}</h3>${zi&&dls?`<button class="b sm" data-zip="${l.ep}">Все mp3 серии</button>`:''}${dls&&scripts[`${S.proj}-${l.ep}`]?.clipzip?`<button class="b sm" data-zip="${l.ep}" data-k="clipzip">Все видео серии</button>`:''}${nf?`<span class="pill">правок: ${nf}</span>`:''}</div>`;last=l.ep}
-  const key=`${l.ep}:${l.idx}`,open=S.editLine===key;
-  const md=l.m?`<div class="media">${l.m.a?`<button class="b sm" data-play="${key}">${S.playing===key?'■ Стоп':'▶ Слушать'}</button>${dls?`<button class="b sm" data-dl="${key}" title="${esc(l.m.a[2])}">mp3</button>`:''}`:'<span class="nomed">озвучки нет в репозитории</span>'}${Array.isArray(l.m.v)?(S.vidOpen===key&&vidUrl[key]?`<video controls autoplay playsinline src="${vidUrl[key]}"></video><button class="b sm" data-vid="${key}">Скрыть видео</button>`:`<button class="b sm" data-vid="${key}">▶ Видео</button>`)+(dls?`<button class="b sm" data-vdl="${key}" title="${esc(l.m.v[2])}">mp4</button>`:''):''}</div>`:'';
-  h+=`<div class="ln"><div class="t">${hl(l.text)}</div><button class="b sm" data-ln="${key}">${open?'Закрыть':'Исправить'}</button>${md}${open?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Комментарий</label><input id="lnNote" placeholder="что не так"><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">В правки серии ${l.ep}</button>${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`;
+  if(l.ep!==last){h+=`<div class="epH"><h3>Серия ${l.ep}</h3>${dlBtns(l.ep)}</div>`;last=l.ep}
+  h+=lineRow(l,false);
  }
- $('cLines').innerHTML=h;
- if(S.editLine){const l=L.find(x=>`${x.ep}:${x.idx}`===S.editLine);if(l){lineSE=StressEditor($('lnSE'),{text:l.text,label:'Как должно звучать — можно менять и слова',rows:2});lineSE.line=l}}
+ $('cLines').innerHTML=h;mountEd();
 }
-$('cLines').onclick=e=>{
- const pb=e.target.closest('[data-play]'),db_=e.target.closest('[data-dl]');
- if(pb||db_){const key=(pb||db_).dataset.play||(pb||db_).dataset.dl,v=voices.find(x=>x.id===S.char),l=linesOf(S.proj,v.name).find(x=>`${x.ep}:${x.idx}`===key);if(!l?.m?.a)return;
-  if(pb&&S.playing===key){player.pause();S.playing=null;renderChar();return}
-  if(db_){mp3Blob(l).then(data=>dls.save({filename:l.m.a[2],data})).catch(saveErr);return}
-  mp3Of(l).then(u=>{player.src=u;player.play();S.playing=key;renderChar()}).catch(x=>toast('Не загрузилось: '+(x.message||x)));return}
- const zb=e.target.closest('[data-zip]');if(zb){const k=zb.dataset.k||'mp3zip',id=scripts[`${S.proj}-${zb.dataset.zip}`]?.[k];if(id)zipOf(id).then(b=>dls.save({filename:`${S.proj}-${zb.dataset.zip}-${k==='clipzip'?'video':'mp3'}.zip`,data:new Blob([b])})).catch(saveErr);return}
- const vb=e.target.closest('[data-vid],[data-vdl]');if(vb){const key=vb.dataset.vid||vb.dataset.vdl,v=voices.find(x=>x.id===S.char),l=linesOf(S.proj,v.name).find(x=>`${x.ep}:${x.idx}`===key);if(!Array.isArray(l?.m?.v))return;
-  if(vb.dataset.vdl){clipBlob(l).then(data=>dls.save({filename:l.m.v[2],data})).catch(saveErr);return}
-  if(S.vidOpen===key){S.vidOpen=null;renderChar();return}
-  vb.textContent='Загружаю…';clipBlob(l).then(b=>{vidUrl[key]??=URL.createObjectURL(b);player.pause();S.playing=null;S.vidOpen=key;renderChar()}).catch(x=>{toast('Видео не загрузилось: '+(x.message||x));renderChar()});return}
- const b=e.target.closest('[data-ln]');if(b){S.editLine=S.editLine===b.dataset.ln?null:b.dataset.ln;renderChar();$('lnSE')?.querySelector('textarea').focus();return}
- if(e.target.id==='lnSave')saveLine();
- if(e.target.id==='lnAsk')askClaude(lineSE,$('lnS'));
-};
-const zipCache={},player=new Audio();player.onended=()=>{S.playing=null;if(S.view==='char')renderChar()};
+const rr=()=>{renderEp();renderChar()};
+function onLines(e){
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.oc){S.char=d.oc;S.view='char';S.cEdit=false;S.editLine=null;all();scrollTo(0,0);return}
+ if(d.addv){openNew(d.addv);return}
+ if(d.zip){const k=d.k||'mp3zip',id=scripts[`${S.proj}-${d.zip}`]?.[k];if(id){toast('Готовлю архив…');zipOf(id).then(b=>dls.save({filename:`${S.proj}-${d.zip}-${k==='clipzip'?'video':'mp3'}.zip`,data:new Blob([b])})).catch(saveErr)}return}
+ const key=d.play||d.dl||d.vid||d.vdl||d.ln;if(!key)return;
+ if(d.ln){S.editLine=S.editLine===key?null:key;rr();$('lnSE')?.querySelector('textarea').focus();return}
+ const l=lineByKey(key);if(!l)return;
+ if(d.play){if(S.playing===key){player.pause();S.playing=null;rr();return}
+  mp3Of(l).then(u=>{player.src=u;player.play();S.playing=key;rr()}).catch(x=>toast('Не загрузилось: '+(x.message||x)));return}
+ if(d.dl){mp3Blob(l).then(data=>dls.save({filename:l.m.a[2],data})).catch(saveErr);return}
+ if(d.vdl){clipBlob(l).then(data=>dls.save({filename:l.m.v[2],data})).catch(saveErr);return}
+ if(d.vid){if(S.vidOpen===key){S.vidOpen=null;rr();return}
+  t.disabled=true;clipBlob(l).then(b=>{vidUrl[key]??=URL.createObjectURL(b);player.pause();S.playing=null;S.vidOpen=key;rr()}).catch(x=>{toast('Видео не загрузилось: '+(x.message||x));rr()})}
+}
+for(const id of ['cLines','epLines'])$(id).addEventListener('click',e=>{if(e.target.id==='lnSave')return saveLine();if(e.target.id==='lnAsk')return askClaude(lineSE,$('lnS'));if(e.target.closest('#lnEd'))return;onLines(e)});
+const zipCache={},player=new Audio();player.onended=()=>{S.playing=null;rr()};
 let dls=null;
 const zipOf=id=>zipCache[id]??=fetch('/_blob/'+encodeURIComponent(id)).then(r=>{if(!r.ok){delete zipCache[id];throw new Error(r.status)}return r.arrayBuffer()});
 async function mp3Blob(l){const id=scripts[`${S.proj}-${l.ep}`]?.mp3zip;if(!id)throw new Error('нет архива');
@@ -511,7 +566,7 @@ async function clipBlob(l){const id=scripts[`${S.proj}-${l.ep}`]?.clipzip;if(!id
 async function mp3Of(l){return URL.createObjectURL(await mp3Blob(l))}
 const saveErr=x=>{if(x?.code==='declined')return;toast(x?.code==='rate_limited'?'Подождите секунду и нажмите ещё раз':x?.code==='host_unavailable'?'Здесь сохранить нельзя — откройте в браузере':'Не сохранилось: '+(x?.message||x))};
 async function saveLine(){
- const v=voices.find(x=>x.id===S.char),l=lineSE.line,g=lineSE.get(),st=$('lnS');
+ const l=lineSE.line,g=lineSE.get(),st=$('lnS'),v=charOf(l.who)||{name:l.who||''};
  const orig=plain(l.text).trim(),changed=plain(g.marked)!==orig;
  if(!g.words.length&&!changed){st.textContent='Отметьте ударение или измените текст';st.className='msg err';return}
  if(!db)return;st.textContent='Сохраняю…';st.className='msg';
@@ -520,7 +575,7 @@ async function saveLine(){
   const k=`${S.proj}-${l.ep}`,sc=scripts[k];
   if(sc){const repl=src=>{const a=String(src).split('\n');if(a[l.idx]!=null){const m=a[l.idx].match(/^(\s*[^:\n]{1,30}:\s*)/);a[l.idx]=(m?m[1]:'')+g.marked}return a.join('\n')};
    await db.doc('scripts/'+k).set({...sc,text:repl(sc.text).replace(/\u0301/g,''),out:repl(sc.out||sc.text),updated:new Date().toISOString()})}
-  S.editLine=null;renderChar();toast(`Правка добавлена в серию ${l.ep}`);
+  S.editLine=null;rr();toast(`Правка добавлена в серию ${l.ep}`);
  }catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}
 }
 $('cEditB').onclick=()=>{S.cEdit=true;renderChar();$('vName').focus()};
@@ -649,7 +704,7 @@ $('mic').onclick=()=>{
 };
 
 // ===== render & state =====
-function all(){renderTop();renderFixes();renderChars();renderChar();renderDict();renderLines();snap()}
+function all(){renderTop();renderEp();renderFixes();renderChars();renderChar();renderDict();renderLines();snap()}
 const F=['tc','who','note','script','fmt','dw','dn','vName','vEp','vDesc','vVoice','vVid','vModel','vSpeed','vStab','vSim','vStyle','vManner','vRef'];
 function snap(){window.claude?.hot?.snapshot?.(()=>({S:{proj:S.proj,ep:S.ep,view:S.view,char:S.char,cEdit:S.cEdit,filt:S.filt,out:S.out,newName:S.newName||''},se:SE.state(),f:Object.fromEntries(F.map(i=>[i,$(i).value])),all:$('all').checked}))}
 document.addEventListener('input',e=>{if(F.includes(e.target.id))snap()});
@@ -671,14 +726,14 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   d.onState(({state})=>{listening=state==='listening';$('mic').classList.toggle('on',listening);$('micT').textContent=listening?'Слушаю… нажмите, чтобы остановить':'Нажмите и скажите фразу'});
  }).catch(()=>{});
  claude.use('sample').then(s=>{if(!s)return;sample=s;$('ask').hidden=false;$('claudeCheck').hidden=false}).catch(()=>{});
- claude.use('downloads').then(d=>{if(d){dls=d;renderChar()}}).catch(()=>{});
- claude.use('assets').then(a=>{if(a){assets=a;$('audBox').hidden=false;renderChar()}}).catch(()=>{});
+ claude.use('downloads').then(d=>{if(d){dls=d;rr()}}).catch(()=>{});
+ claude.use('assets').then(a=>{if(a){assets=a;$('audBox').hidden=false;rr()}}).catch(()=>{});
  db=await claude.use('db').catch(()=>null);
  if(!db){$('dbS').textContent='Хранилище недоступно — войдите в claude.ai.';return}
  renderTop();
  const t=setTimeout(()=>$('dbS').textContent='Данные пока не загрузились — проверьте сеть.',10000);
  const sub=(c,fn,after)=>db.collection(c).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(t);$('dbS').textContent=''}fn(s.docs.map(d=>({...d.data(),id:d.id})));after()},e=>{clearTimeout(t);$('dbS').textContent='Ошибка хранилища: '+e.message});
- const keepEdit=()=>{if(S.view==='char'&&S.editLine&&document.activeElement?.closest?.('#lnEd'))return;renderChar()};
+ const keepEdit=()=>{if(S.editLine&&document.activeElement?.closest?.('#lnEd'))return;rr()};
  sub('fixes',x=>fixes=x.map(f=>({...f,words:Array.isArray(f.words)?f.words.filter(w=>w&&w.w&&w.m).map(w=>({...w,w:String(w.w),m:String(w.m)})):[],phrase:String(f.phrase||''),original:f.original?String(f.original):'',character:String(f.character||''),note:String(f.note||''),marked:String(f.marked||''),created:String(f.created||''),episode:+f.episode})),()=>{renderTop();renderFixes();renderDict();keepEdit()});
  sub('voices',x=>voices=x.map(v=>({...v,name:String(v.name||''),firstEp:+v.firstEp||1})),()=>{renderTop();renderChars();keepEdit();renderLines()});
  sub('episodes',x=>extra=x.filter(e=>P[e.project]&&Number.isFinite(e.n)),renderTop);
