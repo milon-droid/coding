@@ -171,6 +171,18 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
 .vd button[data-v="ok"][aria-pressed=true]{background:#2e9e5b;border-color:#2e9e5b;color:#fff}.vd button[data-v="bad"][aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .vd .fxe{width:auto;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:var(--ink)}.vd .fxe svg{width:14px;height:14px}.vd .fxe[aria-pressed=true]{border-color:var(--acc)}
 .dsnd{display:flex;align-items:center;gap:8px}.dsnd .ib.play{width:36px;height:36px}.dsnd .ib.play svg{width:16px;height:16px}#dictB .frec{margin-top:6px;min-width:240px}#dictB .frec .row{flex-wrap:wrap;gap:6px}
+.rvMap{position:relative;margin:6px 0 18px;padding-bottom:22px;cursor:pointer;user-select:none}.rvTh{display:flex;height:84px;border-radius:10px;overflow:hidden;background:#000}.rvTh canvas{flex:1;min-width:0;height:100%;object-fit:cover}.rvHeat{display:flex;height:10px;margin-top:6px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent)}.rvHeat i{flex:1}
+.rvMk{position:absolute;left:0;right:0;top:85px;height:0}.rvMk button{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid var(--bg,#0b0d12);background:var(--acc);cursor:pointer;padding:0;z-index:2}.rvMk button.d{background:#2f9e5a}.rvMk button.r{background:#e0962a}.rvMk button.on{transform:scale(1.45);box-shadow:0 0 0 3px rgba(255,255,255,.5)}
+.rvMk .tip{display:none;position:absolute;left:50%;top:22px;transform:translateX(-50%);width:240px;background:#f4f5f8;color:#111;border-radius:10px;padding:8px 10px;font:13px/1.35 var(--fb,inherit);text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none}.rvMk button:hover .tip{display:block}.rvMk .tip small{display:block;color:#666}
+.rvHead{position:absolute;top:-4px;width:2px;height:106px;background:#fff;box-shadow:0 0 6px #000;pointer-events:none}.rvTicks{position:absolute;left:0;right:0;bottom:0;height:16px;font-size:11px;color:var(--mute)}.rvTicks span{position:absolute;transform:translateX(-50%)}.rvZone{position:absolute;top:-4px;height:106px;border:2px solid #fff;border-radius:8px;background:rgba(255,255,255,.08);pointer-events:none}
+.rv{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:20px;align-items:start}.rvBox{position:relative;aspect-ratio:9/16;background:#000;border-radius:14px;overflow:hidden}.rvBox video,.rvBox canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.rvBox canvas{cursor:crosshair;touch-action:none}.rvNone{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--mute)}
+.rvSafe{position:absolute;inset:0;pointer-events:none}.rvSafe i,.rvSafe b{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,rgba(255,60,60,.28) 0 8px,rgba(255,60,60,.12) 8px 16px)}.rvSafe i{top:0;height:10%}.rvSafe b{bottom:0;height:22%}.rvSafe::after{content:'';position:absolute;right:0;top:35%;width:14%;height:40%;background:rgba(255,60,60,.2)}
+.rvCtl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.rvCtl select{width:auto}
+.rvF{border:var(--bw) solid var(--acc);border-radius:14px;padding:14px;background:var(--panel);margin-bottom:16px}.rvF h3{margin:0 0 4px;font-size:17px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{padding:5px 12px;border-radius:999px;border:var(--bw) solid var(--line);background:none;color:var(--ink);font:600 13px var(--fb,inherit);cursor:pointer}.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink,#fff)}
+.rvF .frame{display:flex;gap:10px;align-items:center;margin-top:10px}.rvF .frame img{width:72px;border-radius:8px}.drawbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rvI{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}.rvI:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.rvI.near{background:color-mix(in srgb,var(--acc) 12%,transparent)}.rvI .tc{font:700 13px var(--fb,inherit);color:var(--acc)}.rvI img{width:40px;border-radius:6px;margin-left:6px}
+@media(max-width:820px){.rv{grid-template-columns:1fr}.rvBox{max-height:70vh;margin:0 auto}.rvTh{height:56px}.rvMk{top:57px}.rvHead,.rvZone{height:78px}}
+.fxFrame{display:block;max-width:200px;margin-top:8px;border-radius:10px;border:var(--bw) solid var(--line)}
 .frec{margin-top:10px;padding:10px 12px;border:var(--bw) dashed var(--line);border-radius:12px;display:grid;gap:8px;background:none}.frec audio{width:100%}.frec.ok{border-style:solid;border-color:#2f9e5a;background:color-mix(in srgb,#2f9e5a 12%,transparent)}.b.ok{background:#2f9e5a;border-color:#2f9e5a;color:#fff}.recb{margin-top:10px}
 .ref>.ed{grid-column:1/-1;margin:4px 0 8px}.ref.open{background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:10px;padding:4px}.more{margin-top:8px}.find{border-color:var(--acc)}#dFind{margin-bottom:14px}
 @media(max-width:820px){.vd .fxe span{display:none}.vd .fxe{padding:0;width:36px;justify-content:center}}
@@ -217,6 +229,20 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
  <div class="tools"><input id="lq" type="search" placeholder="Найти реплику" aria-label="Найти реплику"><select id="lw" aria-label="Кто говорит"></select></div>
  <p class="hint" id="epHint"></p>
  <div class="lines" id="epLines"></div>
+</section>
+
+<section id="v-rev" hidden>
+ <div class="head"><h1 id="revH">Центр правок</h1><div class="row"><button class="b sm ghost" id="rvUp" title="Заменить видео серии своим файлом (mp4)">Загрузить своё видео</button><input type="file" id="rvUpIn" accept="video/mp4,video/*" hidden></div></div>
+ <p class="hint" id="rvHint">Смотрите серию. Увидели или услышали ошибку — пауза и «Правка тут» (или клик по полосе). Точки на полосе — правки; чем краснее полоса, тем больше там новых правок.</p>
+ <div class="rvMap" id="rvMap"><div class="rvTh" id="rvTh"></div><div class="rvHeat" id="rvHeat"></div><div class="rvMk" id="rvMk"></div><div class="rvHead" id="rvHead"></div><div class="rvTicks" id="rvTicks"></div></div>
+ <div class="rv">
+  <div class="rvL">
+   <div class="rvBox" id="rvBox"><video id="rvV" playsinline preload="auto"></video><canvas id="rvC" hidden></canvas><div class="rvSafe" id="rvSafe" hidden><i></i><b></b></div><div class="rvNone" id="rvNone" hidden>Видео этой серии ещё нет — загрузите mp4 кнопкой «Загрузить своё видео».</div></div>
+   <div class="rvCtl"><button class="ib play" id="rvP" aria-label="Играть"></button><button class="b sm" id="rvPrev" title="Кадр назад (,)">‹ кадр</button><button class="b sm" id="rvNext" title="Кадр вперёд (.)">кадр ›</button><span class="meta" id="rvT">0:00</span><select id="rvSp" aria-label="Скорость"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select><button class="b sm" id="rvSafeB" aria-pressed="false" title="Зоны, которые закрывает интерфейс TikTok и Reels">Безопасные зоны</button></div>
+   <button class="b pri" id="rvAdd" style="width:100%;margin-top:10px">＋ Правка тут</button>
+  </div>
+  <div class="rvR"><div id="rvForm"></div><div id="rvList"></div></div>
+ </div>
 </section>
 
 <section id="v-fix" hidden>
@@ -345,9 +371,10 @@ const IC={
  fix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>',
  chars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 6c1.5 1.5 1.5 4.5 0 6M20 4c2.7 2.7 2.7 7.3 0 10"/></svg>',
  tts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m16 16 2 2 4-4"/></svg>',
+ rev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="m10 7.5 4 2.5-4 2.5z" fill="currentColor"/><path d="M3 20h18"/><circle cx="9" cy="20" r="1.6" fill="currentColor"/><circle cx="15" cy="20" r="1.6" fill="currentColor"/></svg>',
  dict:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>'
 };
-const NAV=[['ep','Серия'],['fix','Правки'],['chars','Персонажи'],['dict','Словарь']];
+const NAV=[['ep','Серия'],['rev','Центр правок'],['fix','Правки'],['chars','Персонажи'],['dict','Словарь']];
 const I={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>',
  film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>',
  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>',
@@ -423,7 +450,7 @@ function renderTop(){
  const cur=S.view==='char'?'chars':S.view==='tts'?'ep':S.view,nDisp=disputed.filter(d=>d.project===p&&d.status==='open').length;
  $('nav').innerHTML=NAV.map(([k,t])=>`<button data-v="${k}" aria-current="${cur===k}">${IC[k]}<span>${t}</span>${k==='fix'&&nNew?`<span class="n">${nNew}</span>`:k==='dict'&&nDisp?`<span class="n">${nDisp}</span>`:''}</button>`).join('')+
   `<div class="stats"><span><b>${fixes.filter(f=>f.project===p&&f.status!=='done').length}</b> новых правок в сериале</span><span><b>${buildDict(p).length}</b> слов в словаре</span><span><b>${chars(p).length}</b> персонажей</span></div>`;
- ['ep','fix','chars','char','tts','dict'].forEach(v=>$('v-'+v).hidden=S.view!==v);
+ ['ep','rev','fix','chars','char','tts','dict'].forEach(v=>$('v-'+v).hidden=S.view!==v);
  $('whoList').innerHTML=chars(p).map(v=>`<option value="${esc(v.name)}">`).join('');
  const vep=$('vEp').value;$('vEp').innerHTML=list.map(n=>`<option value="${n}">Серия ${n}</option>`).join('');if(vep)$('vEp').value=vep;
  if(location.hash!=='#'+p)history.replaceState(null,'','#'+p);
@@ -460,7 +487,8 @@ function fixCard(f){const ch=f.original&&plain(f.marked).trim()!==f.original.tri
   <div class="row sp" style="align-items:flex-start"><span class="w">${f.words.length?f.words.map(w=>hl(w.m)).join(', '):ch?'Новый текст реплики':'Замечание к озвучке'}</span><span class="pill${f.status==='done'?' off':''}">${f.status==='done'?'внесено':'новая'}</span></div>
   ${ch?`<div class="meta"><s>${esc(f.original)}</s></div>`:''}
   <div style="margin-top:4px">${hl(f.marked)}</div>
-  <div class="meta">${[f.character,f.scene,f.allEpisodes?'во всех сериях':'только эта серия',f.note].filter(Boolean).map(esc).join(' · ')}</div>
+  <div class="meta">${[fixT(f)!=null?'⏱ '+tmT(fixT(f)):'',f.character,f.scene,f.cats?.length?f.cats.join(', '):'',f.allEpisodes?'во всех сериях':'только эта серия',f.note].filter(Boolean).map(esc).join(' · ')}</div>
+  ${f.frameId?`<a href="/_blob/${encodeURIComponent(f.frameId)}" target="_blank"><img class="fxFrame" src="/_blob/${encodeURIComponent(f.frameId)}" alt="кадр с пометкой"></a>`:''}
   ${f.audioId?`<div class="frec${f.audioOk?' ok':''}"><div class="row sp"><strong>${f.audioOk?'✓ Запись утверждена':'Ваша запись — послушайте'}</strong><span class="meta">${esc(f.audioName||'')}</span></div><audio controls preload="none" src="/_blob/${encodeURIComponent(f.audioId)}"></audio><div class="row">${f.audioOk?`<button class="b sm" data-aok="${esc(f.id)}">Снять утверждение</button>`:`<button class="b sm ok" data-aok="${esc(f.id)}">✓ Утвердить</button>`}<button class="b sm" data-rec="${esc(f.id)}">Перезаписать</button><button class="b sm ghost" data-adel="${esc(f.id)}">Удалить запись</button></div></div>`:(assets?`<button class="b sm recb" data-rec="${esc(f.id)}">🎙 Загрузить свою запись</button>`:'')}
   <div class="row" style="margin-top:8px"><button class="b sm" data-done="${esc(f.id)}">${f.status==='done'?'Вернуть в новые':'Внесено'}</button><button class="b sm" data-edit="${esc(f.id)}">${I.pen} Изменить</button><button class="b sm ghost" data-del="${esc(f.id)}">Удалить</button></div></div>`}
 function renderFixes(){
@@ -533,7 +561,10 @@ function fixesMd(p){const now=new Date(),F=fixes.filter(f=>f.project===p),eps_=[
    md+=`- **Как было:** ${one(f.original||f.phrase)}\n`;
    md+=`- **Как надо:** ${ch||st?one(f.marked):'текст тот же — см. заметку'}\n`;
    if(f.words?.length)md+=`- **Ударения:** ${f.words.map(w=>w.m).join(', ')}\n`;
+   if(fixT(f)!=null)md+=`- **Время в серии:** ${tmT(fixT(f))}\n`;
+   if(f.cats?.length)md+=`- **Что не так:** ${f.cats.join(', ')}\n`;
    if(f.note)md+=`- **Заметка:** ${one(f.note)}\n`;
+   if(f.frameId)md+=`- **Кадр с пометкой:** \`${T}/Правки/Серия ${n}/${p}${n}-${tmT(fixT(f)??0).replace(':','-')}-${f.id.slice(-4)}.png\` (на сайте — в карточке правки)\n`;
    md+=`- **Текст для ElevenLabs:** \`${one(f.marked||f.original)}\`\n`;
    md+=`- **Исходный mp3:** ${bn?`\`${bn}.mp3\` — сайт: «Серия ${n}» → реплика ${f.lineIndex+1} → ⬇, или архив \`${p}-${n}-mp3.zip\``:'нет (реплика не озвучена)'}\n`;
    if(l?.m?.v)md+=`- **Видео:** \`${l.m.v[2]}\` — 🎞 у реплики или архив \`${p}-${n}-video.zip\`\n`;
@@ -550,13 +581,111 @@ $('mdFix').onclick=async()=>{const p=S.proj,md=fixesMd(p),fn=`${p}-pravki-${new 
  if(!dls){copy(md,$('mdFix'));toast('Скачивание здесь недоступно — текст .md скопирован');return}
  try{await dls.save({filename:fn,data:new Blob([md],{type:'text/markdown'})})}catch(x){if(x?.code==='declined')return;copy(md,$('mdFix'));toast('Не скачалось — текст .md скопирован в буфер')}};
 
+// ===== review center =====
+const rvV=$('rvV'),RV={new:null,zone:null,sel:null,thumbs:{},se:null,draw:null};
+const tmT=t=>{t=Math.max(0,t||0);return `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`};
+const rvKey=()=>`${S.proj}-${S.ep}`;
+const fixT=f=>f.t!=null?+f.t:(f.lineIndex!=null?scripts[`${f.project}-${f.episode}`]?.times?.[f.lineIndex]?.[0]??null:null);
+const rvDur=()=>{const d=rvV.duration;if(isFinite(d)&&d>0)return d;const tm=scripts[rvKey()]?.times||[];const l=tm[tm.length-1];return l?l[0]+l[1]+3:60};
+const rvLines=()=>epLines(S.proj,S.ep).filter(l=>l.tm);
+const nearLine=t=>{const L=rvLines();let b=null;for(const l of L)if(l.tm[0]<=t+0.2)b=l;return b||L[0]||null};
+const rvFixes=()=>fixes.filter(f=>f.project===S.proj&&f.episode===S.ep).map(f=>({f,t:fixT(f)})).filter(x=>x.t!=null).sort((a,b)=>a.t-b.t);
+function rvThumbs(id){if(RV.thumbs[id])return;RV.thumbs[id]=[];const v=document.createElement('video');v.muted=true;v.preload='auto';v.src='/_blob/'+encodeURIComponent(id);
+ v.addEventListener('loadedmetadata',async()=>{const n=16,out=[];for(let i=0;i<n;i++){const t=(i+.5)*v.duration/n;await new Promise(r=>{v.onseeked=r;v.currentTime=t;setTimeout(r,2500)});
+  const c=document.createElement('canvas');c.width=90;c.height=160;try{c.getContext('2d').drawImage(v,0,0,90,160);out.push(c.toDataURL('image/jpeg',.6))}catch{out.push('')}}
+  RV.thumbs[id]=out;if(S.view==='rev')rvMap()},{once:true})}
+function renderRev(){if(S.view!=='rev')return;
+ const sc=scripts[rvKey()],id=sc?.epvideo||'';$('revH').textContent=`Центр правок · ${P[S.proj].t} · серия ${S.ep}`;
+ $('rvUp').hidden=!assets;$('rvNone').hidden=!!id;rvV.hidden=!id;
+ if(rvV.dataset.id!==id){rvV.dataset.id=id;if(id){rvV.src='/_blob/'+encodeURIComponent(id);if(!sc.thumbs)rvThumbs(id)}else rvV.removeAttribute('src');RV.new=null;RV.zone=null;RV.sel=null;stopDraw()}
+ rvMap();rvForm();rvList();rvTick()}
+function rvMap(){const D=rvDur(),sc=scripts[rvKey()],id=sc?.epvideo,th=RV.thumbs[id]||[],X=[...rvFixes()];
+ $('rvTh').innerHTML=sc?.thumbs?Array.from({length:16},(_,i)=>`<span style="flex:1;min-width:0;background:url('/_blob/${encodeURIComponent(sc.thumbs)}') ${(i/15*100).toFixed(3)}% 50%/1600% 100% no-repeat"></span>`).join(''):th.length?th.map(u=>u?`<img src="${u}" alt="" style="flex:1;min-width:0;height:100%;object-fit:cover">`:'<span style="flex:1"></span>').join(''):'';
+ const B=24,bins=Array(B).fill(0);X.forEach(({f,t})=>{if(f.status!=='done')bins[Math.min(B-1,Math.floor(t/D*B))]++});
+ $('rvHeat').innerHTML=bins.map((b,i)=>`<i data-z="${i}" style="background:rgba(255,51,71,${Math.min(1,b*.34).toFixed(2)})" title="${tmT(i*D/B)}–${tmT((i+1)*D/B)}: новых правок ${b}"></i>`).join('');
+ $('rvMk').innerHTML=X.map(({f,t})=>{const c=f.status==='done'?'d':f.audioId&&!f.audioOk?'r':'';const txt=plain(f.marked||f.original||'');
+  return `<button class="${c}${RV.sel===f.id?' on':''}" data-rf="${esc(f.id)}" style="left:${(t/D*100).toFixed(2)}%" aria-label="Правка ${tmT(t)}"><span class="tip"><small>${tmT(t)} · ${esc(f.character||'')} · ${f.status==='done'?'внесена':'новая'}</small><b>${esc(txt.slice(0,80))}</b>${f.cats?.length?`<br>${esc(f.cats.join(', '))}`:''}${f.note?`<br>${esc(f.note.slice(0,90))}`:''}${f.frameId?'<br>🖼 кадр с пометкой':''}</span></button>`}).join('');
+ $('rvTicks').innerHTML=Array.from({length:Math.floor(D/30)+1},(_,i)=>`<span style="left:${(i*30/D*100).toFixed(2)}%">${tmT(i*30)}</span>`).join('');
+ document.querySelector('.rvZone')?.remove();if(RV.zone){const z=document.createElement('div');z.className='rvZone';z.style.left=(RV.zone[0]/D*100)+'%';z.style.width=((RV.zone[1]-RV.zone[0])/D*100)+'%';$('rvMap').append(z)}}
+let rvNear=null;
+function rvTick(){const t=rvV.currentTime||0,D=rvDur();$('rvHead').style.left=(t/D*100)+'%';$('rvT').textContent=`${tmT(t)} / ${tmT(D)}`;$('rvP').innerHTML=rvV.paused?I.play:I.stop;
+ const n=nearLine(t),k=n?n.idx:null;if(k!==rvNear){rvNear=k;document.querySelectorAll('.rvI').forEach(e=>e.classList.toggle('near',e.dataset.li===String(k)))}}
+rvV.addEventListener('timeupdate',rvTick);rvV.addEventListener('play',()=>{stopDraw();rvTick();(function f(){if(!rvV.paused&&S.view==='rev'){rvTick();requestAnimationFrame(f)}})()});rvV.addEventListener('pause',rvTick);rvV.addEventListener('loadedmetadata',()=>{rvMap();rvTick()});
+$('rvP').onclick=()=>rvV.paused?rvV.play():rvV.pause();
+$('rvPrev').onclick=()=>{rvV.pause();rvV.currentTime=Math.max(0,rvV.currentTime-1/30)};$('rvNext').onclick=()=>{rvV.pause();rvV.currentTime=Math.min(rvDur(),rvV.currentTime+1/30)};
+$('rvSp').onchange=e=>rvV.playbackRate=+e.target.value;
+$('rvSafeB').onclick=e=>{const on=$('rvSafe').hidden;$('rvSafe').hidden=!on;e.target.setAttribute('aria-pressed',on)};
+const seek=t=>{rvV.currentTime=Math.max(0,Math.min(rvDur()-.05,t));rvTick()};
+$('rvMap').onclick=e=>{const mk=e.target.closest('[data-rf]');const D=rvDur();
+ if(mk){const x=rvFixes().find(x=>x.f.id===mk.dataset.rf);if(!x)return;rvV.pause();seek(x.t);RV.sel=x.f.id;RV.zone=null;rvMap();rvList();document.querySelector(`.rvI[data-f="${CSS.escape(x.f.id)}"]`)?.scrollIntoView({block:'nearest'});return}
+ const z=e.target.closest('[data-z]');if(z){const i=+z.dataset.z,B=24;const a=i*D/B,b=(i+1)*D/B;RV.zone=RV.zone&&RV.zone[0]===a?null:[a,b];rvV.pause();seek(a);rvMap();rvList();return}
+ const r=$('rvTh').getBoundingClientRect();if(e.clientY>r.bottom+2)return;const t=(e.clientX-r.left)/r.width*D;rvV.pause();seek(t);rvOpenNew()};
+$('rvAdd').onclick=()=>{rvV.pause();rvOpenNew()};
+function rvOpenNew(){const t=rvV.currentTime||0,l=nearLine(t);RV.new={t,li:l?l.idx:null,cats:[],note:'',frame:null,frameUrl:'',audio:null,audioUrl:''};RV.sel=null;rvForm(true);$('rvForm').scrollIntoView({block:'nearest'})}
+const CATS=['Ударение','Пауза','Эмоция','Громкость','Темп','Не тот голос','Анимация','Логика','Субтитры','Другое'];
+function rvForm(rebuild){const n=RV.new,box=$('rvForm');if(!n){box.innerHTML='';RV.se=null;return}
+ if(!rebuild&&box.firstChild)return;
+ const L=rvLines(),l=L.find(x=>x.idx===n.li),pos=l?L.indexOf(l):-1;
+ box.innerHTML=`<div class="rvF"><div class="row sp"><h3>Новая правка на ${tmT(n.t)}</h3><button class="b sm ghost" id="rvX">Отмена</button></div>
+  ${l?`<div class="row" style="gap:6px;margin:4px 0 8px"><button class="b sm" id="rvLp"${pos<=0?' disabled':''}>‹</button><span class="meta">Реплика ${l.idx+1} · ${esc(l.who)} · ${tmT(l.tm[0])}</span><button class="b sm" id="rvLn"${pos>=L.length-1?' disabled':''}>›</button><button class="b sm ghost" id="rvLpl">▶ послушать реплику</button></div><div id="rvSE"></div>`:'<p class="meta">Реплик рядом нет — правка будет по времени.</p>'}
+  <div class="chips" id="rvCats">${CATS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${n.cats.includes(c)}">${c}</button>`).join('')}</div>
+  <textarea id="rvNote" rows="2" placeholder="Что не так — коротко (необязательно, если отметили ударение или нарисовали)">${esc(n.note)}</textarea>
+  <div class="frame" id="rvFr">${n.frameUrl?`<img src="${n.frameUrl}" alt="кадр"><button class="b sm" id="rvDraw">✏ Перерисовать</button><button class="b sm ghost" id="rvFrX">Убрать кадр</button>`:`<button class="b sm" id="rvDraw">✏ Рисовать на кадре</button>`}</div>
+  <div class="drawbar" id="rvDB" hidden><span class="meta">Рисуйте прямо на видео слева</span><button class="b sm pri" id="rvDOk">Готово</button><button class="b sm" id="rvDClr">Стереть</button><button class="b sm ghost" id="rvDNo">Отмена</button></div>
+  <div class="frame">${n.audioUrl?`<audio controls src="${n.audioUrl}" style="flex:1"></audio><button class="b sm ghost" id="rvAuX">Убрать</button>`:(assets?`<button class="b sm" id="rvAu">🎙 Загрузить запись «как правильно»</button>`:'')}<input type="file" id="rvAuIn" accept="audio/*" capture hidden></div>
+  <div class="row" style="margin-top:12px"><button class="b pri" id="rvSave">В правки серии ${S.ep}</button><span class="msg" id="rvS"></span></div></div>`;
+ if(l){RV.se=StressEditor($('rvSE'),{text:l.text,label:'Нажмите слово с ошибкой и правильную ударную гласную — или поправьте текст',rows:2});if(n.se)RV.se.restore(n.se)}else RV.se=null}
+$('rvForm').addEventListener('input',e=>{if(!RV.new)return;if(e.target.id==='rvNote')RV.new.note=e.target.value;if(RV.se)RV.new.se=RV.se.state()});
+$('rvForm').addEventListener('click',e=>{const n=RV.new;if(!n)return;const id=e.target.closest('button')?.id;if(RV.se)setTimeout(()=>{if(RV.new&&RV.se)RV.new.se=RV.se.state()});
+ const c=e.target.closest('[data-c]');if(c){const k=c.dataset.c;n.cats=n.cats.includes(k)?n.cats.filter(x=>x!==k):[...n.cats,k];c.setAttribute('aria-pressed',n.cats.includes(k));return}
+ if(id==='rvX'){stopDraw();RV.new=null;rvForm();return}
+ if(id==='rvLp'||id==='rvLn'){const L=rvLines(),i=L.findIndex(x=>x.idx===n.li),j=i+(id==='rvLn'?1:-1);if(L[j]){n.li=L[j].idx;n.se=null;rvForm(true)}return}
+ if(id==='rvLpl'){const l=rvLines().find(x=>x.idx===n.li);if(l){seek(l.tm[0]);rvV.play();setTimeout(()=>{if(rvV.currentTime>=l.tm[0]+l.tm[1]-.05)rvV.pause()},(l.tm[1]+.3)*1000/(rvV.playbackRate||1))}return}
+ if(id==='rvDraw'){startDraw();return}
+ if(id==='rvFrX'){n.frame=null;n.frameUrl='';rvForm(true);return}
+ if(id==='rvDOk'){$('rvC').toBlob(b=>{n.frame=b;n.frameUrl=URL.createObjectURL(b);stopDraw();rvForm(true)},'image/png');return}
+ if(id==='rvDClr'){if(RV.draw)RV.draw.reset();return}
+ if(id==='rvDNo'){stopDraw();return}
+ if(id==='rvAu'){$('rvAuIn').click();return}
+ if(id==='rvAuX'){n.audio=null;n.audioUrl='';rvForm(true);return}
+ if(id==='rvSave')rvSave()});
+$('rvForm').addEventListener('change',e=>{if(e.target.id!=='rvAuIn'||!RV.new)return;const f=e.target.files[0];if(!f)return;RV.new.audio=f;RV.new.audioUrl=URL.createObjectURL(f);rvForm(true)});
+function startDraw(){rvV.pause();const c=$('rvC'),v=rvV;if(!v.videoWidth){toast('Видео ещё грузится');return}c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');
+ const reset=()=>{x.drawImage(v,0,0,c.width,c.height)};reset();x.strokeStyle='#ff2d3d';x.lineWidth=Math.max(4,c.width/90);x.lineCap='round';x.lineJoin='round';
+ let dn=false;const pt=e=>{const r=c.getBoundingClientRect(),sc=Math.min(r.width/c.width,r.height/c.height),ox=(r.width-c.width*sc)/2,oy=(r.height-c.height*sc)/2;return[(e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc]};
+ c.onpointerdown=e=>{dn=true;c.setPointerCapture(e.pointerId);const [a,b]=pt(e);x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b+.1);x.stroke()};
+ c.onpointermove=e=>{if(!dn)return;const [a,b]=pt(e);x.lineTo(a,b);x.stroke()};c.onpointerup=c.onpointercancel=()=>{dn=false};
+ RV.draw={reset};c.hidden=false;$('rvDB')&&($('rvDB').hidden=false);try{c.toDataURL()}catch{toast('Этот кадр нельзя сохранить картинкой');stopDraw()}}
+function stopDraw(){RV.draw=null;$('rvC').hidden=true;if($('rvDB'))$('rvDB').hidden=true}
+async function rvSave(){const n=RV.new,st=$('rvS');if(!n||!db)return;const l=rvLines().find(x=>x.idx===n.li),g=RV.se?RV.se.get():{phrase:'',marked:'',words:[]};
+ const orig=l?plain(l.text).trim():'',changed=l&&plain(g.marked).trim()!==orig,note=(n.note||'').trim();
+ if(!g.words.length&&!changed&&!note&&!n.cats.length&&!n.frame&&!n.audio){st.textContent='Отметьте ударение, выберите что не так, напишите или нарисуйте';st.className='msg err';return}
+ st.textContent='Сохраняю…';st.className='msg';
+ try{let frameId=null,audioId=null;
+  if(n.frame&&assets)frameId=(await assets.upload(new File([n.frame],`kadr-${tmT(n.t).replace(':','-')}.png`,{type:'image/png'}))).id;
+  if(n.audio&&assets)audioId=(await assets.upload(n.audio)).id;
+  const id=nid(),doc={project:S.proj,episode:S.ep,t:Math.round(n.t*100)/100,lineIndex:l?l.idx:null,phrase:g.phrase||orig,marked:(g.marked||orig),words:g.words,original:orig,character:l?.who||'',scene:'',note,cats:n.cats,allEpisodes:g.words.length>0,status:'new',source:'review',created:new Date().toISOString()};
+  if(frameId)doc.frameId=frameId;if(audioId){doc.audioId=audioId;doc.audioName=n.audio.name;doc.audioOk=false}
+  await db.collection('fixes').doc(id).set(doc);RV.new=null;RV.sel=id;rvForm();renderRev();toast(`Правка на ${tmT(doc.t)} добавлена`,()=>db.doc('fixes/'+id).delete())}catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}}
+function rvList(){const X=rvFixes().filter(x=>!RV.zone||(x.t>=RV.zone[0]&&x.t<RV.zone[1]));
+ $('rvList').innerHTML=`<div class="row sp" style="margin-bottom:6px"><strong>${RV.zone?`${tmT(RV.zone[0])}–${tmT(RV.zone[1])} · правок: ${X.length}`:`Правки серии ${S.ep}: ${X.length}`}</strong>${RV.zone?'<span class="row" style="gap:6px"><button class="b sm" id="rvZp">▶ проиграть отрезок</button><button class="b sm ghost" id="rvZx">Показать все</button></span>':''}</div>`+
+  (X.length?X.map(({f,t})=>`<div class="rvI${RV.sel===f.id?' near':''}" data-f="${esc(f.id)}" data-li="${f.lineIndex??''}" data-t="${t}"><span class="tc">${tmT(t)}</span><span><span class="meta">${esc(f.character||'')}${f.cats?.length?' · '+esc(f.cats.join(', ')):''}</span><br>${hl(f.marked||f.original||'')}${f.note?`<br><span class="meta">${esc(f.note)}</span>`:''}</span><span class="row" style="gap:4px">${f.frameId?`<img src="/_blob/${encodeURIComponent(f.frameId)}" alt="кадр">`:''}${f.audioId?'🎙':''}<span class="pill${f.status==='done'?' off':''}">${f.status==='done'?'внесена':'новая'}</span></span></div>`).join(''):`<div class="empty">${RV.zone?'В этом отрезке правок нет':'Правок пока нет. Пауза → «Правка тут».'}</div>`)}
+$('rvList').onclick=e=>{if(e.target.id==='rvZx'){RV.zone=null;rvMap();rvList();return}
+ if(e.target.id==='rvZp'&&RV.zone){const [a,b]=RV.zone;seek(a);rvV.play();const stop=()=>{if(rvV.currentTime>=b){rvV.pause();rvV.removeEventListener('timeupdate',stop)}};rvV.addEventListener('timeupdate',stop);return}
+ const it=e.target.closest('.rvI');if(!it)return;rvV.pause();seek(+it.dataset.t);RV.sel=it.dataset.f;rvMap();document.querySelectorAll('.rvI').forEach(x=>x.classList.toggle('near',x===it))};
+$('rvUp').onclick=()=>$('rvUpIn').click();
+$('rvUpIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!assets||!db)return;const k=rvKey(),sc=scripts[k];if(!sc){toast('Сначала добавьте текст серии');return}
+ toast('Загружаю видео… это может занять минуту');try{const a=await assets.upload(f);const prev=sc.epvideo||'';const pt=sc.thumbs||'';await db.doc('scripts/'+k).update({epvideo:a.id,thumbs:''});toast('Видео серии заменено',()=>db.doc('scripts/'+k).update({epvideo:prev,thumbs:pt}))}catch(x){saveErr(x)}};
+document.addEventListener('keydown',e=>{if(S.view!=='rev'||e.target.closest('input,textarea,select,[contenteditable]'))return;
+ if(e.key===' '){e.preventDefault();$('rvP').click()}else if(e.key===','){$('rvPrev').click()}else if(e.key==='.'){$('rvNext').click()}else if(e.key==='n'||e.key==='т'){rvV.pause();rvOpenNew()}});
+
 // ===== characters =====
 const initials=n=>esc(String(n||'?').trim().slice(0,1).toUpperCase());
 const ICONS={mic:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path d="M9 7h2M9 10h2" opacity=".6"/></svg>',
  person:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" opacity=".55"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>'};
 const imgR={};try{Object.assign(imgR,JSON.parse(localStorage.getItem('imgR')||'{}'))}catch{}
 const photo=v=>v?.photoId?(r=>`<img src="/_blob/${encodeURIComponent(v.photoId)}" alt="${esc(v.name)}"${r>2?` class="tall" style="--r:${r}"`:''}>`)(imgR[v.photoId]):(ICONS[v?.icon]||ICONS.person);
-const epLines=(p,n)=>{const sc=scripts[`${p}-${n}`];return sc?lineSplit(sc.out||sc.text).map(l=>({ep:n,idx:l.idx,who:l.who,text:l.text,m:sc.media?.[l.idx]||null})):[]};
+const epLines=(p,n)=>{const sc=scripts[`${p}-${n}`];return sc?lineSplit(sc.out||sc.text).map(l=>({ep:n,idx:l.idx,who:l.who,text:l.text,m:sc.media?.[l.idx]||null,tm:sc.times?.[l.idx]||null})):[]};
 function linesOf(p,name){return eps(p).flatMap(n=>epLines(p,n).filter(l=>same(l.who,name)))}
 const lineByKey=k=>{const [e,i]=k.split(':').map(Number);return epLines(S.proj,e).find(l=>l.idx===i)};
 const charOf=n=>chars(S.proj).find(v=>same(v.name,n));
@@ -877,7 +1006,7 @@ $('mic').onclick=()=>{
 };
 
 // ===== render & state =====
-function all(){renderTop();renderEp();renderFixes();renderChars();renderChar();renderDict();renderDisp();snap()}
+function all(){renderTop();renderRev();renderEp();renderFixes();renderChars();renderChar();renderDict();renderDisp();snap()}
 const F=['tc','who','note','script','fmt','dw','dn','vName','vEp','vDesc','vVoice','vVid','vModel','vSpeed','vStab','vSim','vStyle','vManner','vRef'];
 function snap(){window.claude?.hot?.snapshot?.(()=>({S:{proj:S.proj,ep:S.ep,view:S.view,char:S.char,cEdit:S.cEdit,filt:S.filt,out:S.out,newName:S.newName||''},se:SE.state(),f:Object.fromEntries(F.map(i=>[i,$(i).value])),all:$('all').checked}))}
 document.addEventListener('input',e=>{if(F.includes(e.target.id))snap()});
@@ -907,12 +1036,12 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
  const t=setTimeout(()=>$('dbS').textContent='Данные пока не загрузились — проверьте сеть.',10000);
  const sub=(c,fn,after)=>db.collection(c).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(t);$('dbS').textContent=''}fn(s.docs.map(d=>({...d.data(),id:d.id})));after()},e=>{clearTimeout(t);$('dbS').textContent='Ошибка хранилища: '+e.message});
  const keepEdit=()=>{if(S.editLine&&document.activeElement?.closest?.('#lnEd'))return;rr()};
- sub('fixes',x=>fixes=x.map(f=>({...f,words:Array.isArray(f.words)?f.words.filter(w=>w&&w.w&&w.m).map(w=>({...w,w:String(w.w),m:String(w.m)})):[],phrase:String(f.phrase||''),original:f.original?String(f.original):'',character:String(f.character||''),note:String(f.note||''),marked:String(f.marked||''),created:String(f.created||''),episode:+f.episode})),()=>{renderTop();renderFixes();renderDict();keepEdit()});
+ sub('fixes',x=>fixes=x.map(f=>({...f,words:Array.isArray(f.words)?f.words.filter(w=>w&&w.w&&w.m).map(w=>({...w,w:String(w.w),m:String(w.m)})):[],phrase:String(f.phrase||''),original:f.original?String(f.original):'',character:String(f.character||''),note:String(f.note||''),marked:String(f.marked||''),created:String(f.created||''),episode:+f.episode,cats:Array.isArray(f.cats)?f.cats.map(String):[]})),()=>{renderTop();renderFixes();renderDict();keepEdit();if(S.view==='rev'){rvMap();rvList()}});
  sub('voices',x=>voices=x.map(v=>({...v,name:String(v.name||''),firstEp:+v.firstEp||1})),()=>{renderTop();renderChars();keepEdit()});
  sub('episodes',x=>extra=x.filter(e=>P[e.project]&&Number.isFinite(e.n)),renderTop);
  sub('disputed',x=>disputed=x.filter(d=>P[d.project]&&d.w&&Array.isArray(d.refs)).map(d=>({...d,w:String(d.w),sug:String(d.sug||d.w),why:String(d.why||''),refs:d.refs.map(String),marks:d.marks&&typeof d.marks==='object'?d.marks:{}})),()=>{renderTop();renderDisp()});
  sub('dict',x=>dictW=x.filter(d=>P[d.project]&&d.w&&d.m).map(d=>({...d,w:String(d.w),m:String(d.m),note:String(d.note||'')})),()=>{renderTop();renderDict();renderDisp()});
- sub('scripts',x=>{scripts=Object.fromEntries(x.map(d=>[d.id,{project:d.project,episode:d.episode,text:String(d.text||''),out:String(d.out||''),updated:d.updated,mp3zip:typeof d.mp3zip==='string'?d.mp3zip:'',clipzip:typeof d.clipzip==='string'?d.clipzip:'',media:d.media&&typeof d.media==='object'?d.media:{}}]))},()=>{const sc=scripts[scKey()];if(document.activeElement!==$('script')&&sc&&(sc.text!==$('script').value||sc.out!==S.out))loadScript();renderChars();keepEdit()});
+ sub('scripts',x=>{scripts=Object.fromEntries(x.map(d=>[d.id,{project:d.project,episode:d.episode,text:String(d.text||''),out:String(d.out||''),updated:d.updated,mp3zip:typeof d.mp3zip==='string'?d.mp3zip:'',clipzip:typeof d.clipzip==='string'?d.clipzip:'',media:d.media&&typeof d.media==='object'?d.media:{},epvideo:typeof d.epvideo==='string'?d.epvideo:'',thumbs:typeof d.thumbs==='string'?d.thumbs:'',times:Array.isArray(d.times)?d.times:[]}]))},()=>{const sc=scripts[scKey()];if(document.activeElement!==$('script')&&sc&&(sc.text!==$('script').value||sc.out!==S.out))loadScript();renderChars();keepEdit();renderRev()});
  db.doc('meta/elevenlabs').onSnapshot(s=>{const v=s.exists?s.data().voices:[];elVoices=Array.isArray(v)?v.filter(x=>x&&x.name&&x.id).map(x=>({name:String(x.name),id:String(x.id)})):[];$('elList').innerHTML=elVoices.map(x=>`<option value="${esc(x.name)}">`).join('')},()=>{});
 })();
 }
