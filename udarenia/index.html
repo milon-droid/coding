@@ -433,9 +433,9 @@ $('save').onclick=async()=>{
  }catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}
  $('save').disabled=false;
 };
-function fixCard(f){return `<div class="item">
-  <div class="row sp" style="align-items:flex-start"><span class="w">${f.words.length?f.words.map(w=>hl(w.m)).join(', '):'Новый текст реплики'}</span><span class="pill${f.status==='done'?' off':''}">${f.status==='done'?'внесено':'новая'}</span></div>
-  ${f.original&&f.original!==f.phrase?`<div class="meta"><s>${esc(f.original)}</s></div>`:''}
+function fixCard(f){const ch=f.original&&plain(f.marked).trim()!==f.original.trim();return `<div class="item">
+  <div class="row sp" style="align-items:flex-start"><span class="w">${f.words.length?f.words.map(w=>hl(w.m)).join(', '):ch?'Новый текст реплики':'Замечание к озвучке'}</span><span class="pill${f.status==='done'?' off':''}">${f.status==='done'?'внесено':'новая'}</span></div>
+  ${ch?`<div class="meta"><s>${esc(f.original)}</s></div>`:''}
   <div style="margin-top:4px">${hl(f.marked)}</div>
   <div class="meta">${[f.character,f.scene,f.allEpisodes?'во всех сериях':'только эта серия',f.note].filter(Boolean).map(esc).join(' · ')}</div>
   ${f.audioId?`<audio controls preload="none" src="/_blob/${encodeURIComponent(f.audioId)}" style="width:100%;margin-top:8px"></audio>`:''}
@@ -446,7 +446,7 @@ function renderFixes(){
  const c=k=>all.filter(f=>k==='all'||(k==='done')===(f.status==='done')).length;
  $('filt').innerHTML=[['all','Все'],['new','Новые'],['done','Внесены']].map(([k,t])=>`<button data-f="${k}" aria-pressed="${S.filt===k}">${t} ${c(k)}</button>`).join('');
  const L=all.filter(f=>S.filt==='all'||(S.filt==='done')===(f.status==='done')).filter(f=>!q||(f.phrase+' '+f.character+' '+f.note).toLowerCase().includes(q)).sort((a,b)=>(a.status==='done')-(b.status==='done')||b.created.localeCompare(a.created));
- $('fixList').innerHTML=L.length?L.map(fixCard).join(''):`<div class="empty">${all.length?'Ничего не найдено':`В серии ${S.ep} правок нет. Откройте «Серия», послушайте реплику и нажмите «Ударение».`}</div>`;
+ $('fixList').innerHTML=L.length?L.map(fixCard).join(''):`<div class="empty">${all.length?'Ничего не найдено':`В серии ${S.ep} правок нет. Откройте «Серия», послушайте реплику и нажмите «Исправить».`}</div>`;
 }
 $('filt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){S.filt=b.dataset.f;renderFixes()}};
 $('q').oninput=renderFixes;
@@ -458,7 +458,7 @@ $('fixList').onclick=async e=>{
  }catch(err){toast('Не получилось: '+(err.message||err.code))}
 };
 $('copyFix').onclick=e=>{const L=fixes.filter(f=>f.project===S.proj&&f.episode===S.ep&&f.status!=='done');
- copy(`${P[S.proj].t}, серия ${S.ep} — правки:\n`+(L.map(f=>`• ${f.original&&f.original!==f.phrase?f.original+' → ':''}${f.marked}${f.character?' ['+f.character+']':''}${f.scene?' ('+f.scene+')':''}${f.note?' — '+f.note:''}`).join('\n')||'нет новых'),e.target)};
+ copy(`${P[S.proj].t}, серия ${S.ep} — правки:\n`+(L.map(f=>`• ${f.original&&plain(f.marked).trim()!==f.original.trim()?f.original+' → ':''}${f.marked}${f.character?' ['+f.character+']':''}${f.scene?' ('+f.scene+')':''}${f.note?' — '+f.note:''}`).join('\n')||'нет новых'),e.target)};
 
 // ===== characters =====
 const initials=n=>esc(String(n||'?').trim().slice(0,1).toUpperCase());
@@ -474,9 +474,9 @@ function lineRow(l,who){
  const k=`${l.ep}:${l.idx}`,a=Array.isArray(l.m?.a),vd=Array.isArray(l.m?.v),pl=S.playing===k,ed=S.editLine===k,vo=S.vidOpen===k&&vidUrl[k],fx=openFix(l),v=who&&l.who?charOf(l.who):null;
  return `<div class="ln${fx?' fx':''}"><button class="ib play" data-play="${k}"${a?'':' disabled'} aria-label="${a?(pl?'Стоп':'Слушать'):'Озвучки нет'}" title="${a?(pl?'Стоп':'Слушать'):'Озвучки нет'}">${pl?I.stop:I.play}</button>
  <div class="t">${who&&l.who?`<button class="who" ${v?`data-oc="${esc(v.id)}"`:`data-addv="${esc(l.who)}"`}><span class="av">${photo(v||{})}</span>${esc(l.who)}</button><br>`:''}${hl(l.text)}${fx?'<span class="pill">правка</span>':''}</div>
- <div class="acts">${vd?`<button class="ib" data-vid="${k}" aria-pressed="${!!vo}" title="Видео" aria-label="Видео">${I.film}</button>`:''}${a&&dls?`<button class="ib" data-dl="${k}" title="Скачать mp3" aria-label="Скачать mp3">${I.dl}</button>`:''}<button class="b sm ed-b" data-ln="${k}" aria-pressed="${ed}" title="Исправить ударение">${I.pen}<span>${ed?'Закрыть':'Ударение'}</span></button></div>
+ <div class="acts">${vd?`<button class="ib" data-vid="${k}" aria-pressed="${!!vo}" title="Видео" aria-label="Видео">${I.film}</button>`:''}${a&&dls?`<button class="ib" data-dl="${k}" title="Скачать mp3" aria-label="Скачать mp3">${I.dl}</button>`:''}<button class="b sm ed-b" data-ln="${k}" aria-pressed="${ed}" title="Исправить: ударение, текст, пауза, эмоция">${I.pen}<span>${ed?'Закрыть':'Исправить'}</span></button></div>
  ${vo?`<div class="vid"><video controls autoplay playsinline src="${vidUrl[k]}"></video>${dls?`<div class="row"><button class="b sm" data-vdl="${k}">${I.dl} Скачать mp4</button></div>`:''}</div>`:''}
- ${ed?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Комментарий</label><input id="lnNote" placeholder="что не так"><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">В правки серии ${l.ep}</button>${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`}
+ ${ed?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Что не так — пауза, эмоция, голос, темп</label><textarea id="lnNote" rows="2" style="min-height:64px" placeholder="например: после «Э» пауза полсекунды, злее"></textarea><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">В правки серии ${l.ep}</button>${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`}
 const dlBtns=n=>{const sc=scripts[`${S.proj}-${n}`];if(!dls||!sc)return '';return (sc.mp3zip?`<button class="b sm" data-zip="${n}">${I.dl} mp3 серии</button>`:'')+(sc.clipzip?`<button class="b sm" data-zip="${n}" data-k="clipzip">${I.dl} видео серии</button>`:'')};
 const drafts={};
 function mountEd(){if(!S.editLine)return;const k=S.editLine,l=lineByKey(k);if(!l||!$('lnSE'))return;
@@ -492,7 +492,7 @@ function renderEp(){
  $('lw').innerHTML=`<option value="">Все</option>`+names.map(n=>`<option${n===w?' selected':''}>${esc(n)}</option>`).join('');
  const F=L.filter(l=>(!w||l.who===w)&&(!q||(l.who+' '+plain(l.text)).toLowerCase().includes(q)));
  const na=L.filter(l=>l.m?.a).length;
- $('epHint').textContent=L.length?`${L.length} реплик · озвучено ${na}${F.length!==L.length?` · показано ${F.length}`:''}. Нажмите ▶, чтобы послушать, и «Ударение», чтобы исправить.`:'';
+ $('epHint').textContent=L.length?`${L.length} реплик · озвучено ${na}${F.length!==L.length?` · показано ${F.length}`:''}. Нажмите ▶, чтобы послушать, и «Исправить», чтобы отметить ударение или написать, что не так.`:'';
  $('epLines').innerHTML=L.length?(F.length?F.map(l=>lineRow(l,true)).join(''):`<div class="empty">Ничего не найдено</div>`):`<div class="empty">Текста серии ${S.ep} пока нет. Нажмите «Править текст» и вставьте его строками «ИМЯ: текст».</div>`;
  mountEd();
 }
@@ -575,10 +575,11 @@ const saveErr=x=>{if(x?.code==='declined')return;toast(x?.code==='rate_limited'?
 async function saveLine(){
  const l=lineSE.line,g=lineSE.get(),st=$('lnS'),v=charOf(l.who)||{name:l.who||''};
  const orig=plain(l.text).trim(),changed=plain(g.marked)!==orig;
- if(!g.words.length&&!changed){st.textContent='Отметьте ударение или измените текст';st.className='msg err';return}
+ const note=$('lnNote').value.trim();
+ if(!g.words.length&&!changed&&!note){st.textContent='Отметьте ударение, измените текст или напишите, что не так';st.className='msg err';return}
  if(!db)return;st.textContent='Сохраняю…';st.className='msg';
  try{
-  await db.collection('fixes').doc(nid()).set({project:S.proj,episode:l.ep,...g,original:orig,character:v.name,scene:'',note:$('lnNote').value.trim(),allEpisodes:true,status:'new',source:'character',lineIndex:l.idx,created:new Date().toISOString()});
+  await db.collection('fixes').doc(nid()).set({project:S.proj,episode:l.ep,...g,original:orig,character:v.name,scene:'',note,allEpisodes:true,status:'new',source:'character',lineIndex:l.idx,created:new Date().toISOString()});
   const k=`${S.proj}-${l.ep}`,sc=scripts[k];
   if(sc){const repl=src=>{const a=String(src).split('\n');if(a[l.idx]!=null){const m=a[l.idx].match(/^(\s*[^:\n]{1,30}:\s*)/);a[l.idx]=(m?m[1]:'')+g.marked}return a.join('\n')};
    await db.doc('scripts/'+k).set({...sc,text:repl(sc.text).replace(/\u0301/g,''),out:repl(sc.out||sc.text),updated:new Date().toISOString()})}
