@@ -162,6 +162,8 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
 .pick button.v{border-color:var(--line);background:var(--bg)}.pick button.v.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .pick span{font:800 26px/46px Manrope,sans-serif;padding:0 1px}
 .refs{display:grid;gap:6px;margin-top:10px}.ref{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.ref{grid-template-columns:36px minmax(0,1fr) auto}.vd{display:flex;gap:4px}.vd button{width:36px;height:36px;border-radius:50%;border:var(--bw) solid var(--line);background:none;color:var(--mute);font-weight:800;cursor:pointer}
+.vd button[data-v="ok"][aria-pressed=true]{background:#2e9e5b;border-color:#2e9e5b;color:#fff}.vd button[data-v="bad"][aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .ref .ib.play{width:36px;height:36px}.ref .ib.play svg{width:16px;height:16px}.ref mark{background:var(--hl);color:var(--ink);border-radius:3px;padding:0 2px;font-weight:800}
 .dw .acts2{display:flex;gap:6px;flex-wrap:wrap}
 .manual{margin-top:24px}.manual>summary{cursor:pointer;font-weight:800;min-height:28px;display:flex;align-items:center}.manual[open]>summary{margin-bottom:12px}
@@ -285,7 +287,8 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
  <div class="head"><h1>Словарь ударений</h1><button class="b sm" id="copyDict">Копировать проверенные</button></div>
  <div class="filters" id="dtabs" style="margin-bottom:14px"></div>
  <div id="dispBox">
-  <p class="hint" style="margin:0 0 12px">Слова, где синтез может ошибиться. Послушайте, как они прозвучали в серии. Нажмите ударную гласную и «В словарь» — ударение закрепится, и синтез будет брать его оттуда. Если слово и так звучит правильно и закреплять не нужно — «Убрать из списка».</p>
+  <p class="hint" style="margin:0 0 12px">Послушайте каждое место, где звучит слово, и отметьте: ✓ — прозвучало верно, ✗ — ошибка. Нажмите ударную гласную и «В словарь»: ударение закрепится, а места с ✗ уйдут в «Правки» на переозвучку. Если слово везде звучит правильно — «Убрать из списка».</p>
+  <form class="row" id="dNewF" style="margin-bottom:14px"><input id="dNew" placeholder="Своё слово, например: Байконур" style="flex:1 1 220px;width:auto"><button class="b sm" type="submit">Добавить в спорные</button><span class="msg" id="dNewS"></span></form>
   <div class="list" id="dispList"></div>
  </div>
  <div class="grid" id="okBox">
@@ -646,6 +649,7 @@ function buildDict(p){
  return [...m.values()].sort((a,b)=>a.w.localeCompare(b.w,'ru'));
 }
 S.dtab=null;S.pick={};
+const findW=(t,w)=>{const m=new RegExp('(^|[^\\p{L}])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\p{L}{0,2})(?!\\p{L})','iu').exec(t);return m?[m.index+m[1].length,m[2].length]:null};
 function renderDisp(){
  if(S.view!=='dict')return;
  const p=S.proj,open=disputed.filter(d=>d.project===p&&d.status==='open').sort((a,b)=>(a.refs[0]||'').localeCompare(b.refs[0]||'',undefined,{numeric:true})),nOk=buildDict(p).length;
@@ -656,24 +660,39 @@ function renderDisp(){
  if(!open.length){$('dispList').innerHTML='<div class="empty">Спорных слов нет — все проверены.</div>';return}
  const vow=w=>[...w].map((c,i)=>VW.includes(c)?i:-1).filter(i=>i>=0);
  $('dispList').innerHTML=open.map(d=>{
-  const sg=parseW(d.sug.replace(new RegExp('(['+VW+'])'+AC),'+$1')),k=S.pick[d.id]??sg.i,w=d.w,vs=vow(w);
+  const sg=parseW(d.sug),k=S.pick[d.id]??sg.i,w=d.w,vs=vow(w);
   const pick=vs.length?[...w].map((c,i)=>VW.includes(c)?`<button class="v${k===i?' on':''}" data-pk="${esc(d.id)}" data-i="${i}" aria-label="ударение на ${esc(c)}">${esc(c)}${k===i?AC:''}</button>`:`<span>${esc(c)}</span>`).join(''):`<span>${esc(w)}</span>`;
-  const refs=d.refs.slice(0,4).map(rf=>{const l=lineByKey(rf);if(!l)return '';const t=plain(l.text),ix=t.toLowerCase().indexOf(w.toLowerCase()),a=Array.isArray(l.m?.a),pl=S.playing===rf;
-   const tx=ix<0?esc(t):esc(t.slice(0,ix))+'<mark>'+esc(t.slice(ix,ix+w.length))+'</mark>'+esc(t.slice(ix+w.length));
-   return `<div class="ref"><button class="ib play" data-play="${rf}"${a?'':' disabled'} aria-label="Слушать">${pl?I.stop:I.play}</button><span><span class="meta">Серия ${l.ep} · ${esc(l.who)}:</span> ${tx}</span></div>`}).join('');
-  return `<div class="item dw"><div class="row sp" style="align-items:flex-end"><div class="pick">${pick}</div><div class="acts2"><button class="b pri sm" data-ok="${esc(d.id)}" title="Закрепить это ударение — синтез будет брать его из словаря">В словарь</button><button class="b ghost sm" data-skip="${esc(d.id)}" title="Синтез и так читает правильно — убрать, ничего не закрепляя">Убрать из списка</button></div></div><div class="meta">${esc(d.why)}${d.refs.length>4?` · ещё ${d.refs.length-4} в серии`:''}</div><div class="refs">${refs}</div></div>`}).join('');
+  const refs=d.refs.slice(0,8).map(rf=>{const l=lineByKey(rf);if(!l)return '';const t=plain(l.text),f=findW(t,w),a=Array.isArray(l.m?.a),pl=S.playing===rf;
+   const tx=!f?esc(t):esc(t.slice(0,f[0]))+'<mark>'+esc(t.slice(f[0],f[0]+f[1]))+'</mark>'+esc(t.slice(f[0]+f[1]));
+   const mk=d.marks?.[rf];
+   return `<div class="ref"><button class="ib play" data-play="${rf}"${a?'':' disabled'} aria-label="Слушать">${pl?I.stop:I.play}</button><span><span class="meta">Серия ${l.ep} · ${esc(l.who)}:</span> ${tx}</span><span class="vd"><button data-mk="${esc(d.id)}" data-rf="${rf}" data-v="ok" aria-pressed="${mk==='ok'}" title="Прозвучало верно">✓</button><button data-mk="${esc(d.id)}" data-rf="${rf}" data-v="bad" aria-pressed="${mk==='bad'}" title="Ошибка в озвучке">✗</button></span></div>`}).join('');
+  return `<div class="item dw"><div class="row sp" style="align-items:flex-end"><div class="pick">${pick}</div><div class="acts2"><button class="b pri sm" data-ok="${esc(d.id)}" title="Закрепить это ударение — синтез будет брать его из словаря">В словарь</button><button class="b ghost sm" data-skip="${esc(d.id)}" title="Синтез и так читает правильно — убрать, ничего не закрепляя">Убрать из списка</button></div></div><div class="meta">${esc(d.why)}${d.refs.length>8?` · ещё ${d.refs.length-8}`:''}${d.refs.length?'':' · в текстах серий не найдено'}</div><div class="refs">${refs}</div></div>`}).join('');
 }
+$('dNewF').onsubmit=async e=>{e.preventDefault();const raw=$('dNew').value.trim(),st=$('dNewS');st.className='msg';if(!raw||!db)return;
+ const r0=parseW(raw.split(/\s+/).length>1?raw:raw),w=raw.includes(' ')?plain(raw):r0.p,lw=w.toLowerCase(),p=S.proj;
+ if(disputed.some(d=>d.project===p&&d.status==='open'&&d.w.toLowerCase()===lw)){st.textContent='Уже в списке';return}
+ const refs=eps(p).flatMap(n=>epLines(p,n).filter(l=>findW(plain(l.text),w)).map(l=>`${l.ep}:${l.idx}`));
+ const id=`${p}-u${nid()}`;
+ try{await db.doc('disputed/'+id).set({project:p,w,sug:r0.i!=null&&!raw.includes(' ')?mark(w,r0.i):w,why:'добавлено вручную',refs,status:'open',created:new Date().toISOString()});
+  $('dNew').value='';S.dtab='disp';toast(refs.length?`«${w}» — найдено мест: ${refs.length}`:`«${w}» добавлено, в текстах серий не найдено`)}catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}};
 $('dtabs').onclick=e=>{const b=e.target.closest('[data-dt]');if(b){S.dtab=b.dataset.dt;renderDisp()}};
 $('dispList').addEventListener('click',async e=>{
  const pk=e.target.closest('[data-pk]');if(pk){S.pick[pk.dataset.pk]=+pk.dataset.i;renderDisp();return}
+ const mb=e.target.closest('[data-mk]');if(mb&&db){const d=disputed.find(x=>x.id===mb.dataset.mk),rf=mb.dataset.rf,cur=d?.marks?.[rf];if(!d)return;
+  try{await db.doc('disputed/'+d.id).update({marks:{...(d.marks||{}),[rf]:cur===mb.dataset.v?null:mb.dataset.v}})}catch(x){toast('Не сохранилось: '+(x.message||x.code))}return}
  const ok=e.target.closest('[data-ok]'),sk=e.target.closest('[data-skip]');if(!ok&&!sk||!db)return;
  const d=disputed.find(x=>x.id===(ok||sk).dataset[ok?'ok':'skip']);if(!d)return;
  try{
   if(sk){await db.doc('disputed/'+d.id).update({status:'skip'});toast(`«${d.w}» убрано из спорных`,()=>db.doc('disputed/'+d.id).update({status:'open'}));return}
-  const sg=parseW(d.sug.replace(new RegExp('(['+VW+'])'+AC),'+$1')),k=S.pick[d.id]??sg.i,m=k==null?d.w:mark(d.w,k),did=nid();
-  await db.collection('dict').doc(did).set({project:d.project,w:d.w,m,note:d.why+' · проверено по озвучке',created:new Date().toISOString()});
+  const sg=parseW(d.sug),k=S.pick[d.id]??sg.i;
+  if(k==null&&[...d.w].some(c=>VW.includes(c))){toast('Сначала нажмите ударную гласную');return}
+  const m=k==null?d.w:mark(d.w,k),did=nid(),now=new Date().toISOString(),fx=[];
+  await db.collection('dict').doc(did).set({project:d.project,w:d.w,m,note:(d.why?d.why+' · ':'')+'проверено по озвучке',created:now});
+  for(const [rf,v] of Object.entries(d.marks||{})){if(v!=='bad')continue;const l=lineByKey(rf);if(!l)continue;
+   const t=plain(l.text),f=findW(t,d.w);if(!f)continue;const ix=f[0],marked=t.slice(0,ix)+m+t.slice(ix+d.w.length),id=nid();
+   await db.collection('fixes').doc(id).set({project:d.project,episode:l.ep,phrase:t,marked,original:t,words:k==null?[]:[{w:d.w,i:k,m}],character:l.who||'',scene:'',note:`спорное слово: ${m}`,allEpisodes:true,status:'new',source:'disputed',lineIndex:l.idx,created:now});fx.push(id)}
   await db.doc('disputed/'+d.id).update({status:'done',m});
-  toast(`${m} — в проверенных`,async()=>{await db.doc('dict/'+did).delete();await db.doc('disputed/'+d.id).update({status:'open'})});
+  toast(`${m} — в словаре${fx.length?` · правок: ${fx.length}`:''}`,async()=>{await db.doc('dict/'+did).delete();for(const id of fx)await db.doc('fixes/'+id).delete();await db.doc('disputed/'+d.id).update({status:'open'})});
  }catch(x){toast('Не сохранилось: '+(x.message||x.code))}
 });
 function renderDict(){
@@ -744,7 +763,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
  sub('fixes',x=>fixes=x.map(f=>({...f,words:Array.isArray(f.words)?f.words.filter(w=>w&&w.w&&w.m).map(w=>({...w,w:String(w.w),m:String(w.m)})):[],phrase:String(f.phrase||''),original:f.original?String(f.original):'',character:String(f.character||''),note:String(f.note||''),marked:String(f.marked||''),created:String(f.created||''),episode:+f.episode})),()=>{renderTop();renderFixes();renderDict();keepEdit()});
  sub('voices',x=>voices=x.map(v=>({...v,name:String(v.name||''),firstEp:+v.firstEp||1})),()=>{renderTop();renderChars();keepEdit()});
  sub('episodes',x=>extra=x.filter(e=>P[e.project]&&Number.isFinite(e.n)),renderTop);
- sub('disputed',x=>disputed=x.filter(d=>P[d.project]&&d.w&&Array.isArray(d.refs)).map(d=>({...d,w:String(d.w),sug:String(d.sug||d.w),why:String(d.why||''),refs:d.refs.map(String)})),()=>{renderTop();renderDisp()});
+ sub('disputed',x=>disputed=x.filter(d=>P[d.project]&&d.w&&Array.isArray(d.refs)).map(d=>({...d,w:String(d.w),sug:String(d.sug||d.w),why:String(d.why||''),refs:d.refs.map(String),marks:d.marks&&typeof d.marks==='object'?d.marks:{}})),()=>{renderTop();renderDisp()});
  sub('dict',x=>dictW=x.filter(d=>P[d.project]&&d.w&&d.m).map(d=>({...d,w:String(d.w),m:String(d.m),note:String(d.note||'')})),()=>{renderTop();renderDict();renderDisp()});
  sub('scripts',x=>{scripts=Object.fromEntries(x.map(d=>[d.id,{project:d.project,episode:d.episode,text:String(d.text||''),out:String(d.out||''),updated:d.updated,mp3zip:typeof d.mp3zip==='string'?d.mp3zip:'',clipzip:typeof d.clipzip==='string'?d.clipzip:'',media:d.media&&typeof d.media==='object'?d.media:{}}]))},()=>{const sc=scripts[scKey()];if(document.activeElement!==$('script')&&sc&&(sc.text!==$('script').value||sc.out!==S.out))loadScript();renderChars();keepEdit()});
  db.doc('meta/elevenlabs').onSnapshot(s=>{const v=s.exists?s.data().voices:[];elVoices=Array.isArray(v)?v.filter(x=>x&&x.name&&x.id).map(x=>({name:String(x.name),id:String(x.id)})):[];$('elList').innerHTML=elVoices.map(x=>`<option value="${esc(x.name)}">`).join('')},()=>{});
