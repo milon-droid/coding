@@ -62,6 +62,7 @@ body[data-s=popal] .b.pri{border-color:var(--line);box-shadow:2px 2px 0 var(--li
 body[data-s=blackout] .b.pri{box-shadow:0 0 16px rgba(255,45,61,.3)}
 .b.ghost{background:transparent;border-color:transparent;color:var(--mute)}
 .b.sm{min-height:36px;font-size:14px;padding:0 12px}
+a.b{text-decoration:none}
 .b:disabled{opacity:.5;cursor:default}
 label,.lab{display:block;font-weight:700;font-size:13px;margin:12px 0 5px;color:var(--mute)}
 input,textarea,select{width:100%;font-size:16px;padding:10px 12px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--bg);color:var(--ink)}
@@ -113,6 +114,13 @@ td.big{font-size:18px;font-weight:800}td b{color:var(--acc)}
 .ch .tx{padding:10px 12px 12px}
 .ch strong{display:block;font-size:17px}
 .ch.miss{border-style:dashed;box-shadow:none}
+.grpH{display:flex;align-items:baseline;gap:10px;margin:4px 0 12px}.grpH h2{margin:0;font:700 20px var(--fd)}.grpH .meta{opacity:.7}
+details.minor{margin-top:26px}details.minor>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);border:var(--bw) solid var(--line);border-radius:calc(var(--r) + 4px);font:700 18px var(--fd)}
+details.minor>summary::-webkit-details-marker{display:none}details.minor>summary::before{content:'▸';transition:transform .15s}details.minor[open]>summary::before{transform:rotate(90deg)}
+details.minor>summary .meta{font:400 14px var(--fb,inherit);opacity:.7}details.minor .chars{margin-top:14px}details.minor .ch .ph{aspect-ratio:4/3}
+.ph .ico{width:58%;height:58%;align-self:center;opacity:.85;color:var(--ink)}body[data-s=blackout] .ph .ico{color:#e8c070}
+.media{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.media audio{height:34px;max-width:100%;flex:1 1 220px}
+.media video{order:9;flex-basis:100%;max-width:min(100%,560px);aspect-ratio:16/9;border-radius:var(--r);border:var(--bw) solid var(--line);background:#000}.media .nomed{font-size:13px;opacity:.6}
 .ph{display:grid;place-items:end center;overflow:hidden;position:relative}
 body[data-s=popal] .ph{background:radial-gradient(circle at 50% 62%,#ffd400 0 52%,transparent 53%),radial-gradient(circle,rgba(20,18,8,.14) 1.6px,transparent 2px) 0 0/10px 10px,light-dark(#fff1a8,#2c2814)}
 body[data-s=blackout] .ph{background:radial-gradient(ellipse at 50% 22%,rgba(200,228,255,.28),transparent 62%),#07090d}
@@ -184,7 +192,7 @@ body[data-s=blackout] .ph{background:radial-gradient(ellipse at 50% 22%,rgba(200
 
 <section id="v-chars" hidden>
  <div class="head"><h1>Персонажи</h1><button class="b pri" id="newChar">+ Персонаж</button></div>
- <div class="chars" id="charGrid"></div>
+ <div id="charGrid"></div>
 </section>
 
 <section id="v-char" hidden>
@@ -211,6 +219,7 @@ body[data-s=blackout] .ph{background:radial-gradient(ellipse at 50% 22%,rgba(200
     <div class="two">
      <div><label for="vName">Имя</label><input id="vName"></div>
      <div><label for="vEp">Впервые в серии</label><select id="vEp"></select></div>
+     <div><label for="vTier">Роль</label><select id="vTier"><option value="main">Главный</option><option value="minor">Эпизодник</option></select></div>
     </div>
     <label for="vDesc">Описание</label><textarea id="vDesc" placeholder="кто он, характер, как выглядит"></textarea>
     <div class="two">
@@ -422,15 +431,23 @@ $('copyFix').onclick=e=>{const L=fixes.filter(f=>f.project===S.proj&&f.episode==
 
 // ===== characters =====
 const initials=n=>esc(String(n||'?').trim().slice(0,1).toUpperCase());
-const photo=v=>v?.photoId?`<img src="/_blob/${encodeURIComponent(v.photoId)}" alt="${esc(v.name)}">`:`<span class="ini">${initials(v?.name)}</span>`;
-function linesOf(p,name){const r=[];for(const n of eps(p)){const sc=scripts[`${p}-${n}`];if(!sc)continue;lineSplit(sc.out||sc.text).forEach(l=>{if(same(l.who,name))r.push({ep:n,idx:l.idx,text:l.text})})}return r}
+const ICONS={mic:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path d="M9 7h2M9 10h2" opacity=".6"/></svg>',
+ person:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" opacity=".55"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>'};
+const photo=v=>v?.photoId?`<img src="/_blob/${encodeURIComponent(v.photoId)}" alt="${esc(v.name)}">`:(ICONS[v?.icon]||ICONS.person);
+function linesOf(p,name){const r=[];for(const n of eps(p)){const sc=scripts[`${p}-${n}`];if(!sc)continue;lineSplit(sc.out||sc.text).forEach(l=>{if(same(l.who,name))r.push({ep:n,idx:l.idx,text:l.text,m:sc.media?.[l.idx]||null})})}return r}
 function scriptNames(p){const s=new Map();for(const n of eps(p)){const sc=scripts[`${p}-${n}`];if(sc)lineSplit(sc.out||sc.text).forEach(l=>{if(l.who&&!s.has(l.who.toLowerCase()))s.set(l.who.toLowerCase(),l.who)})}return [...s.values()]}
 function renderChars(){
  const p=S.proj,L=chars(p).sort((a,b)=>a.firstEp-b.firstEp||a.name.localeCompare(b.name,'ru'));
+ const card=v=>{const ls=linesOf(p,v.name),n=ls.length,na=ls.filter(l=>l.m?.a).length;return `<button class="ch" data-c="${esc(v.id)}"><div class="ph">${photo(v)}</div><div class="tx"><strong>${esc(v.name)}</strong><span class="meta">с серии ${esc(v.firstEp)} · реплик: ${n}${na?` · озвучка: ${na}`:''}${v.voiceId||v.tier==='minor'?'':' · <span style="color:var(--acc)">нет Voice ID</span>'}</span></div></button>`};
+ const voiced=v=>v.voiceId||linesOf(p,v.name).some(l=>l.m?.a);
+ const main=L.filter(v=>v.tier!=='minor'),minor=L.filter(v=>v.tier==='minor'&&voiced(v)),hid=L.filter(v=>v.tier==='minor'&&!voiced(v)).length;
  const miss=scriptNames(p).filter(n=>!L.some(v=>same(v.name,n)));
- $('charGrid').innerHTML=(L.map(v=>{const n=linesOf(p,v.name).length;return `<button class="ch" data-c="${esc(v.id)}"><div class="ph">${photo(v)}</div><div class="tx"><strong>${esc(v.name)}</strong><span class="meta">с серии ${esc(v.firstEp)} · реплик: ${n}${v.voiceId?'':' · <span style="color:var(--acc)">нет Voice ID</span>'}</span></div></button>`}).join('')+
-  miss.map(n=>`<button class="ch miss" data-new="${esc(n)}"><div class="ph"><span class="ini">${initials(n)}</span></div><div class="tx"><strong>${esc(n)}</strong><span class="meta" style="color:var(--acc)">есть в тексте, нет карточки</span></div></button>`).join(''))
-  ||`<div class="empty" style="grid-column:1/-1">Персонажей пока нет. Добавьте вручную или вставьте текст серии — имена появятся здесь сами.</div>`;
+ const missCard=n=>`<button class="ch miss" data-new="${esc(n)}"><div class="ph">${ICONS.person}</div><div class="tx"><strong>${esc(n)}</strong><span class="meta" style="color:var(--acc)">есть в тексте, нет карточки</span></div></button>`;
+ if(!L.length&&!miss.length){$('charGrid').innerHTML=`<div class="empty">Персонажей пока нет. Добавьте вручную или вставьте текст серии — имена появятся здесь сами.</div>`;return}
+ const open=S.minorOpen?' open':'';
+ $('charGrid').innerHTML=`<div class="grpH"><h2>Главные</h2><span class="meta">${main.length}</span></div><div class="chars">${main.map(card).join('')}${miss.map(missCard).join('')}</div>`+
+  (minor.length?`<details class="minor" id="minorBox"${open}><summary>Эпизодники <span class="meta">${minor.length}${hid?` · без озвучки скрыто: ${hid}`:''}</span></summary><div class="chars">${minor.map(card).join('')}</div></details>`:'');
+ $('minorBox')?.addEventListener('toggle',e=>{S.minorOpen=e.target.open});
 }
 $('charGrid').onclick=e=>{const c=e.target.closest('[data-c]'),n=e.target.closest('[data-new]');
  if(c){S.char=c.dataset.c;S.cEdit=false;S.view='char';S.editLine=null;all();scrollTo(0,0)}
@@ -438,7 +455,7 @@ $('charGrid').onclick=e=>{const c=e.target.closest('[data-c]'),n=e.target.closes
 $('newChar').onclick=()=>openNew('');
 function openNew(name){S.char='new';S.cEdit=true;S.view='char';S.newName=name;S.editLine=null;formFor=null;all();scrollTo(0,0);$('vName').focus()}
 $('backChars').onclick=()=>{S.view='chars';all()};
-const VF={vName:'name',vDesc:'desc',vVoice:'voice',vVid:'voiceId',vModel:'model',vSpeed:'speed',vStab:'stability',vSim:'similarity',vStyle:'style',vManner:'manner',vRef:'reference'};
+const VF={vTier:'tier',vName:'name',vDesc:'desc',vVoice:'voice',vVid:'voiceId',vModel:'model',vSpeed:'speed',vStab:'stability',vSim:'similarity',vStyle:'style',vManner:'manner',vRef:'reference'};
 let lineSE=null,formFor=null;
 function renderChar(){
  if(S.view!=='char')return;
@@ -460,18 +477,33 @@ function renderChar(){
  if(!L.length){$('cLines').innerHTML=`<div class="empty">Реплик пока нет. Вставьте текст серии во вкладке «Текст серии» строками «${esc(v.name.toUpperCase())}: текст».</div>`;return}
  let h='',last=null;
  for(const l of L){
-  if(l.ep!==last){const nf=fixes.filter(f=>f.project===S.proj&&f.episode===l.ep&&same(f.character,v.name)&&f.status!=='done').length;h+=`<div class="epH"><h3>Серия ${l.ep}</h3>${nf?`<span class="pill">правок: ${nf}</span>`:''}</div>`;last=l.ep}
+  if(l.ep!==last){const zi=scripts[`${S.proj}-${l.ep}`]?.mp3zip;const nf=fixes.filter(f=>f.project===S.proj&&f.episode===l.ep&&same(f.character,v.name)&&f.status!=='done').length;h+=`<div class="epH"><h3>Серия ${l.ep}</h3>${zi&&dls?`<button class="b sm" data-zip="${l.ep}">Все mp3 серии</button>`:''}${nf?`<span class="pill">правок: ${nf}</span>`:''}</div>`;last=l.ep}
   const key=`${l.ep}:${l.idx}`,open=S.editLine===key;
-  h+=`<div class="ln"><div class="t">${hl(l.text)}</div><button class="b sm" data-ln="${key}">${open?'Закрыть':'Исправить'}</button>${open?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Комментарий</label><input id="lnNote" placeholder="что не так"><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">В правки серии ${l.ep}</button>${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`;
+  const md=l.m?`<div class="media">${l.m.a?`<button class="b sm" data-play="${key}">${S.playing===key?'■ Стоп':'▶ Слушать'}</button>${dls?`<button class="b sm" data-dl="${key}" title="${esc(l.m.a[2])}">mp3</button>`:''}`:'<span class="nomed">озвучки нет в репозитории</span>'}${l.m.v?(S.vidOpen===key?`<video controls autoplay playsinline preload="metadata" src="/_blob/${encodeURIComponent(l.m.v)}"></video><button class="b sm" data-vid="${key}">Скрыть видео</button>`:`<button class="b sm" data-vid="${key}">▶ Видео</button>`):''}</div>`:'';
+  h+=`<div class="ln"><div class="t">${hl(l.text)}</div><button class="b sm" data-ln="${key}">${open?'Закрыть':'Исправить'}</button>${md}${open?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Комментарий</label><input id="lnNote" placeholder="что не так"><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">В правки серии ${l.ep}</button>${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`;
  }
  $('cLines').innerHTML=h;
  if(S.editLine){const l=L.find(x=>`${x.ep}:${x.idx}`===S.editLine);if(l){lineSE=StressEditor($('lnSE'),{text:l.text,label:'Как должно звучать — можно менять и слова',rows:2});lineSE.line=l}}
 }
 $('cLines').onclick=e=>{
+ const pb=e.target.closest('[data-play]'),db_=e.target.closest('[data-dl]');
+ if(pb||db_){const key=(pb||db_).dataset.play||(pb||db_).dataset.dl,v=voices.find(x=>x.id===S.char),l=linesOf(S.proj,v.name).find(x=>`${x.ep}:${x.idx}`===key);if(!l?.m?.a)return;
+  if(pb&&S.playing===key){player.pause();S.playing=null;renderChar();return}
+  if(db_){mp3Blob(l).then(data=>dls.save({filename:l.m.a[2],data})).catch(saveErr);return}
+  mp3Of(l).then(u=>{player.src=u;player.play();S.playing=key;renderChar()}).catch(x=>toast('Не загрузилось: '+(x.message||x)));return}
+ const zb=e.target.closest('[data-zip]');if(zb){const id=scripts[`${S.proj}-${zb.dataset.zip}`]?.mp3zip;if(id)zipOf(id).then(b=>dls.save({filename:`${S.proj}-${zb.dataset.zip}-mp3.zip`,data:new Blob([b])})).catch(saveErr);return}
+ const vb=e.target.closest('[data-vid]');if(vb){S.vidOpen=S.vidOpen===vb.dataset.vid?null:vb.dataset.vid;renderChar();return}
  const b=e.target.closest('[data-ln]');if(b){S.editLine=S.editLine===b.dataset.ln?null:b.dataset.ln;renderChar();$('lnSE')?.querySelector('textarea').focus();return}
  if(e.target.id==='lnSave')saveLine();
  if(e.target.id==='lnAsk')askClaude(lineSE,$('lnS'));
 };
+const zipCache={},player=new Audio();player.onended=()=>{S.playing=null;if(S.view==='char')renderChar()};
+let dls=null;
+const zipOf=id=>zipCache[id]??=fetch('/_blob/'+encodeURIComponent(id)).then(r=>{if(!r.ok){delete zipCache[id];throw new Error(r.status)}return r.arrayBuffer()});
+async function mp3Blob(l){const id=scripts[`${S.proj}-${l.ep}`]?.mp3zip;if(!id)throw new Error('нет архива');
+ const b=await zipOf(id),[o,n]=l.m.a;return new Blob([b.slice(o,o+n)],{type:'audio/mpeg'})}
+async function mp3Of(l){return URL.createObjectURL(await mp3Blob(l))}
+const saveErr=x=>{if(x?.code==='declined')return;toast(x?.code==='rate_limited'?'Подождите секунду и нажмите ещё раз':x?.code==='host_unavailable'?'Здесь сохранить нельзя — откройте в браузере':'Не сохранилось: '+(x?.message||x))};
 async function saveLine(){
  const v=voices.find(x=>x.id===S.char),l=lineSE.line,g=lineSE.get(),st=$('lnS');
  const orig=plain(l.text).trim(),changed=plain(g.marked)!==orig;
@@ -528,7 +560,7 @@ const scKey=()=>`${S.proj}-${S.ep}`;
 function loadScript(){const d=scripts[scKey()];$('script').value=d?.text||'';S.out=d?.out||'';drawOut();$('risk').innerHTML='';renderLines()}
 function drawOut(){$('out').innerHTML=S.out?hl(fmtT(S.out,$('fmt').value)):'<span class="msg">Нажмите «Подставить ударения»</span>'}
 let scT;
-async function saveScript(){if(!db)return;const k=scKey(),text=$('script').value,cur=scripts[k];if(cur&&cur.text===text&&cur.out===S.out)return;try{$('scS').textContent='Сохраняю…';await db.doc('scripts/'+k).set({project:S.proj,episode:S.ep,text,out:S.out,updated:new Date().toISOString()});$('scS').textContent='Сохранено'}catch{$('scS').textContent='Не сохранилось'}}
+async function saveScript(){if(!db)return;const k=scKey(),text=$('script').value,cur=scripts[k];if(cur&&cur.text===text&&cur.out===S.out)return;try{$('scS').textContent='Сохраняю…';await db.doc('scripts/'+k).set({...(cur||{}),project:S.proj,episode:S.ep,text,out:S.out??'',updated:new Date().toISOString()});$('scS').textContent='Сохранено'}catch{$('scS').textContent='Не сохранилось'}}
 $('script').addEventListener('input',()=>{clearTimeout(scT);$('scS').textContent='';scT=setTimeout(saveScript,1500)});
 $('script').addEventListener('blur',saveScript);
 function applyDict(text){
@@ -633,6 +665,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   d.onState(({state})=>{listening=state==='listening';$('mic').classList.toggle('on',listening);$('micT').textContent=listening?'Слушаю… нажмите, чтобы остановить':'Нажмите и скажите фразу'});
  }).catch(()=>{});
  claude.use('sample').then(s=>{if(!s)return;sample=s;$('ask').hidden=false;$('claudeCheck').hidden=false}).catch(()=>{});
+ claude.use('downloads').then(d=>{if(d){dls=d;renderChar()}}).catch(()=>{});
  claude.use('assets').then(a=>{if(a){assets=a;$('audBox').hidden=false;renderChar()}}).catch(()=>{});
  db=await claude.use('db').catch(()=>null);
  if(!db){$('dbS').textContent='Хранилище недоступно — войдите в claude.ai.';return}
@@ -644,7 +677,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
  sub('voices',x=>voices=x.map(v=>({...v,name:String(v.name||''),firstEp:+v.firstEp||1})),()=>{renderTop();renderChars();keepEdit();renderLines()});
  sub('episodes',x=>extra=x.filter(e=>P[e.project]&&Number.isFinite(e.n)),renderTop);
  sub('dict',x=>dictW=x.filter(d=>P[d.project]&&d.w&&d.m).map(d=>({...d,w:String(d.w),m:String(d.m),note:String(d.note||'')})),()=>{renderTop();renderDict()});
- sub('scripts',x=>{scripts=Object.fromEntries(x.map(d=>[d.id,{project:d.project,episode:d.episode,text:String(d.text||''),out:String(d.out||''),updated:d.updated}]))},()=>{const sc=scripts[scKey()];if(document.activeElement!==$('script')&&sc&&(sc.text!==$('script').value||sc.out!==S.out))loadScript();renderChars();keepEdit()});
+ sub('scripts',x=>{scripts=Object.fromEntries(x.map(d=>[d.id,{project:d.project,episode:d.episode,text:String(d.text||''),out:String(d.out||''),updated:d.updated,mp3zip:typeof d.mp3zip==='string'?d.mp3zip:'',media:d.media&&typeof d.media==='object'?d.media:{}}]))},()=>{const sc=scripts[scKey()];if(document.activeElement!==$('script')&&sc&&(sc.text!==$('script').value||sc.out!==S.out))loadScript();renderChars();keepEdit()});
  db.doc('meta/elevenlabs').onSnapshot(s=>{const v=s.exists?s.data().voices:[];elVoices=Array.isArray(v)?v.filter(x=>x&&x.name&&x.id).map(x=>({name:String(x.name),id:String(x.id)})):[];$('elList').innerHTML=elVoices.map(x=>`<option value="${esc(x.name)}">`).join('')},()=>{});
 })();
 }
