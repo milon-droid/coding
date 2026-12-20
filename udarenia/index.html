@@ -477,9 +477,9 @@ function renderChar(){
  if(!L.length){$('cLines').innerHTML=`<div class="empty">Реплик пока нет. Вставьте текст серии во вкладке «Текст серии» строками «${esc(v.name.toUpperCase())}: текст».</div>`;return}
  let h='',last=null;
  for(const l of L){
-  if(l.ep!==last){const zi=scripts[`${S.proj}-${l.ep}`]?.mp3zip;const nf=fixes.filter(f=>f.project===S.proj&&f.episode===l.ep&&same(f.character,v.name)&&f.status!=='done').length;h+=`<div class="epH"><h3>Серия ${l.ep}</h3>${zi&&dls?`<button class="b sm" data-zip="${l.ep}">Все mp3 серии</button>`:''}${nf?`<span class="pill">правок: ${nf}</span>`:''}</div>`;last=l.ep}
+  if(l.ep!==last){const zi=scripts[`${S.proj}-${l.ep}`]?.mp3zip;const nf=fixes.filter(f=>f.project===S.proj&&f.episode===l.ep&&same(f.character,v.name)&&f.status!=='done').length;h+=`<div class="epH"><h3>Серия ${l.ep}</h3>${zi&&dls?`<button class="b sm" data-zip="${l.ep}">Все mp3 серии</button>`:''}${dls&&scripts[`${S.proj}-${l.ep}`]?.clipzip?`<button class="b sm" data-zip="${l.ep}" data-k="clipzip">Все видео серии</button>`:''}${nf?`<span class="pill">правок: ${nf}</span>`:''}</div>`;last=l.ep}
   const key=`${l.ep}:${l.idx}`,open=S.editLine===key;
-  const md=l.m?`<div class="media">${l.m.a?`<button class="b sm" data-play="${key}">${S.playing===key?'■ Стоп':'▶ Слушать'}</button>${dls?`<button class="b sm" data-dl="${key}" title="${esc(l.m.a[2])}">mp3</button>`:''}`:'<span class="nomed">озвучки нет в репозитории</span>'}${l.m.v?(S.vidOpen===key?`<video controls autoplay playsinline preload="metadata" src="/_blob/${encodeURIComponent(l.m.v)}"></video><button class="b sm" data-vid="${key}">Скрыть видео</button>`:`<button class="b sm" data-vid="${key}">▶ Видео</button>`):''}</div>`:'';
+  const md=l.m?`<div class="media">${l.m.a?`<button class="b sm" data-play="${key}">${S.playing===key?'■ Стоп':'▶ Слушать'}</button>${dls?`<button class="b sm" data-dl="${key}" title="${esc(l.m.a[2])}">mp3</button>`:''}`:'<span class="nomed">озвучки нет в репозитории</span>'}${Array.isArray(l.m.v)?(S.vidOpen===key&&vidUrl[key]?`<video controls autoplay playsinline src="${vidUrl[key]}"></video><button class="b sm" data-vid="${key}">Скрыть видео</button>`:`<button class="b sm" data-vid="${key}">▶ Видео</button>`)+(dls?`<button class="b sm" data-vdl="${key}" title="${esc(l.m.v[2])}">mp4</button>`:''):''}</div>`:'';
   h+=`<div class="ln"><div class="t">${hl(l.text)}</div><button class="b sm" data-ln="${key}">${open?'Закрыть':'Исправить'}</button>${md}${open?`<div class="ed" id="lnEd"><div id="lnSE"></div><label for="lnNote">Комментарий</label><input id="lnNote" placeholder="что не так"><div class="row" style="margin-top:10px"><button class="b pri sm" id="lnSave">В правки серии ${l.ep}</button>${sample?'<button class="b sm" id="lnAsk">Claude: рискованные слова</button>':''}<span class="msg" id="lnS"></span></div></div>`:''}</div>`;
  }
  $('cLines').innerHTML=h;
@@ -491,8 +491,11 @@ $('cLines').onclick=e=>{
   if(pb&&S.playing===key){player.pause();S.playing=null;renderChar();return}
   if(db_){mp3Blob(l).then(data=>dls.save({filename:l.m.a[2],data})).catch(saveErr);return}
   mp3Of(l).then(u=>{player.src=u;player.play();S.playing=key;renderChar()}).catch(x=>toast('Не загрузилось: '+(x.message||x)));return}
- const zb=e.target.closest('[data-zip]');if(zb){const id=scripts[`${S.proj}-${zb.dataset.zip}`]?.mp3zip;if(id)zipOf(id).then(b=>dls.save({filename:`${S.proj}-${zb.dataset.zip}-mp3.zip`,data:new Blob([b])})).catch(saveErr);return}
- const vb=e.target.closest('[data-vid]');if(vb){S.vidOpen=S.vidOpen===vb.dataset.vid?null:vb.dataset.vid;renderChar();return}
+ const zb=e.target.closest('[data-zip]');if(zb){const k=zb.dataset.k||'mp3zip',id=scripts[`${S.proj}-${zb.dataset.zip}`]?.[k];if(id)zipOf(id).then(b=>dls.save({filename:`${S.proj}-${zb.dataset.zip}-${k==='clipzip'?'video':'mp3'}.zip`,data:new Blob([b])})).catch(saveErr);return}
+ const vb=e.target.closest('[data-vid],[data-vdl]');if(vb){const key=vb.dataset.vid||vb.dataset.vdl,v=voices.find(x=>x.id===S.char),l=linesOf(S.proj,v.name).find(x=>`${x.ep}:${x.idx}`===key);if(!Array.isArray(l?.m?.v))return;
+  if(vb.dataset.vdl){clipBlob(l).then(data=>dls.save({filename:l.m.v[2],data})).catch(saveErr);return}
+  if(S.vidOpen===key){S.vidOpen=null;renderChar();return}
+  vb.textContent='Загружаю…';clipBlob(l).then(b=>{vidUrl[key]??=URL.createObjectURL(b);player.pause();S.playing=null;S.vidOpen=key;renderChar()}).catch(x=>{toast('Видео не загрузилось: '+(x.message||x));renderChar()});return}
  const b=e.target.closest('[data-ln]');if(b){S.editLine=S.editLine===b.dataset.ln?null:b.dataset.ln;renderChar();$('lnSE')?.querySelector('textarea').focus();return}
  if(e.target.id==='lnSave')saveLine();
  if(e.target.id==='lnAsk')askClaude(lineSE,$('lnS'));
@@ -502,6 +505,9 @@ let dls=null;
 const zipOf=id=>zipCache[id]??=fetch('/_blob/'+encodeURIComponent(id)).then(r=>{if(!r.ok){delete zipCache[id];throw new Error(r.status)}return r.arrayBuffer()});
 async function mp3Blob(l){const id=scripts[`${S.proj}-${l.ep}`]?.mp3zip;if(!id)throw new Error('нет архива');
  const b=await zipOf(id),[o,n]=l.m.a;return new Blob([b.slice(o,o+n)],{type:'audio/mpeg'})}
+const vidUrl={};
+async function clipBlob(l){const id=scripts[`${S.proj}-${l.ep}`]?.clipzip;if(!id)throw new Error('нет архива видео');
+ const b=await zipOf(id),[o,n]=l.m.v;return new Blob([b.slice(o,o+n)],{type:'video/mp4'})}
 async function mp3Of(l){return URL.createObjectURL(await mp3Blob(l))}
 const saveErr=x=>{if(x?.code==='declined')return;toast(x?.code==='rate_limited'?'Подождите секунду и нажмите ещё раз':x?.code==='host_unavailable'?'Здесь сохранить нельзя — откройте в браузере':'Не сохранилось: '+(x?.message||x))};
 async function saveLine(){
@@ -677,7 +683,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
  sub('voices',x=>voices=x.map(v=>({...v,name:String(v.name||''),firstEp:+v.firstEp||1})),()=>{renderTop();renderChars();keepEdit();renderLines()});
  sub('episodes',x=>extra=x.filter(e=>P[e.project]&&Number.isFinite(e.n)),renderTop);
  sub('dict',x=>dictW=x.filter(d=>P[d.project]&&d.w&&d.m).map(d=>({...d,w:String(d.w),m:String(d.m),note:String(d.note||'')})),()=>{renderTop();renderDict()});
- sub('scripts',x=>{scripts=Object.fromEntries(x.map(d=>[d.id,{project:d.project,episode:d.episode,text:String(d.text||''),out:String(d.out||''),updated:d.updated,mp3zip:typeof d.mp3zip==='string'?d.mp3zip:'',media:d.media&&typeof d.media==='object'?d.media:{}}]))},()=>{const sc=scripts[scKey()];if(document.activeElement!==$('script')&&sc&&(sc.text!==$('script').value||sc.out!==S.out))loadScript();renderChars();keepEdit()});
+ sub('scripts',x=>{scripts=Object.fromEntries(x.map(d=>[d.id,{project:d.project,episode:d.episode,text:String(d.text||''),out:String(d.out||''),updated:d.updated,mp3zip:typeof d.mp3zip==='string'?d.mp3zip:'',clipzip:typeof d.clipzip==='string'?d.clipzip:'',media:d.media&&typeof d.media==='object'?d.media:{}}]))},()=>{const sc=scripts[scKey()];if(document.activeElement!==$('script')&&sc&&(sc.text!==$('script').value||sc.out!==S.out))loadScript();renderChars();keepEdit()});
  db.doc('meta/elevenlabs').onSnapshot(s=>{const v=s.exists?s.data().voices:[];elVoices=Array.isArray(v)?v.filter(x=>x&&x.name&&x.id).map(x=>({name:String(x.name),id:String(x.id)})):[];$('elList').innerHTML=elVoices.map(x=>`<option value="${esc(x.name)}">`).join('')},()=>{});
 })();
 }
