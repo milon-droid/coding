@@ -218,7 +218,7 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
 </section>
 
 <section id="v-fix" hidden>
- <div class="head"><h1 id="fixH">Правки</h1><button class="b sm" id="copyFix">Копировать новые</button></div>
+ <div class="head"><h1 id="fixH">Правки</h1><div class="row" style="gap:8px"><button class="b sm" id="copyFix">Копировать новые</button><button class="b sm pri" id="mdFix" title="Все правки проекта по всем сериям — одним markdown-файлом">Скачать .md</button></div></div>
  <div class="row sp" style="margin-bottom:10px"><div class="filters" id="filt"></div><input id="q" type="search" placeholder="Поиск" aria-label="Поиск по правкам" style="max-width:260px"></div>
  <div class="list" id="fixList"></div>
  <p class="msg" id="dbS"></p>
@@ -483,6 +483,21 @@ $('fixList').onclick=async e=>{
 };
 $('copyFix').onclick=e=>{const L=fixes.filter(f=>f.project===S.proj&&f.episode===S.ep&&f.status!=='done');
  copy(`${P[S.proj].t}, серия ${S.ep} — правки:\n`+(L.map(f=>`• ${f.original&&plain(f.marked).trim()!==f.original.trim()?f.original+' → ':''}${f.marked}${f.character?' ['+f.character+']':''}${f.scene?' ('+f.scene+')':''}${f.note?' — '+f.note:''}`).join('\n')||'нет новых'),e.target)};
+
+function fixesMd(p){const now=new Date(),F=fixes.filter(f=>f.project===p),eps_=[...new Set(F.map(f=>f.episode))].sort((a,b)=>a-b);
+ const cell=x=>String(x??'').replace(/\|/g,'\\|').replace(/\n/g,' ');
+ let md=`# ${P[p].t} — правки озвучки\n\nВыгружено ${now.toLocaleString('ru-RU')}. Всего правок: ${F.length}, новых: ${F.filter(f=>f.status!=='done').length}.\n`;
+ for(const n of eps_){const L=F.filter(f=>f.episode===n).sort((a,b)=>(a.lineIndex??1e9)-(b.lineIndex??1e9)||(a.created||'').localeCompare(b.created||''));
+  md+=`\n## Серия ${n}\n\n| № | Кто | Как было | Как надо | Заметка | Файл | Статус |\n|---|---|---|---|---|---|---|\n`;
+  for(const f of L){const l=f.lineIndex!=null?lineByKey(`${n}:${f.lineIndex}`):null,ch=plain(f.marked||'').trim()!==(f.original||'').trim();
+   md+=`| ${f.lineIndex!=null?f.lineIndex+1:''} | ${cell(f.character)} | ${cell(f.original||f.phrase)} | ${ch||/\u0301/.test(f.marked||'')?cell(f.marked):'—'} | ${cell(f.note)} | ${cell(l?.m?.a?.[2]||'')} | ${f.status==='done'?'внесена':'новая'} |\n`}}
+ const by={};for(const f of F.filter(f=>f.status!=='done'))by[f.character||'—']=(by[f.character||'—']||0)+1;
+ if(Object.keys(by).length)md+=`\n## Новые правки по персонажам\n\n`+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`- ${k}: ${v}`).join('\n')+'\n';
+ if(!F.length)md+='\nПравок пока нет.\n';
+ return md}
+$('mdFix').onclick=async()=>{const p=S.proj,md=fixesMd(p),fn=`${p}-pravki-${new Date().toISOString().slice(0,10)}.md`;
+ if(!dls){copy(md,$('mdFix'));toast('Скачивание здесь недоступно — текст .md скопирован');return}
+ try{await dls.save({filename:fn,data:new Blob([md],{type:'text/markdown'})})}catch(x){if(x?.code==='declined')return;copy(md,$('mdFix'));toast('Не скачалось — текст .md скопирован в буфер')}};
 
 // ===== characters =====
 const initials=n=>esc(String(n||'?').trim().slice(0,1).toUpperCase());
