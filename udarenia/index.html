@@ -370,6 +370,19 @@ body[data-s=popal] .srch:hover,body[data-s=popal] .ep:hover{transform:translate(
 @media(max-width:820px){body[data-s=popal] .top::after{display:none}}
 @media(prefers-reduced-motion:reduce){.top::after{animation:none!important}}
 
+/* header: кнопки видно при наведении — как в навбаре */
+.top .series button,.top .ep,.top .srch{cursor:pointer;transition:background .15s,color .15s,border-color .15s,box-shadow .15s,transform .12s}
+.top .series button:active,.top .ep:active,.top .srch:active{transform:translate(1px,1px)!important}
+body[data-s=blackout] .top .series button[aria-pressed=false]:hover{color:#fff;background:rgba(255,45,61,.14);box-shadow:inset 0 0 0 1px rgba(255,45,61,.7),0 0 12px rgba(255,45,61,.35);text-shadow:0 0 6px rgba(255,120,130,.8);animation:flickT .35s}
+body[data-s=blackout] .top .ep:not([aria-pressed=true]):hover,body[data-s=blackout] .top .srch:hover{color:#fff;border-color:#ff2d3d;background:rgba(40,10,16,.75);box-shadow:0 0 0 1px rgba(255,45,61,.35),0 0 14px rgba(255,45,61,.4);text-shadow:0 0 6px rgba(255,120,130,.8);animation:flickT .35s}
+body[data-s=blackout] .top .ep[aria-pressed=true]:hover{box-shadow:0 0 14px rgba(200,228,255,.45)}
+body[data-s=blackout] .top .srch:hover svg{filter:drop-shadow(0 0 5px rgba(255,90,100,.9))}
+body[data-s=popal] .top .series button[aria-pressed=false]:hover{background:#ffd400;color:#141208;box-shadow:inset 0 0 0 2px #141208}
+body[data-s=popal] .top .ep:not([aria-pressed=true]):hover,body[data-s=popal] .top .srch:hover{background:#ffd400;color:#141208}
+body[data-s=popal] .top .srch:hover svg{color:#ff3b1f}
+@media(prefers-reduced-motion:reduce){.top button:hover{animation:none!important}}
+.top .epbar{padding:4px 6px 6px 4px}
+
 .ph img.crop{inset:auto;top:6%;left:50%;width:calc(100% / var(--cw));height:auto;max-width:none;object-fit:fill;transform:translate(calc(var(--cx) * -100%),calc(var(--ct) * -100%))}
 .ph .ok-t{top:auto;bottom:8px;right:8px}
 
