@@ -285,7 +285,7 @@ body[data-s=popal] .ib.play:not(:disabled){border-color:var(--line);box-shadow:2
  <div class="head"><h1>Словарь ударений</h1><button class="b sm" id="copyDict">Копировать проверенные</button></div>
  <div class="filters" id="dtabs" style="margin-bottom:14px"></div>
  <div id="dispBox">
-  <p class="hint" style="margin:0 0 12px">Слова, где синтез может ошибиться. Послушайте, как они прозвучали в серии, нажмите ударную гласную и «Верно» — слово уйдёт в проверенные, и синтез будет брать ударение оттуда.</p>
+  <p class="hint" style="margin:0 0 12px">Слова, где синтез может ошибиться. Послушайте, как они прозвучали в серии. Нажмите ударную гласную и «В словарь» — ударение закрепится, и синтез будет брать его оттуда. Если слово и так звучит правильно и закреплять не нужно — «Убрать из списка».</p>
   <div class="list" id="dispList"></div>
  </div>
  <div class="grid" id="okBox">
@@ -661,7 +661,7 @@ function renderDisp(){
   const refs=d.refs.slice(0,4).map(rf=>{const l=lineByKey(rf);if(!l)return '';const t=plain(l.text),ix=t.toLowerCase().indexOf(w.toLowerCase()),a=Array.isArray(l.m?.a),pl=S.playing===rf;
    const tx=ix<0?esc(t):esc(t.slice(0,ix))+'<mark>'+esc(t.slice(ix,ix+w.length))+'</mark>'+esc(t.slice(ix+w.length));
    return `<div class="ref"><button class="ib play" data-play="${rf}"${a?'':' disabled'} aria-label="Слушать">${pl?I.stop:I.play}</button><span><span class="meta">Серия ${l.ep} · ${esc(l.who)}:</span> ${tx}</span></div>`}).join('');
-  return `<div class="item dw"><div class="row sp" style="align-items:flex-end"><div class="pick">${pick}</div><div class="acts2"><button class="b pri sm" data-ok="${esc(d.id)}">Верно</button><button class="b ghost sm" data-skip="${esc(d.id)}">Не спорное</button></div></div><div class="meta">${esc(d.why)}${d.refs.length>4?` · ещё ${d.refs.length-4} в серии`:''}</div><div class="refs">${refs}</div></div>`}).join('');
+  return `<div class="item dw"><div class="row sp" style="align-items:flex-end"><div class="pick">${pick}</div><div class="acts2"><button class="b pri sm" data-ok="${esc(d.id)}" title="Закрепить это ударение — синтез будет брать его из словаря">В словарь</button><button class="b ghost sm" data-skip="${esc(d.id)}" title="Синтез и так читает правильно — убрать, ничего не закрепляя">Убрать из списка</button></div></div><div class="meta">${esc(d.why)}${d.refs.length>4?` · ещё ${d.refs.length-4} в серии`:''}</div><div class="refs">${refs}</div></div>`}).join('');
 }
 $('dtabs').onclick=e=>{const b=e.target.closest('[data-dt]');if(b){S.dtab=b.dataset.dt;renderDisp()}};
 $('dispList').addEventListener('click',async e=>{
