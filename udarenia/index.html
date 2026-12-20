@@ -476,7 +476,8 @@ $('copyFix').onclick=e=>{const L=fixes.filter(f=>f.project===S.proj&&f.episode==
 const initials=n=>esc(String(n||'?').trim().slice(0,1).toUpperCase());
 const ICONS={mic:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path d="M9 7h2M9 10h2" opacity=".6"/></svg>',
  person:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" opacity=".55"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>'};
-const photo=v=>v?.photoId?`<img src="/_blob/${encodeURIComponent(v.photoId)}" alt="${esc(v.name)}">`:(ICONS[v?.icon]||ICONS.person);
+const imgR={};try{Object.assign(imgR,JSON.parse(localStorage.getItem('imgR')||'{}'))}catch{}
+const photo=v=>v?.photoId?(r=>`<img src="/_blob/${encodeURIComponent(v.photoId)}" alt="${esc(v.name)}"${r>2?` class="tall" style="--r:${r}"`:''}>`)(imgR[v.photoId]):(ICONS[v?.icon]||ICONS.person);
 const epLines=(p,n)=>{const sc=scripts[`${p}-${n}`];return sc?lineSplit(sc.out||sc.text).map(l=>({ep:n,idx:l.idx,who:l.who,text:l.text,m:sc.media?.[l.idx]||null})):[]};
 function linesOf(p,name){return eps(p).flatMap(n=>epLines(p,n).filter(l=>same(l.who,name)))}
 const lineByKey=k=>{const [e,i]=k.split(':').map(Number);return epLines(S.proj,e).find(l=>l.idx===i)};
@@ -485,7 +486,7 @@ const charFixes=v=>fixes.filter(f=>f.project===v.project&&f.status!=='done'&&sam
 function doneSt(v){if(!v?.done)return '';return charFixes(v).some(f=>(f.updated||f.created||'')>v.done)?'again':'done'}
 async function toggleDone(id){const v=voices.find(x=>x.id===id);if(!v)return;const st=doneSt(v),prev=v.done||null,now=st==='done'?null:new Date().toISOString();
  try{await db.doc('voices/'+id).update({done:now});toast(now?`${v.name}: озвучка готова`:`${v.name}: снова в работе`,()=>db.doc('voices/'+id).update({done:prev}))}catch(x){saveErr(x)}}
-document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.closest('.ph'))return;const r=t.naturalHeight/t.naturalWidth;if(r>2){t.style.setProperty('--r',r);t.classList.add('tall')}},true);
+document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.closest('.ph'))return;const r=+(t.naturalHeight/t.naturalWidth).toFixed(4),k=decodeURIComponent(t.getAttribute('src').split('/_blob/')[1]||'');if(k&&imgR[k]!==r){imgR[k]=r;try{localStorage.setItem('imgR',JSON.stringify(imgR))}catch{}}if(r>2){t.style.setProperty('--r',r);t.classList.add('tall')}},true);
 const lineFix=l=>fixes.find(f=>f.project===S.proj&&f.episode===l.ep&&f.lineIndex===l.idx&&f.status!=='done');
 const openFix=l=>fixes.some(f=>f.project===S.proj&&f.episode===l.ep&&f.lineIndex===l.idx&&f.status!=='done');
 function lineRow(l,who){
