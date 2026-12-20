@@ -134,7 +134,7 @@ body[data-s=blackout] .ph{background:radial-gradient(ellipse at 50% 22%,rgba(200
 .cpage{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
 .cpage .ph{aspect-ratio:4/5;border-radius:calc(var(--r) + 4px);border:var(--bw) solid var(--line);box-shadow:var(--sh)}
 @media(max-width:820px){.cpage{grid-template-columns:96px minmax(0,1fr);gap:14px}.cpage .ph{aspect-ratio:1}.cpage.edit>div:last-child{grid-column:1/-1}}
-.vset{margin-top:12px}.vset summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:700;min-height:36px;display:flex;align-items:center}
+.vset{margin-top:12px}.vset summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:700;min-height:36px;display:inline-flex;align-items:center;gap:6px;list-style:none}.vset summary::-webkit-details-marker{display:none}.vset summary::before{content:'▸';transition:transform .15s}.vset[open] summary::before{transform:rotate(90deg)}.vset summary:hover{color:var(--ink)}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin-top:6px}
 .kv span:nth-child(odd){color:var(--mute)}
 .tools{display:flex;gap:8px;margin-bottom:6px}.tools input{flex:1 1 auto}.tools select{flex:0 1 220px}
@@ -566,8 +566,8 @@ function renderChar(){
  $('cView').hidden=S.cEdit;$('cForm').hidden=!S.cEdit;document.querySelector('.cpage').classList.toggle('edit',!!S.cEdit);
  if(v){
   $('cName').textContent=v.name;$('cDesc').textContent=v.desc||'Описания пока нет — добавьте в карточке.';
-  $('cVoiceS').textContent=v.voice?`Голос: ${v.voice}`:'Голос и настройки';
-  $('cKv').innerHTML=[['Впервые',`серия ${v.firstEp}`],['Голос',v.voice],['Voice ID',v.voiceId],['Модель',v.model],['Скорость',v.speed],['Stability',v.stability],['Similarity',v.similarity],['Style',v.style],['Манера',v.manner],['Эталон',v.reference]].filter(r=>r[1]).map(r=>`<span>${r[0]}</span><span>${esc(r[1])}</span>`).join('');
+  $('cVoiceS').textContent=v.voice?`Голос ElevenLabs: ${v.voice} — настройки`:'Голос ElevenLabs не задан';
+  $('cKv').innerHTML=[['Впервые',`серия ${v.firstEp}`],...(v.voice||v.voiceId?[]:[['Голос','не задан — нажмите «Изменить», чтобы вписать голос и Voice ID']]),['Голос',v.voice],['Voice ID',v.voiceId],['Модель',v.model],['Скорость',v.speed],['Stability',v.stability],['Similarity',v.similarity],['Style',v.style],['Манера',v.manner],['Эталон',v.reference]].filter(r=>r[1]).map(r=>`<span>${r[0]}</span><span>${esc(r[1])}</span>`).join('');
   $('cWarn').textContent=v.voiceId?'':'Нет Voice ID — в следующей серии голос может отличаться.';
   {const st=doneSt(v),nf=charFixes(v).length;$('cPhoto').className='ph'+(st?' '+st:nf?' hasfx':'');
    $('cPhoto').insertAdjacentHTML('beforeend',`<button class="ok-t" type="button" title="${st==='done'?'Снять отметку — снова в работе':st==='again'?'После отметки появились новые правки. Нажмите, чтобы снова отметить готовым':'Отметить: озвучка закончена и правильная'}"><i>${st==='done'?'✓':st==='again'?'↻':'○'}</i><span>${st==='done'?'Готово':st==='again'?'Снова':'Готово?'}</span></button>`);
