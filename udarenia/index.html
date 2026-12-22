@@ -445,6 +445,16 @@ body[data-s=popal] .layer{background:radial-gradient(circle,light-dark(rgba(20,1
 /* тост на телефоне: во всю ширину, кнопка целиком */
 .toast button{flex:none}@media(max-width:820px){.toast{left:10px;right:10px;transform:none;max-width:none;justify-content:space-between;border-radius:20px;line-height:1.35}body.lay .toast{bottom:92px}}
 @media(max-width:820px){body[data-s=popal] .side button[data-v]{color:#141208}.side button[data-v]>span:first-of-type{font-size:9.5px!important}}
+
+/* меню «Ещё», карточка правки */
+.mn{position:relative}.mn>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}.mn>summary::-webkit-details-marker{display:none}
+.mnB{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(300px,calc(100vw - 28px));display:grid;gap:8px;padding:12px;border:var(--bw) solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.mnB label{margin:0;font-size:13px;color:var(--mute)}.mnB select{width:100%}.mnB .b{width:100%;justify-content:flex-start;text-align:left;flex-wrap:wrap;height:auto;padding-block:9px}.mnB .b small{flex-basis:100%;font-weight:500;color:var(--mute)}.mnB #epDl{display:grid;gap:8px}.mnB #epDl:empty{display:none}
+#v-ep .epT{flex-wrap:nowrap;margin-bottom:8px}#v-ep .epT input{flex:1 1 auto;min-width:0}#v-ep .epT select{flex:0 1 190px;min-width:0}
+@media(min-width:601px){#copyEl2{display:none!important}}
+.fxT{display:flex;gap:12px;align-items:flex-start}.fxT>div{flex:1;min-width:0}.fxL{font-size:17px;font-weight:700;line-height:1.35}.fxW{margin-top:6px}.fxN{margin:6px 0 0;max-width:68ch;line-height:1.5}.fxA{margin-top:10px;gap:8px}
+.how{margin:0 0 12px}.how summary{cursor:pointer;color:var(--mute);width:max-content}.how ul{margin:8px 0 0;padding-left:20px;line-height:1.6}
+@media(max-width:600px){#v-ep .head,#v-fix .head{flex-wrap:nowrap}#v-ep .head h1,#v-fix .head h1{font-size:24px;min-width:0}#v-ep .head>.row,#v-fix .head>.row{flex-wrap:nowrap;flex:none}#copyEl{display:none}.epGo{padding:10px 12px;gap:8px}#v-ep .epT select{flex-basis:110px}#epHint{margin:0 0 4px}#dNewF{flex-wrap:nowrap}#dNewF input{flex:1 1 0!important;min-width:0}#dNewF .b{font-size:0;padding:0 14px}#dNewF .b::before{content:'+';font-size:22px}#v-fix #q{max-width:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body data-s="popal">
 
@@ -460,10 +470,9 @@ body[data-s=popal] .layer{background:radial-gradient(circle,light-dark(rgba(20,1
 <main>
 
 <section id="v-ep">
- <div class="head"><h1 id="epH">Серия</h1><div class="row"><select class="stage" id="stage" aria-label="Этап серии"></select><span id="epDl" class="row"></span></div></div>
- <div class="row" style="margin:-6px 0 12px"><button class="b sm" id="copyEl" title="Весь текст серии с ударениями из словаря">Скопировать для ElevenLabs</button><select id="fmt" class="stage" aria-label="Как отмечать ударение" title="Как отметить ударения в тексте, который копирует кнопка «Скопировать для ElevenLabs». Знак ́ — для ElevenLabs; плюс и большая буква — для других программ." style="width:auto"><option value="acute">Ударение знаком: за́мок</option><option value="plus">Ударение плюсом: з+амок</option><option value="caps">Ударение буквой: зАмок</option></select><button class="b sm ghost" id="editTxt">Править текст</button><button class="b sm ghost" id="delEp" hidden>Удалить серию</button></div>
- <div class="tools"><input id="lq" type="search" placeholder="Найти реплику" aria-label="Найти реплику"><select id="lw" aria-label="Кто говорит"></select></div>
+ <div class="head"><h1 id="epH">Серия</h1><div class="row"><button class="b sm" id="copyEl" title="Весь текст серии с ударениями из словаря">Скопировать для ElevenLabs</button><details class="mn" id="epMn"><summary class="b sm" aria-label="Ещё действия">Ещё ▾</summary><div class="mnB"><label for="stage">Этап серии</label><select class="stage" id="stage"></select><label for="fmt">Как отмечать ударение при копировании</label><select id="fmt" class="stage"><option value="acute">Знаком: за́мок — для ElevenLabs</option><option value="plus">Плюсом: з+амок</option><option value="caps">Большой буквой: зАмок</option></select><button class="b sm" id="copyEl2">Скопировать для ElevenLabs</button><span id="epDl"></span><button class="b sm" id="editTxt">Править текст серии</button><button class="b sm ghost" id="delEp" hidden>Удалить серию</button></div></details></div></div>
  <div class="epGo" id="epGo" hidden></div>
+ <div class="tools epT"><input id="lq" type="search" placeholder="Найти реплику" aria-label="Найти реплику"><select id="lw" aria-label="Кто говорит"></select></div>
  <p class="hint" id="epHint"></p>
  <div class="lines" id="epLines"></div>
 </section>
@@ -484,7 +493,7 @@ body[data-s=popal] .layer{background:radial-gradient(circle,light-dark(rgba(20,1
 </section>
 
 <section id="v-fix" hidden>
- <div class="head"><h1 id="fixH">Правки</h1><div class="row" style="gap:8px"><button class="b sm" id="copyFix">Копировать новые</button><button class="b sm" id="drive" data-tip="Список правок, кадры и утверждённые записи — в папку сериала">На Google Диск</button><button class="b sm pri" id="mdFix" title="Все правки проекта по всем сериям — одним markdown-файлом">Скачать .md</button></div></div>
+ <div class="head"><h1 id="fixH">Правки</h1><div class="row" style="gap:8px"><button class="b sm pri" id="mdFix" title="Все правки проекта по всем сериям — одним markdown-файлом">Скачать .md</button><details class="mn" id="fxMn"><summary class="b sm" aria-label="Ещё действия">Ещё ▾</summary><div class="mnB"><button class="b sm" id="drive">На Google Диск<small>список, кадры и утверждённые записи</small></button><button class="b sm" id="copyFix">Копировать новые<small>текстом, для этой серии</small></button></div></details></div></div>
  <div class="card drBox" id="drBox" role="status" hidden></div>
  <div class="row sp" style="margin-bottom:10px"><div class="filters" id="filt"></div><input id="q" type="search" placeholder="Поиск" aria-label="Поиск по правкам" style="max-width:260px"></div>
  <div class="list" id="fixList"></div>
@@ -571,8 +580,8 @@ body[data-s=popal] .layer{background:radial-gradient(circle,light-dark(rgba(20,1
  <div class="head"><h1>Словарь ударений</h1><button class="b sm" id="copyDict">Копировать проверенные</button></div>
  <div class="filters" id="dtabs" style="margin-bottom:14px"></div>
  <div id="dispBox">
-  <p class="hint" style="margin:0 0 12px">Послушайте, как звучит слово. ✓ — верно. ✗ — ошибка: сразу откроется правка с нужным ударением, нажмите «В правки серии» — реплика уйдёт во вкладку «Правки» на переозвучку. «Правка» — написать свою (пауза, эмоция, другое слово). «В словарь» закрепит ударение для будущих серий; «Убрать из списка» — если слово везде звучит верно.</p>
-  <form class="row" id="dNewF" style="margin-bottom:14px"><input id="dNew" placeholder="Найти слово в сериях, например: хаос" autocomplete="off" style="flex:1 1 220px;width:auto"><button class="b sm" type="submit">Добавить в спорные</button><span class="msg" id="dNewS"></span></form>
+  <details class="how"><summary>Как это работает</summary><ul><li>✓ — в этом месте звучит верно.</li><li>✗ — ошибка: откроется правка с нужным ударением.</li><li>«Правка» — своя: пауза, эмоция, другое слово.</li><li>«В словарь» — закрепить ударение для будущих серий.</li><li>«Убрать из списка» — слово везде звучит верно.</li></ul></details>
+  <form class="row" id="dNewF" style="margin-bottom:14px"><input id="dNew" placeholder="Найти слово в сериях, например: хаос" autocomplete="off" style="flex:1 1 220px;width:auto"><button class="b sm" type="submit" aria-label="Добавить в спорные">Добавить в спорные</button><span class="msg" id="dNewS"></span></form>
   <div class="list" id="dFind" hidden></div>
   <div class="list" id="dispList"></div>
  </div>
@@ -706,7 +715,7 @@ function renderTop(){
  $('stage').innerHTML=`<option value="">Этап: не указан</option>`+STAGES.map(s=>`<option value="${s}"${stageOf(p,S.ep)===s?' selected':''}>Этап: ${s}</option>`).join('');$('stage').disabled=!db;
  const nNew=fixes.filter(f=>f.project===p&&f.episode===S.ep&&f.status!=='done').length;
  const cur=S.view==='char'?'chars':S.view==='tts'?'ep':S.view,nDisp=disputed.filter(d=>d.project===p&&d.status==='open').length;
- $('nav').innerHTML=NAV.map(([k,t],i)=>`<button data-v="${k}" aria-current="${cur===k}" data-tip="${t}" data-k="${i+1}">${IC[k]}<span>${t}</span>${k==='fix'&&nNew?`<span class="n">${nNew}</span>`:k==='dict'&&nDisp?`<span class="n">${nDisp}</span>`:''}<i class="nk kbOnly">${i+1}</i></button>`).join('')+
+ $('nav').innerHTML=NAV.map(([k,t],i)=>`<button data-v="${k}" aria-current="${cur===k}" data-k="${i+1}" data-nt>${IC[k]}<span>${t}</span>${k==='fix'&&nNew?`<span class="n">${nNew}</span>`:k==='dict'&&nDisp?`<span class="n">${nDisp}</span>`:''}<i class="nk kbOnly">${i+1}</i></button>`).join('')+
   `<div class="stats"><span class="hello">${esc(S.hello[p]??=pick(TH[p].hello))}</span>${meterHtml(p)}<span><b>${fixes.filter(f=>f.project===p&&f.status!=='done').length}</b> новых правок в сериале</span><span><b>${buildDict(p).length}</b> слов в словаре</span><span><b>${chars(p).length}</b> персонажей</span>${todoHtml(p)}<button class="kbtn kbOnly" data-keys data-k="?" data-tip="Все горячие клавиши">⌨ Горячие клавиши</button></div>`;
  ['ep','rev','fix','chars','char','tts','dict','ai'].forEach(v=>$('v-'+v).hidden=S.view!==v);
  $('whoList').innerHTML=chars(p).map(v=>`<option value="${esc(v.name)}">`).join('');
@@ -741,14 +750,13 @@ $('save').onclick=async()=>{
  }catch(x){st.textContent='Не сохранилось: '+(x.message||x.code);st.className='msg err'}
  $('save').disabled=false;
 };
-function fixCard(f){const ch=f.original&&plain(f.marked).trim()!==f.original.trim(),ft=fixT(f),rv=ft!=null&&scripts[`${f.project}-${f.episode}`]?.epvideo;return `<div class="item${f.status==='done'?' dn':''}${S.fcur===f.id?' cur':''}" data-fid="${esc(f.id)}">
-  <div class="row sp" style="align-items:flex-start"><span class="w">${f.words.length?f.words.map(w=>hl(w.m)).join(', '):ch?'Новый текст реплики':'Замечание к озвучке'}</span><span class="pill${f.status==='done'?' off':''}">${f.status==='done'?'внесено':'новая'}</span></div>
-  ${ch?`<div class="meta"><s>${esc(f.original)}</s></div>`:''}
-  <div style="margin-top:4px">${hl(f.marked)}</div>
-  <div class="meta">${[fixT(f)!=null?'⏱ '+tmT(fixT(f)):'',f.character,f.scene,f.cats?.length?f.cats.join(', '):'',f.allEpisodes?'во всех сериях':'только эта серия',f.seg?`кусок ${secT(f.seg[0])}–${secT(f.seg[1])} с`:'',f.note].filter(Boolean).map(esc).join(' · ')}</div>
+function fixCard(f){const ch=f.original&&plain(f.marked).trim()!==f.original.trim(),ft=fixT(f),rv=ft!=null&&scripts[`${f.project}-${f.episode}`]?.epvideo,ln=f.lineIndex!=null&&f.project===S.proj?lineByKey(`${f.episode}:${f.lineIndex}`):null,W=f.words.length;return `<div class="item fxC${f.status==='done'?' dn':''}${S.fcur===f.id?' cur':''}" data-fid="${esc(f.id)}">
+  <div class="fxT">${ln?.m?.a?playB(ln):''}<div><div class="meta">${[f.character,ft!=null?tmT(ft):'',f.scene].filter(Boolean).map(esc).join(' · ')}</div><div class="fxL">${hl(f.marked)}</div>${ch?`<div class="meta">Было: <s>${esc(f.original)}</s></div>`:''}</div>${f.status==='done'?'<span class="pill off">внесено</span>':''}</div>
+  ${W?`<div class="fxW">Ударение: <b>${f.words.map(w=>hl(w.m)).join(', ')}</b></div>`:''}${f.note?`<p class="fxN">${esc(f.note)}</p>`:''}
+  <div class="meta">${[f.cats?.length?f.cats.join(', '):'',W&&f.allEpisodes?'ударение для всех серий':'',f.seg?`кусок ${secT(f.seg[0])}–${secT(f.seg[1])} с`:''].filter(Boolean).map(esc).join(' · ')}</div>
   ${f.frameId?`<a href="/_blob/${encodeURIComponent(f.frameId)}" target="_blank"><img class="fxFrame" src="/_blob/${encodeURIComponent(f.frameId)}" alt="кадр с пометкой"></a>`:''}
-  ${f.audioId?`<div class="frec${f.audioOk?' ok':''}"><div class="row sp"><strong>${f.audioOk?'✓ Запись утверждена':'Ваша запись — послушайте'}</strong><span class="meta">${esc(f.audioName||'')}</span></div><audio controls preload="none" src="/_blob/${encodeURIComponent(f.audioId)}"></audio><div class="row">${f.project===S.proj?`<button class="b sm pri" data-cmp="${esc(f.id)}" data-k="C" data-tip="Было и стало рядом, примерка в видео">⇄ Сравнить</button>`:''}${f.audioOk?`<button class="b sm" data-aok="${esc(f.id)}">Снять утверждение</button>`:`<button class="b sm ok" data-aok="${esc(f.id)}">✓ Утвердить</button>`}<button class="b sm" data-rec="${esc(f.id)}" data-rk="${canMic()?'mic':'file'}">Перезаписать</button><button class="b sm ghost" data-adel="${esc(f.id)}">Удалить запись</button></div></div>`:(assets?`<div class="recb row">${f.takes.length&&f.project===S.proj?`<button class="b sm pri" data-cmp="${esc(f.id)}" data-k="C" data-tip="Послушать дубли рядом с тем, что было">⇄ Выбрать дубль: ${f.takes.length}</button>`:''}${recBtns(`data-rec="${esc(f.id)}" data-rk`)}</div>`:'')}
-  <div class="row" style="margin-top:8px"><button class="b sm${f.status==='done'?'':' ok'}" data-done="${esc(f.id)}" data-k="D" data-tip="${f.status==='done'?'Вернуть правку в работу':'Правка внесена в озвучку'}">${f.status==='done'?'Вернуть в новые':'✓ Внесено'}</button><button class="b sm" data-edit="${esc(f.id)}" data-k="E" data-tip="Изменить правку">${I.pen} Изменить</button>${rv?`<button class="b sm" data-rvgo="${esc(f.id)}" data-k="P" data-tip="Открыть кадр в Центре правок">${IC.rev} ${tmT(ft)}</button>`:''}<button class="b sm ghost" data-del="${esc(f.id)}">Удалить</button></div></div>`}
+  ${f.audioId?`<div class="frec${f.audioOk?' ok':''}"><div class="row sp"><strong>${f.audioOk?'✓ Запись утверждена':'Ваша запись — послушайте'}</strong><span class="meta">${esc(f.audioName||'')}</span></div><audio controls preload="none" src="/_blob/${encodeURIComponent(f.audioId)}"></audio><div class="row">${f.project===S.proj?`<button class="b sm pri" data-cmp="${esc(f.id)}" data-k="C" data-tip="Было и стало рядом, примерка в видео">⇄ Сравнить</button>`:''}${f.audioOk?`<button class="b sm" data-aok="${esc(f.id)}">Снять утверждение</button>`:`<button class="b sm ok" data-aok="${esc(f.id)}">✓ Утвердить</button>`}<button class="b sm" data-rec="${esc(f.id)}" data-rk="${canMic()?'mic':'file'}">Перезаписать</button><button class="b sm ghost" data-adel="${esc(f.id)}">Удалить запись</button></div></div>`:''}
+  <div class="row fxA">${!f.audioId&&assets?`${f.takes.length&&f.project===S.proj?`<button class="b sm pri" data-cmp="${esc(f.id)}" data-k="C" data-tip="Послушать дубли рядом с тем, что было">⇄ Выбрать дубль: ${f.takes.length}</button>`:''}`:''}<button class="b sm${f.status==='done'?'':' ok'}" data-done="${esc(f.id)}" data-k="D" data-tip="${f.status==='done'?'Вернуть правку в работу':'Правка внесена в озвучку'}">${f.status==='done'?'Вернуть в новые':'✓ Внесено'}</button><button class="b sm" data-edit="${esc(f.id)}" data-k="E" data-tip="Изменить правку">${I.pen} Изменить</button>${rv?`<button class="b sm" data-rvgo="${esc(f.id)}" data-k="P" data-tip="Открыть кадр в Центре правок">${IC.rev} ${tmT(ft)}</button>`:''}${!f.audioId&&assets?recBtns(`data-rec="${esc(f.id)}" data-rk`,'🎙 Голосом'):''}<button class="b sm ghost" data-del="${esc(f.id)}">Удалить</button></div></div>`}
 function renderFixes(){
  const all=fixes.filter(f=>f.project===S.proj&&f.episode===S.ep),q=$('q').value.trim().toLowerCase();
  $('fixH').textContent=`Правки · серия ${S.ep}`;
@@ -760,6 +768,7 @@ function renderFixes(){
 $('filt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){S.filt=b.dataset.f;renderFixes()}};
 $('q').oninput=renderFixes;
 $('fixList').onclick=async e=>{
+ if(e.target.closest('[data-play]')){onLines(e);setTimeout(fxIcons,60);return}
  const rg=e.target.closest('[data-rvgo]');if(rg){const f=fixes.find(x=>x.id===rg.dataset.rvgo);if(f)goRev(f.episode,fixT(f),f.id);return}
  const rc=e.target.closest('[data-rec]'),ak=e.target.closest('[data-aok]'),ad=e.target.closest('[data-adel]');
  if(rc){attachRec(rc.dataset.rec,rc.dataset.rk||'file');return}
@@ -1026,7 +1035,7 @@ function renderEp(){
  $('lw').innerHTML=`<option value="">Все</option>`+names.map(n=>`<option${n===w?' selected':''}>${esc(n)}</option>`).join('');
  const F=L.filter(l=>(!w||l.who===w)&&(!q||(l.who+' '+plain(l.text)).toLowerCase().includes(q)));
  const na=L.filter(l=>l.m?.a).length;
- $('epHint').textContent=L.length?`${L.length} реплик · озвучено ${na}${F.length!==L.length?` · показано ${F.length}`:''}. Нажмите ▶, чтобы послушать, и «Исправить», чтобы отметить ударение или написать, что не так.`:'';
+ $('epHint').textContent=L.length?`${L.length} реплик · озвучено ${na}${F.length!==L.length?` · показано ${F.length}`:''}`:'';
  {const st=cvStat(S.proj,S.ep);$('epGo').hidden=!st.n;$('epGo').innerHTML=st.n?`<button class="b pri" data-goc data-k="R" data-tip="Реплики по одной: верно — вправо, исправить — влево">${I.play} ${st.left===st.n?'Разобрать серию':st.left?'Продолжить разбор':'Разбор закончен'}</button><div class="cvB"><i class="ok" style="width:${st.ok/st.n*100}%"></i><i class="fx" style="width:${st.fx/st.n*100}%"></i></div><span class="meta">верно ${st.ok} · в правках ${st.fx} · осталось ${st.left}</span>${susp(S.proj,S.ep).length?`<button class="b sm" data-goc="sus" data-tip="Автопроверка сравнила звук со сценарием и нашла эти реплики">Сначала подозрительные: ${susp(S.proj,S.ep).length}</button>`:''}`:''}
  $('epLines').innerHTML=L.length?(F.length?F.map(l=>lineRow(l,true)).join(''):`<div class="empty">Ничего не найдено</div>`):`<div class="empty">Текста серии ${S.ep} пока нет. Нажмите «Править текст» и вставьте его строками «ИМЯ: текст».</div>`;
  mountEd();
@@ -1094,7 +1103,8 @@ function renderChar(){
  }
  $('cLines').innerHTML=h;mountEd();
 }
-const rr=()=>{renderEp();renderChar();renderDisp();if(S.view==='dict')renderDict();renderAi()};
+const rr=()=>{renderEp();renderChar();renderDisp();if(S.view==='dict')renderDict();renderAi();fxIcons()};
+const fxIcons=()=>$('fixList').querySelectorAll('[data-play]').forEach(b=>{b.innerHTML=S.playing===b.dataset.play?I.stop:I.play});
 function onLines(e){
  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.oc){S.char=d.oc;S.view='char';S.cEdit=false;S.editLine=null;all();scrollTo(0,0);return}
@@ -1193,6 +1203,7 @@ function applyDict(text){
 $('fmt').value=lsGet('fmt')||'acute';$('fmt').onchange=()=>lsSet('fmt',$('fmt').value);
 $('copyEl').onclick=e=>{const sc=scripts[scKey()],src=sc?(sc.out||sc.text):'';if(!src.trim()){toast('В серии нет текста');return}
  const {out,n}=applyDict(src);copy(fmtT(out,$('fmt').value),e.target);toast(`Скопировано. Ударений из словаря: ${n}`)};
+$('copyEl2').onclick=()=>$('copyEl').click();
 $('editTxt').onclick=()=>{S.view='tts';loadScript();all();scrollTo(0,0)};
 $('backEp').onclick=()=>{saveScript();S.view='ep';all()};
 $('delEp').onclick=async()=>{const p=S.proj,n=S.ep,e=epDoc(p,n),sc=scripts[`${p}-${n}`];if(!e||!db)return;
@@ -1659,7 +1670,7 @@ $('drBox').onclick=e=>{const b=e.target.closest('[data-dr]');if(!b)return;b.data
 
 // ===== tooltips =====
 const MOD=/Mac|iP/.test(navigator.platform)?'⌘':'Ctrl';
-const tip=$('tip');let tipT=0,tipEl=null;
+const tip=$('tip');let tipT=0,tipEl=null,tipD=0;
 const kbHtml=k=>k?`<span class="kk">${k.split(' или ').map(g=>g.split(' ').map(x=>`<kbd>${esc(x==='Ctrl'?MOD:x)}</kbd>`).join('')).join(' / ')}</span>`:'';
 function tipOf(el){if(el.hasAttribute('title')){el.dataset.tip=el.getAttribute('title');el.removeAttribute('title')}return el.dataset.tip||el.getAttribute('aria-label')||''}
 function showTip(el){if(!el.isConnected||!tipEl)return;const t=tipOf(el),k=el.dataset.k;if(!t&&!k)return;
@@ -1668,10 +1679,12 @@ function showTip(el){if(!el.isConnected||!tipEl)return;const t=tipOf(el),k=el.da
  tip.style.left=x+'px';tip.style.top=y+'px';requestAnimationFrame(()=>tip.classList.add('on'))}
 function hideTip(){clearTimeout(tipT);tipEl=null;tip.classList.remove('on');tip.hidden=true}
 const TIPSEL='[title],[data-tip],[data-k],button[aria-label]';
-document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=e.target.closest(TIPSEL);if(el===tipEl)return;hideTip();if(!el||el.closest('.rvMk'))return;tipEl=el;tipT=setTimeout(()=>showTip(el),320)});
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=e.target.closest(TIPSEL);if(el===tipEl)return;hideTip();if(!el||el.closest('.rvMk')||el.hasAttribute('data-nt')||Date.now()-tipD<900)return;tipEl=el;tipT=setTimeout(()=>showTip(el),320)});
 document.addEventListener('pointerout',e=>{if(tipEl&&!tipEl.contains(e.relatedTarget))hideTip()});
 document.addEventListener('focusin',e=>{const el=e.target.closest?.(TIPSEL);if(el&&el.matches(':focus-visible')&&!el.closest('.rvMk')){hideTip();tipEl=el;showTip(el)}});
-document.addEventListener('focusout',hideTip);addEventListener('scroll',hideTip,true);document.addEventListener('pointerdown',hideTip);
+document.addEventListener('focusout',hideTip);addEventListener('scroll',hideTip,true);document.addEventListener('pointerdown',()=>{tipD=Date.now();hideTip()});
+document.addEventListener('click',e=>{document.querySelectorAll('details.mn[open]').forEach(m=>{if(!m.contains(e.target)||e.target.closest('.mnB button'))m.open=false})});
+document.addEventListener('keydown',e=>{const m=e.key==='Escape'&&document.querySelector('details.mn[open]');if(m){m.open=false;m.querySelector('summary').focus();e.stopImmediatePropagation();e.preventDefault()}},true);
 
 // ===== shortcuts help =====
 const KEYS=[
@@ -1713,7 +1726,8 @@ $('palB')?.addEventListener('click',()=>openPal());
 
 // ===== hotkeys =====
 const typing=e=>e.target.closest?.('input,textarea,select,[contenteditable]');
-function go(v){S.view=v;if(v!=='rev')stopDraw();all();scrollTo(0,0)}
+const scrM={},scrK=()=>`${S.proj}:${S.ep}:${S.view}`;
+function go(v){const same=S.view===v;scrM[scrK()]=scrollY;S.view=v;if(v!=='rev')stopDraw();all();scrollTo(0,same?0:scrM[scrK()]||0)}
 function stepEp(d){const L=eps(S.proj),i=L.indexOf(S.ep),n=L[i+d];if(n==null){toast(d>0?'Это последняя серия':'Это первая серия');return}S.ep=n;loadScript();all()}
 function escAct(){if(RV.draw){stopDraw();return 1}if(S.view==='rev'&&RV.new){rvCancel();return 1}if(S.view==='rev'&&RV.zone){RV.zone=null;rvMap();rvList();return 1}
  if(S.editLine){S.editLine=null;rr();return 1}if(S.view==='char'){if(S.cEdit){$('vCancel').click();return 1}$('backChars').click();return 1}if(S.view==='tts'){$('backEp').click();return 1}return 0}
