@@ -1,0 +1,38 @@
+{
+ "projects/blackout/remotion/src/s1/timeline.mjs": {
+  "commit": "707d49d4",
+  "branch": "origin/claude/admiring-dijkstra-2fjm04",
+  "blob": "be31d94240ef7d837f178db02dd5cea32e9fa01a",
+  "studio": "перенесено"
+ },
+ "projects/blackout/remotion/src/s2/timeline.mjs": {
+  "commit": "97cfdf97",
+  "branch": "origin/claude/admiring-gauss-egzqdj",
+  "blob": "f996311b18c4fde663fd6603f7e71650e357cfa8",
+  "studio": "перенесено"
+ },
+ "projects/popal/remotion/src/ep1/timeline.mjs": {
+  "commit": "e56a54f7",
+  "branch": "origin/ccr-be053855-2xxp9d",
+  "blob": "5068a803e58ea6e4859e462d46764d0b1c333b71",
+  "studio": "перенесено"
+ },
+ "projects/popal/remotion/src/ep2/timeline.mjs": {
+  "commit": "027f7a72",
+  "branch": "origin/ccr-be053855-2xxp9d",
+  "blob": "146e122a827f4f627fe3ce04d1e538046e92493e",
+  "studio": "не перенесено, ждёт решения автора"
+ },
+ "projects/popal/remotion/src/ep3/timeline.mjs": {
+  "commit": "bbd527cf",
+  "branch": "origin/ccr-be053855-2xxp9d",
+  "blob": "e3b5d97bdcb0f3c07e3f01398740c03eaac416d0",
+  "studio": "не перенесено, ждёт решения автора"
+ },
+ "projects/popal/remotion/src/s2/ep1-timeline.json": {
+  "commit": "2d1ae839",
+  "branch": "origin/claude/eager-dijkstra-eby5x3",
+  "blob": "cf3bec76debc5aba4c1c802f91c8e35ef55be9d7",
+  "studio": "не перенесено, ждёт решения автора"
+ }
+}
