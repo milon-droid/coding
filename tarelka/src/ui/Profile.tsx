@@ -28,7 +28,7 @@ export function Profile() {
         <p class="sub">Расчёт приблизительный и не заменяет врача. При беременности, диабете и болезнях почек норму определяет врач.</p></section>
 
       <section><h2>Кто распознаёт еду</h2>
-        <div class="radios">{([['offline', 'Офлайн-модель', 'Бесплатно и без интернета, 101 блюдо'], ...Object.entries(PROVIDERS).map(([k, v]) => [k, v.name, v.hint])] as [Provider, string, string][]).map(([k, n, h]) => <button type="button" role="radio" key={k} aria-checked={s.provider === k} onClick={() => { setShow(false); put({ provider: k }); }}><i /><span><b>{n}</b><small>{h}</small></span></button>)}</div>
+        <div class="radios">{([['offline', 'Офлайн-модель', 'Бесплатно и без интернета, больше 300 блюд'], ...Object.entries(PROVIDERS).map(([k, v]) => [k, v.name, v.hint])] as [Provider, string, string][]).map(([k, n, h]) => <button type="button" role="radio" key={k} aria-checked={s.provider === k} onClick={() => { setShow(false); put({ provider: k }); }}><i /><span><b>{n}</b><small>{h}</small></span></button>)}</div>
         {pr && <div key={s.provider}>
           <label class="field" for="key"><span>Ключ {pr.name}</span><input id="key" type={(showKey ? 'text' : 'password') as 'password'} autocomplete="off" autocapitalize="off" spellcheck={false} defaultValue={s.keys[s.provider] ?? ''} onChange={(e) => put({ keys: { ...s.keys, [s.provider]: e.currentTarget.value.trim() } }, 'Ключ сохранён')} /></label>
           <p class="sub"><button type="button" class="link" onClick={() => setShow(!showKey)}>{showKey ? 'Скрыть ключ' : 'Показать ключ'}</button> Где взять: <a href={pr.url} target="_blank" rel="noreferrer">{pr.url.replace('https://', '')}</a>. Сервис платный, счёт приходит вам. Ключ хранится только на этом телефоне, фото отправляются выбранному сервису.</p>
@@ -39,7 +39,7 @@ export function Profile() {
         <div class="row"><button type="button" class="btn ghost" onClick={() => share('json')}>Сохранить копию</button><button type="button" class="btn ghost" onClick={() => file.current!.click()}>Восстановить</button><button type="button" class="btn ghost" onClick={() => share('csv')}>Таблица для Excel</button></div>
         <input ref={file} id="restore" type="file" accept=".json,application/json" hidden onChange={async (e) => { const f = e.currentTarget.files?.[0]; e.currentTarget.value = ''; if (!f) return; try { toast(`Восстановлено записей: ${await restore(await f.text())}`); } catch { toast('Это не похоже на копию «Тарелки»'); } }} /></section>
 
-      <section><details><summary>О данных и лицензиях</summary><p class="sub">Штрихкоды: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, лицензия ODbL. Офлайн-модель: EfficientNetV2 (Apache 2.0), обучена на наборе Food-101 (ETH Zürich). LiteRT, Claude SDK и ZXing — Apache 2.0, Capacitor, Preact и zxing-wasm — MIT, шрифт Golos Text — OFL. Значения справочника усреднённые.</p></details></section>
+      <section><details><summary>О данных и лицензиях</summary><p class="sub">Штрихкоды: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, лицензия ODbL. Офлайн-модель: SigLIP 2 от Google (Apache 2.0), дообучена на фото <a href="https://issai.nu.edu.kz" target="_blank" rel="noreferrer">Central Asian Food</a> института ISSAI, Назарбаев Университет (CC BY 4.0, CC BY-NC 4.0), и Food-101. Только для личного, некоммерческого использования.</p></details></section>
     </main>
   );
 }

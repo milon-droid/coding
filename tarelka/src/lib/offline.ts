@@ -1,38 +1,43 @@
 import type { CompiledModel } from '@litertjs/core';
-import { FOOD101 } from '../data/food101';
+import { DISHES } from '../data/dishes';
 import { OLD_MSG, oldWebView } from './old';
-import type { Food } from './nutrition';
+import { merge, NOT_FOOD, pack, probs, remembered, type Guess, type Meta } from './rank';
+import { state } from './store';
 
-export interface Guess { food: Food; score: number }
+export type { Guess };
 const SIZE = 224;
-let ready: Promise<{ model: CompiledModel; labels: string[]; Tensor: typeof import('@litertjs/core').Tensor }> | undefined;
+let ready: Promise<{ model: CompiledModel; meta: Meta; mat: Float32Array; Tensor: typeof import('@litertjs/core').Tensor }> | undefined;
 
 function load() {
   return (ready ??= (async () => {
     const { loadLiteRt, loadAndCompile, Tensor } = await import('@litertjs/core');
     const url = (p: string) => new URL(p, document.baseURI).href;
     await loadLiteRt(url('litert/'));
-    const labels: string[] = await (await fetch(url('model/labels.json'))).json();
-    const bytes = new Uint8Array(await (await fetch(url('model/food101.tflite'))).arrayBuffer());
-    return { model: await loadAndCompile(bytes, { accelerator: 'wasm' }), labels, Tensor };
+    const meta: Meta = await (await fetch(url('model/dishes.json'))).json();
+    const mat = new Float32Array(await (await fetch(url('model/dishes.bin'))).arrayBuffer());
+    const bytes = new Uint8Array(await (await fetch(url('model/eye.tflite'))).arrayBuffer());
+    return { model: await loadAndCompile(bytes, { accelerator: 'wasm' }), meta, mat, Tensor };
   })().catch((e) => { ready = undefined; throw e; }));
 }
 
-/** Пять самых вероятных блюд. Фото не покидает телефон. */
-export async function classify(dataUrl: string): Promise<Guess[]> {
+/** Самые вероятные блюда. Фото не покидает телефон. */
+export async function classify(dataUrl: string): Promise<{ guesses: Guess[]; vec: string }> {
   if (oldWebView) throw new Error(`Распознать фото без интернета не получилось. ${OLD_MSG}`);
-  const { model, labels, Tensor } = await load();
+  const { model, meta, mat, Tensor } = await load();
   const img = new Image(); img.src = dataUrl; await img.decode();
-  const cv = document.createElement('canvas'); cv.width = cv.height = SIZE;
-  const g = cv.getContext('2d', { willReadFrequently: true })!;
-  const m = Math.min(img.width, img.height);
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, SIZE, SIZE);
-  const px = g.getImageData(0, 0, SIZE, SIZE).data, x = new Float32Array(SIZE * SIZE * 3);
+  // Уменьшаем в два шага: так мелкие детали не рябят, как и при обучении.
+  const m = Math.min(img.width, img.height), mid = Math.min(m, SIZE * 2);
+  const step = (src: CanvasImageSource, x: number, y: number, s: number, to: number) => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = to;
+    const g = cv.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, s, s, 0, 0, to, to); return cv;
+  };
+  const small = step(step(img, (img.width - m) / 2, (img.height - m) / 2, m, mid), 0, 0, mid, SIZE);
+  const px = small.getContext('2d')!.getImageData(0, 0, SIZE, SIZE).data, x = new Float32Array(SIZE * SIZE * 3);
   for (let i = 0, j = 0; i < px.length; i += 4) { x[j++] = px[i]; x[j++] = px[i + 1]; x[j++] = px[i + 2]; }
   const input = new Tensor(x, [1, SIZE, SIZE, 3]);
-  const out = await model.run(input);
-  const p = Array.from((await out[0].data()) as Float32Array);
-  input.delete(); out.forEach((t) => t.delete());
-  return p.map((score, i) => ({ score, food: FOOD101[labels[i]] })).sort((a, b) => b.score - a.score).slice(0, 5);
+  const out = await model.run(input), v = (await out[0].data()) as Float32Array;
+  const vec = Float32Array.from(v); input.delete(); out.forEach((t) => t.delete());
+  const p = probs(vec, meta, mat, DISHES), mine = remembered(vec, state.entries);
+  if (!mine.length && p[meta.names.indexOf(NOT_FOOD)] > 0.6) throw new Error('На фото не видно еды. Снимите блюдо ближе или найдите его в справочнике.');
+  return { guesses: merge(p, DISHES, mine), vec: pack(vec) };
 }

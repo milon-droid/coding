@@ -82,6 +82,7 @@ const isEntry = (e: any): e is Entry =>
   !!e && typeof e.id === 'string' && isDate(e.date) && num(e.time) && num(e.eaten) && typeof e.title === 'string' &&
   ['breakfast', 'lunch', 'dinner', 'snack'].includes(e.meal) && Array.isArray(e.items) &&
   e.items.every((i: any) => typeof i?.name === 'string' && num(i.grams) && isMacro(i.per100)) &&
+  (e.vec === undefined || (typeof e.vec === 'string' && e.vec.length < 4000)) &&
   (e.photo === undefined || (typeof e.photo === 'string' && e.photo.startsWith('data:image/')));
 
 export function parseBackup(text: string): { entries: Entry[]; days: Day[]; settings?: Partial<Settings> } {

@@ -1,12 +1,15 @@
 import { useState } from 'preact/hooks';
+import { DISHES } from '../data/dishes';
 import { FOODS, searchFoods } from '../data/foods';
 import type { Food } from '../lib/nutrition';
 import { fmt, Head, Num, toast, useStore } from './kit';
 
+const known = new Set(FOODS.map((f) => f.name)), MORE = DISHES.filter((d) => !known.has(d.name) && d.per100.kcal > 0);
+
 export function FoodSearch({ title, onBack, onPick }: { title: string; onBack: () => void; onPick: (f: Food) => void }) {
   const { products } = useStore();
   const [q, setQ] = useState(''), [own, setOwn] = useState(false), [f, setF] = useState({ kcal: undefined as number | undefined, p: 0, f: 0, c: 0 });
-  const found = searchFoods(q, [...Object.values(products), ...FOODS]);
+  const found = searchFoods(q, [...Object.values(products), ...FOODS, ...MORE]);
   return (
     <main><Head title={title} onBack={onBack} />
       <section><label class="field" for="q"><span>Название продукта или блюда</span><input id="q" type="search" autoFocus autocomplete="off" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>

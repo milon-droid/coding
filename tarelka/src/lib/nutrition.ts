@@ -5,6 +5,8 @@ export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 export interface Entry {
   id: string; date: string; time: number; meal: Meal; title: string;
   items: Item[]; eaten: number; photo?: string; source: string; fav?: boolean;
+  /** Отпечаток фото, если человек поправил блюдо: по нему приложение узнаёт похожее в следующий раз. */
+  vec?: string;
 }
 export interface Day { date: string; water: number; weight?: number }
 export type Sex = 'f' | 'm';

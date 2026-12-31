@@ -7,7 +7,7 @@ import { deleteEntry, saveEntry, state } from '../lib/store';
 import { FoodSearch } from './FoodSearch';
 import { errText, fmt, Head, Icon, IconBtn, Num, toast } from './kit';
 
-export interface Draft { entry: Entry; saved?: boolean; guesses?: Guess[]; comment?: string; full?: string }
+export interface Draft { entry: Entry; saved?: boolean; guesses?: Guess[]; vec?: string; comment?: string; full?: string }
 
 export function newEntry(date: string, title: string, items: Item[], source: string, photo?: string): Entry {
   const now = new Date();
@@ -27,7 +27,8 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
   const wide = hi - lo > Math.max(20, m.kcal * 0.08);
 
   const save = async () => {
-    try { await saveEntry({ ...e, title: e.title.trim() || e.items[0]?.name || 'Еда' }); toast(draft.saved ? 'Изменения сохранены' : 'Записано в дневник'); onDone(); } catch (x) { toast(errText(x)); }
+    const title = e.title.trim() || e.items[0]?.name || 'Еда', fixed = draft.vec && title !== draft.guesses?.[0].food.name;
+    try { await saveEntry({ ...e, title, ...(fixed ? { vec: draft.vec } : {}) }); toast(draft.saved ? 'Изменения сохранены' : 'Записано в дневник'); onDone(); } catch (x) { toast(errText(x)); }
   };
   const remove = async () => {
     try { await deleteEntry(e.id); onDone(); toast('Запись удалена', () => { saveEntry(draft.entry).catch((x) => toast(errText(x))); }); } catch (x) { toast(errText(x)); }

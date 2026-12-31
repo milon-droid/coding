@@ -1,20 +1,18 @@
 import { expect, test } from 'vitest';
 import { FOODS, searchFoods } from '../src/data/foods';
-import { FOOD101 } from '../src/data/food101';
 import * as N from '../src/lib/nutrition';
 import { parseJson, readLogmeal, readMeal } from '../src/lib/ai';
 import { readProduct, validCode } from '../src/lib/barcode';
 import { backup, DEFAULTS, parseBackup, toCsv } from '../src/lib/store';
 
 test('справочник: калории сходятся с БЖУ', () => {
-  const bad = [...FOODS, ...Object.values(FOOD101)].filter(({ per100: m }) => {
+  const bad = FOODS.filter(({ per100: m }) => {
     const x = 4 * m.p + 9 * m.f + 4 * m.c;
     return !(m.kcal >= 0) || !(m.p + m.f + m.c <= 101) || Math.abs(x - m.kcal) > Math.max(22, 0.17 * m.kcal);
   }).map((f) => `${f.name}: ${f.per100.kcal} / ${Math.round(4 * f.per100.p + 9 * f.per100.f + 4 * f.per100.c)}`);
   expect(bad).toEqual([]);
   expect(FOODS.every((f) => f.portion > 0)).toBe(true);
   expect(new Set(FOODS.map((f) => f.name)).size).toBe(FOODS.length);
-  expect(Object.keys(FOOD101).length).toBe(101);
 });
 test('поиск', () => {
   expect(searchFoods('греч')[0].name).toBe('Гречка отварная');

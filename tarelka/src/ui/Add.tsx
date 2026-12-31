@@ -29,11 +29,11 @@ export function Add({ date, onBack, onDraft, onDone }: { date: string; onBack: (
 
   const offline = async (photo: Photo, id: number) => {
     setBusy({ t: 'Узнаю блюдо прямо на телефоне', src: photo.dataUrl });
-    const guesses = await classify(photo.dataUrl), g = guesses[0], small = await thumb(photo.dataUrl);
+    const { guesses, vec } = await classify(photo.dataUrl), g = guesses[0], small = await thumb(photo.dataUrl);
     if (run.current !== id) return;
     const it = { ...foodItem(g.food), min: Math.round(g.food.portion * 0.65), max: Math.round(g.food.portion * 1.45) };
-    onDraft({ entry: newEntry(date, g.food.name, [it], 'Офлайн-модель', small), full: photo.dataUrl, guesses,
-      comment: g.score < 0.35 ? 'Модель сомневается. Выберите блюдо ниже или найдите своё.' : 'Блюдо узнано по фото, а вес взят средний. Поправьте граммы.' });
+    onDraft({ entry: newEntry(date, g.food.name, [it], 'Офлайн-модель', small), full: photo.dataUrl, guesses, vec,
+      comment: g.mine ? 'Похоже на блюдо, которое вы уже поправляли. Проверьте граммы.' : g.score < 0.35 ? 'Не уверен, что угадал. Выберите блюдо ниже или найдите своё: в следующий раз узнаю.' : 'Вес взят средний. Поправьте граммы.' });
   };
   const onPhoto = async (f: File | undefined, mode: 'meal' | 'label') => {
     if (!f) return;
@@ -82,7 +82,7 @@ export function Add({ date, onBack, onDraft, onDone }: { date: string; onBack: (
     <main><Head title="Добавить еду" onBack={onBack} />
       {failed && <section class="fail" role="alert"><p>{failed.msg}</p>{failed.photo && <button type="button" class="btn ghost" onClick={() => tryOffline(failed.photo!)}>Узнать блюдо без интернета</button>}</section>}
       <section class="ways">
-        <button type="button" class="way main" onClick={() => cam.current!.click()}><Icon n="camera" /><b>Сфотографировать</b><small>{src === 'Офлайн-модель' ? 'Офлайн-модель узнаёт 101 блюдо' : `Разберёт ${src}`}</small></button>
+        <button type="button" class="way main" onClick={() => cam.current!.click()}><Icon n="camera" /><b>Сфотографировать</b><small>{src === 'Офлайн-модель' ? 'Офлайн-модель узнаёт больше 300 блюд' : `Разберёт ${src}`}</small></button>
         <button type="button" class="way" onClick={() => gal.current!.click()}><Icon n="image" /><b>Из галереи</b></button>
         <button type="button" class="way" onClick={() => setView('scan')}><Icon n="barcode" /><b>Штрихкод</b></button>
         <button type="button" class="way" onClick={() => setView('search')}><Icon n="search" /><b>Справочник</b></button>
