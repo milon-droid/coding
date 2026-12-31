@@ -1,4 +1,5 @@
 import type { Food } from './nutrition';
+import { loadGoods } from './goods';
 import { HttpError, request } from './http';
 import { saveProduct, state } from './store';
 
@@ -30,8 +31,10 @@ export function readProduct(p: any): Food | null {
 /** Open Food Facts; найденное запоминается и дальше работает без сети. */
 export async function lookup(code: string): Promise<Food | null> {
   if (state.products[code]) return state.products[code];
+  const own = await loadGoods().then((g) => g.byCode(code)).catch(() => undefined);
+  if (own) return own;
   try {
-    const r = await request('GET', `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_ru,brands,nutriments,serving_quantity`, { headers: { 'User-Agent': 'Tarelka/1.0 (Android)' } });
+    const r = await request('GET', `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_ru,brands,nutriments,serving_quantity`, { headers: { 'User-Agent': 'Tarelka/1.2 (Android)' } });
     const food = r?.status === 1 ? readProduct(r.product) : null;
     if (food) await saveProduct(code, food);
     return food;

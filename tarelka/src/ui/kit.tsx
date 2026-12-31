@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { state, subscribe } from '../lib/store';
 
 export function useStore() {
@@ -30,13 +30,14 @@ export const Head = ({ title, onBack, children }: { title: string; onBack: () =>
 
 /** Числовое поле: пустое и неверное значение не затирает сохранённое. */
 export function Num({ id, label, value, unit, min, max, step = 1, onSet }: { id: string; label: string; value: number | undefined; unit?: string; min: number; max: number; step?: number; onSet: (n: number) => void }) {
-  const [text, setText] = useState(value === undefined ? '' : String(value));
-  useEffect(() => setText(value === undefined ? '' : String(value)), [value]);
-  const n = Number(text.replace(',', '.')), bad = text !== '' && !(n >= min && n <= max);
-  const commit = () => { if (text !== '' && !bad) { if (n !== value) onSet(n); } else setText(value === undefined ? '' : String(value)); };
+  const str = value === undefined ? '' : String(value), [text, setText] = useState(str), last = useRef(str);
+  // Значение сменили снаружи — показываем его. Сразу при отрисовке, иначе отложенный эффект затёр бы только что введённое.
+  if (last.current !== str) { last.current = str; setText(str); }
+  const read = (t: string) => { const n = Number(t.replace(',', '.')); return { n, bad: t !== '' && !(n >= min && n <= max) }; }, { bad } = read(text);
+  const commit = (t: string) => { const { n, bad } = read(t); if (t !== '' && !bad) { if (n !== value) onSet(n); } else setText(str); };
   return (
     <label class="field" for={id}><span>{label}{unit ? `, ${unit}` : ''}</span>
-      <input id={id} inputMode={step < 1 ? 'decimal' : 'numeric'} value={text} aria-invalid={bad} onInput={(e) => setText(e.currentTarget.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+      <input id={id} inputMode={step < 1 ? 'decimal' : 'numeric'} value={text} aria-invalid={bad} onInput={(e) => setText(e.currentTarget.value)} onBlur={(e) => commit(e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
       {bad && <small class="err">От {min} до {max}</small>}
     </label>
   );

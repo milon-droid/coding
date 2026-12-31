@@ -45,7 +45,7 @@ jobs:
           sleep 20
       - name: Проверка в приложении
         run: |
-          mkdir -p $RUNNER_TEMP/t && cp tests/e2e/android.cjs $RUNNER_TEMP/t/ && cd $RUNNER_TEMP/t
+          mkdir -p $RUNNER_TEMP/t && cp tests/e2e/android.cjs tests/e2e/*.jpg $RUNNER_TEMP/t/ && cd $RUNNER_TEMP/t
           curl -fsSL --retry 4 -A "Mozilla/5.0 (compatible; ci-test)" -o pizza.jpg "https://upload.wikimedia.org/wikipedia/commons/a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg"
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save --no-audit playwright@1.56.1 >/dev/null
           export PATH=$ANDROID_HOME/platform-tools:$PATH

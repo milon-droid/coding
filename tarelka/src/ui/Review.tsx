@@ -1,13 +1,15 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { analyze, eatenShare, hasLlm } from '../lib/ai';
 import { readPhoto, thumb, toPhoto } from '../lib/files';
+import type { Good } from '../lib/goods';
 import type { Guess } from '../lib/offline';
 import { dayKey, itemMacro, itemsMacro, kcalRange, mealByHour, MEALS, scale, suspicious, type Entry, type Food, type Item, type Meal } from '../lib/nutrition';
 import { deleteEntry, saveEntry, state } from '../lib/store';
+import { Find } from './Find';
 import { FoodSearch } from './FoodSearch';
 import { errText, fmt, Head, Icon, IconBtn, Num, toast } from './kit';
 
-export interface Draft { entry: Entry; saved?: boolean; guesses?: Guess[]; vec?: string; comment?: string; full?: string }
+export interface Draft { entry: Entry; saved?: boolean; guesses?: Guess[]; goods?: Food[]; text?: string; vec?: string; learn?: boolean; comment?: string; full?: string }
 
 export function newEntry(date: string, title: string, items: Item[], source: string, photo?: string): Entry {
   const now = new Date();
@@ -17,7 +19,7 @@ export const foodItem = (f: Food): Item => ({ name: f.name, grams: f.portion, pe
 
 export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => void; onDone: () => void }) {
   const [e, setE] = useState(draft.entry), [open, setOpen] = useState<number | null>(draft.entry.items.length === 1 ? 0 : null);
-  const [adding, setAdding] = useState(false), [note, setNote] = useState(''), [busy, setBusy] = useState(''), [comment, setComment] = useState(draft.comment ?? '');
+  const [adding, setAdding] = useState(false), [net, setNet] = useState(false), [picked, setPicked] = useState(''), [note, setNote] = useState(''), [busy, setBusy] = useState(''), [comment, setComment] = useState(draft.comment ?? '');
   const after = useRef<HTMLInputElement>(null), ai = hasLlm(state.settings);
   const patch = (p: Partial<Entry>) => setE((x) => ({ ...x, ...p }));
   const setItem = (n: number, p: Partial<Item>) => patch({ items: e.items.map((it, i) => (i === n ? { ...it, ...p } : it)) });
@@ -27,7 +29,7 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
   const wide = hi - lo > Math.max(20, m.kcal * 0.08);
 
   const save = async () => {
-    const title = e.title.trim() || e.items[0]?.name || 'Еда', fixed = draft.vec && title !== draft.guesses?.[0].food.name;
+    const title = e.title.trim() || e.items[0]?.name || 'Еда', fixed = draft.vec && (draft.learn || picked && picked === title && !draft.goods?.some((g) => g.name === title) || title !== (draft.goods?.[0] ?? draft.guesses?.[0].food)?.name);
     try { await saveEntry({ ...e, title, ...(fixed ? { vec: draft.vec } : {}) }); toast(draft.saved ? 'Изменения сохранены' : 'Записано в дневник'); onDone(); } catch (x) { toast(errText(x)); }
   };
   const remove = async () => {
@@ -49,6 +51,15 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
     setBusy('');
   };
 
+  const whole = (name: string) => (draft.goods?.find((g) => g.name === name) as Partial<Good> | undefined)?.whole ?? 0;
+  // «Назад» телефона из поиска возвращает к этой записи, а не в дневник.
+  useEffect(() => {
+    if (!net && !adding) return;
+    const h = (x: Event) => { x.preventDefault(); setNet(false); setAdding(false); };
+    document.addEventListener('inner-back', h); return () => document.removeEventListener('inner-back', h);
+  }, [net, adding]);
+  const swap = (f: Food, source?: string, note?: string) => { patch({ title: f.name, items: [foodItem(f)], ...(source ? { source } : {}) }); setPicked(f.name); if (note !== undefined) setComment(note); setOpen(0); };
+  if (net) return <Find photo={draft.full ?? e.photo} text={draft.text || (draft.goods ? '' : e.title)} onBack={() => setNet(false)} onPick={(f, s, n) => { swap(f, s, n); setNet(false); }} />;
   if (adding) return <FoodSearch title="Добавить продукт" onBack={() => setAdding(false)} onPick={(f) => { patch({ items: [...e.items, foodItem(f)] }); setAdding(false); }} />;
   return (
     <main class="review">
@@ -64,6 +75,9 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
         {comment && <p class="note">{comment}</p>}</section>
 
       {draft.guesses && <section><h2>Что на фото?</h2><div class="chips">{draft.guesses.map((g) => <button type="button" key={g.food.name} aria-pressed={e.title === g.food.name} onClick={() => { patch({ title: g.food.name, items: [{ ...foodItem(g.food), min: Math.round(g.food.portion * 0.65), max: Math.round(g.food.portion * 1.45) }] }); setOpen(0); }}>{g.food.name}</button>)}<button type="button" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Другое</button></div></section>}
+      {draft.goods && <section><h2>Какой это товар?</h2><div class="list pick">{draft.goods.map((g) => <button type="button" class="entry" key={g.name} aria-pressed={(picked || draft.goods![0].name) === g.name} onClick={() => swap(g, 'База товаров', '')}><span class="grow"><b>{g.name}</b><small>белки {fmt(g.per100.p)}, жиры {fmt(g.per100.f)}, углеводы {fmt(g.per100.c)}</small></span><strong>{fmt(g.per100.kcal)}<small> на 100 г</small></strong></button>)}</div>
+        <div class="row"><button type="button" class="btn ghost" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Найти по названию</button><button type="button" class="btn ghost" onClick={() => setNet(true)}><Icon n="search" />Искать в интернете</button></div></section>}
+      {draft.guesses && !draft.goods && <button type="button" class="btn ghost wide" onClick={() => setNet(true)}><Icon n="search" />Это товар из магазина, искать в интернете</button>}
 
       <section class="items"><h2>Состав</h2>
         {e.items.map((it, n) => (
@@ -73,6 +87,7 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
               <div class="grams"><IconBtn n="minus" label="Меньше" onClick={() => setGrams(n, it.grams - (it.grams > 100 ? 10 : 5))} />
                 <input type="range" aria-label="Вес" min="5" max={Math.max(500, Math.ceil(it.grams / 100) * 150)} step="5" value={it.grams} onInput={(x) => setGrams(n, +x.currentTarget.value)} />
                 <IconBtn n="plus" label="Больше" onClick={() => setGrams(n, it.grams + (it.grams >= 100 ? 10 : 5))} /></div>
+              {(draft.goods || picked) && <div class="chips">{[...new Set([30, 50, 100, ...(e.items.length === 1 ? [whole(it.name) || it.grams] : [])])].sort((a, b) => a - b).map((g) => <button type="button" key={g} aria-pressed={it.grams === g} onClick={() => setGrams(n, g)}>{g} г{g === whole(it.name) ? ', упаковка' : ''}</button>)}</div>}
               <div class="grid"><Num id={`g${n}`} label="Вес" unit="г" min={1} max={5000} value={it.grams} onSet={(v) => setGrams(n, v)} />
                 <Num id={`k${n}`} label="Ккал на 100 г" min={0} max={900} value={Math.round(it.per100.kcal)} onSet={(v) => setItem(n, { per100: { ...it.per100, kcal: v } })} />
                 {([['p', 'Белки'], ['f', 'Жиры'], ['c', 'Углеводы']] as const).map(([k, l]) => <Num key={k} id={k + n} label={l} unit="г" step={0.1} min={0} max={100} value={+it.per100[k].toFixed(1)} onSet={(v) => setItem(n, { per100: { ...it.per100, [k]: v } })} />)}

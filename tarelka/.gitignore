@@ -10,3 +10,4 @@ android/app/src/main/assets/
 android/capacitor-cordova-android-plugins/
 *.keystore
 __pycache__
+public/ort/

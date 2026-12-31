@@ -1,6 +1,6 @@
 {
   "name": "tarelka",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "",
   "main": "index.js",
   "directories": {
@@ -22,6 +22,7 @@
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/share": "^9.0.3",
     "@litertjs/core": "^2.6.0",
+    "onnxruntime-web": "^1.31.1",
     "preact": "^11.3.0",
     "zxing-wasm": "^3.1.9"
   },

@@ -29,18 +29,18 @@ const MEAL = { is_food: true, title: 'Плов с салатом', comment: 'Т�
   // Норма и ключ
   await btn('Профиль').click(); await shot('02-profile');
   await btn('Применить').click(); await p.getByText('Норма обновлена').waitFor();
-  await p.getByRole('radio', { name: /Claude/ }).click(); await p.fill('#key', 'sk-test'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor();
+  await p.getByRole('radio', { name: /Claude/ }).click(); await p.getByText('Ключ Claude').waitFor(); await p.fill('#key', 'sk-test'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor();
   await p.locator('.radios').scrollIntoViewIfNeeded(); await shot('03-ai');
   // Фото через ИИ
   await btn('Добавить', { exact: true }).click(); await shot('04-add');
   await p.setInputFiles('#cam', photo); await p.getByText('Проверьте').waitFor(); await shot('05-review');
-  assert.equal(await p.locator('.big').innerText(), '662 ккал');
+  await p.locator('.big', { hasText: '662 ккал' }).waitFor();
   const q = sent[0].body; assert.equal(q.model, 'claude-opus-5-6'); assert.equal(q.messages[0].content[0].source.media_type, 'image/jpeg'); assert(Object.values(sent[0].headers).some((v) => v.includes('sk-test')));
-  await btn(/Плов с бараниной/).click(); await p.fill('#g0', '200'); await p.locator('#g0').blur(); assert.equal(await p.locator('.big').innerText(), '434 ккал'); await shot('06-edit');
+  await btn(/Плов с бараниной/).click(); await p.fill('#g0', '200'); await p.locator('#g0').blur(); await p.locator('.big', { hasText: '434 ккал' }).waitFor(); await shot('06-edit');
   await p.setInputFiles('#after', photo); await p.getByText('Съедено примерно 72%').waitFor(); assert.equal(sent.at(-1).body.messages[0].content.filter((x) => x.type === 'image').length, 2);
   await btn('Всё', { exact: true }).click(); await btn('Обед', { exact: true }).click(); await btn('Записать в дневник').click(); await p.getByText('Плов с салатом').waitFor();
   // Справочник
-  await btn('Добавить', { exact: true }).click(); await btn('Справочник').click(); await p.fill('#q', 'сырн'); await shot('07-search'); await btn(/Сырники/).click();
+  await btn('Добавить', { exact: true }).click(); await btn('Поиск по названию').click(); await p.fill('#q', 'сырн'); await shot('07-search'); await btn(/Сырники/).first().click();
   await btn('Завтрак', { exact: true }).click(); await btn('В избранное').click(); await btn('Записать в дневник').click();
   // Штрихкод вручную
   await btn('Добавить', { exact: true }).click(); await btn('Штрихкод').click(); await p.locator('video').waitFor(); await p.fill('#code', '4006381333932'); await p.getByText('Проверьте цифры').waitFor();

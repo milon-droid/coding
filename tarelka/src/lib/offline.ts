@@ -1,5 +1,6 @@
 import type { CompiledModel } from '@litertjs/core';
 import { DISHES } from '../data/dishes';
+import { findPack, type Hit } from './packs';
 import { OLD_MSG, oldWebView } from './old';
 import { merge, NOT_FOOD, pack, probs, remembered, type Guess, type Meta } from './rank';
 import { state } from './store';
@@ -20,8 +21,9 @@ function load() {
   })().catch((e) => { ready = undefined; throw e; }));
 }
 
-/** Самые вероятные блюда. Фото не покидает телефон. */
-export async function classify(dataUrl: string): Promise<{ guesses: Guess[]; vec: string }> {
+export interface Look { guesses: Guess[]; vec: string; pack: boolean; hits: Hit[]; text: string; empty: boolean }
+/** Блюдо или товар на фото. Фото не покидает телефон. */
+export async function classify(dataUrl: string): Promise<Look> {
   if (oldWebView) throw new Error(`Распознать фото без интернета не получилось. ${OLD_MSG}`);
   const { model, meta, mat, Tensor } = await load();
   const img = new Image(); img.src = dataUrl; await img.decode();
@@ -37,7 +39,6 @@ export async function classify(dataUrl: string): Promise<{ guesses: Guess[]; vec
   const input = new Tensor(x, [1, SIZE, SIZE, 3]);
   const out = await model.run(input), v = (await out[0].data()) as Float32Array;
   const vec = Float32Array.from(v); input.delete(); out.forEach((t) => t.delete());
-  const p = probs(vec, meta, mat, DISHES), mine = remembered(vec, state.entries);
-  if (!mine.length && p[meta.names.indexOf(NOT_FOOD)] > 0.6) throw new Error('На фото не видно еды. Снимите блюдо ближе или найдите его в справочнике.');
-  return { guesses: merge(p, DISHES, mine), vec: pack(vec) };
+  const p = probs(vec, meta, mat, DISHES), mine = remembered(vec, state.entries), found = await findPack(vec, img, state.entries).catch(() => ({ pack: 0, hits: [], text: '' }));
+  return { guesses: merge(p, DISHES, mine), vec: pack(vec), pack: found.pack > 0.5, hits: found.hits, text: found.text, empty: found.pack <= 0.5 && !mine.length && p[meta.names.indexOf(NOT_FOOD)] > 0.6 };
 }

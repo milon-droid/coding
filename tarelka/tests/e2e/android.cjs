@@ -32,7 +32,7 @@ let step = 'установка';
   const t = Date.now(); await p.setInputFiles('#gal', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
   if (old) { // Старый WebView: понятная подсказка, а дневник через справочник работает.
     await p.getByText(/Android System WebView/).waitFor(); shot('02-old');
-    await btn('Справочник').click(); await p.fill('#q', 'сырн'); await btn(/Сырники/).click(); await btn('Записать в дневник').click(); await p.getByText('Сырники').first().waitFor(); shot('03-day');
+    await btn('Поиск по названию').click(); await p.fill('#q', 'сырн'); await btn(/Сырники/).first().click(); await btn('Записать в дневник').click(); await p.getByText('Сырники').first().waitFor(); shot('03-day');
     await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); p = await start(); await p.getByText('Сырники').first().waitFor();
     assert.deepEqual(errs, []); note(`OK (старый WebView) ${wv}`); await dev.close(); return;
   }
@@ -41,6 +41,13 @@ let step = 'установка';
 
   step = 'перезапуск'; await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500);
   p = await start(); await p.getByText(title).first().waitFor();
+
+  // Упаковка: узнаётся без сети по надписям; незнакомая — приложение прямо говорит, что её нет.
+  step = 'товар без сети'; const t2 = Date.now(); await btn('Добавить', { exact: true }).click(); await p.setInputFiles('#gal', { name: 'k.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(`${__dirname}/karavan.jpg`) });
+  await p.getByText('Какой это товар?').waitFor({ timeout: 120000 }); const good = await p.inputValue('#title'), ms2 = Date.now() - t2; shot('03b-pack'); assert(/Караван/.test(good), good);
+  await btn('Записать в дневник').click(); await p.getByText(good).first().waitFor();
+  step = 'незнакомый товар без сети'; const t3 = Date.now(); await btn('Добавить', { exact: true }).click(); await p.setInputFiles('#gal', { name: 'a.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(`${__dirname}/alenka.jpg`) });
+  await p.getByText(/В приложении этого товара нет/).waitFor({ timeout: 120000 }); const ms3 = Date.now() - t3; await p.getByText(/похожие товары/).waitFor(); shot('03c-none'); await btn('Назад').click(); await btn('Назад').click();
 
   step = 'камера'; sh(`pm grant ${PKG} android.permission.CAMERA`);
   await btn('Добавить', { exact: true }).click(); await btn(/Сфотографировать/).click(); await sleep(9000);
@@ -51,7 +58,7 @@ let step = 'установка';
   for (let i = 0; i < 4 && tap(/text="(Next|NEXT|Got it|While using the app|OK|Turn on|No thanks)"/i); i++) await sleep(2500);
   let snap = 'снимок не сделан';
   if (tap(/(content-desc="(Shutter|Take photo|Capture)[^"]*"|resource-id="[^"]*shutter_button")/i)) { await sleep(6000); shot('04b-shot');
-    if (tap(/(content-desc="Done"|resource-id="[^"]*done_button")/i)) { await p.waitForSelector('#title', { timeout: 90000 }); snap = 'снято камерой: ' + (await p.inputValue('#title')); shot('04c-result'); sh('input keyevent 4'); await sleep(1500); await btn('Добавить', { exact: true }).click().catch(() => {}); } }
+    if (tap(/(content-desc="Done"|resource-id="[^"]*done_button")/i)) { await p.locator('#title, #fq, .fail').first().waitFor({ timeout: 90000 }); snap = 'снято камерой: ' + ((await p.locator('#title').count()) ? await p.inputValue('#title') : (await p.locator('main').innerText()).slice(0, 80)); shot('04c-result'); sh('input keyevent 4'); await sleep(1500); await btn('Добавить', { exact: true }).click().catch(() => {}); } }
   for (let i = 0; i < 3 && !top().includes(PKG); i++) { sh('input keyevent 4'); await sleep(2500); }
   assert(top().includes(PKG), 'не вернулись: ' + top());
 
@@ -61,7 +68,7 @@ let step = 'установка';
 
   step = 'сеть: неверный ключ'; sh('svc wifi enable; svc data enable');
   for (let i = 0; i < 40 && !/1 received/.test((() => { try { return sh('ping -c1 -W2 8.8.8.8 || true; echo; curl -sI -m 5 https://api.anthropic.com >/dev/null 2>&1 && echo 1 received || true'); } catch { return ''; } })()); i++) await sleep(1500);
-  await sleep(8000); sh('input keyevent 4'); await sleep(1000); await btn('Профиль').click(); await p.getByRole('radio', { name: /Claude/ }).click();
+  await sleep(8000); sh('input keyevent 4'); await sleep(1000); await btn('Профиль').click(); await p.getByRole('radio', { name: /Claude/ }).click(); await p.getByText('Ключ Claude').waitFor();
   await p.fill('#key', 'sk-ant-not-a-real-key'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor();
   await btn('Добавить', { exact: true }).click(); await p.setInputFiles('#gal', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
   await p.locator('.fail').waitFor({ timeout: 90000 }); const bad = await p.locator('.fail p').innerText(); shot('06-key'); assert(/Ключ не подош/.test(bad), bad);
@@ -69,7 +76,11 @@ let step = 'установка';
   step = 'сеть: штрихкод'; await btn('Штрихкод').click(); await p.fill('#code', '3017620422003'); await btn('Найти').click();
   await p.locator('#title, .fail').first().waitFor({ timeout: 60000 }); const off = (await p.locator('#title').count()) ? await p.inputValue('#title') : 'ОШИБКА: ' + (await p.locator('.fail p').innerText()); shot('07-barcode');
 
+  step = 'сеть: поиск товара'; for (let i = 0; i < 3 && await btn('Назад').count(); i++) await btn('Назад').click();
+  await btn('Профиль').click(); await p.getByRole('radio', { name: /Офлайн/ }).click(); await btn('Добавить', { exact: true }).click(); await btn('Поиск по названию').click(); await p.fill('#q', 'milka oreo'); await btn(/Искать .* в интернете/).click();
+  await p.locator('.list .entry').first().waitFor({ timeout: 60000 }); const net = (await p.locator('.list .entry b').first().innerText()) + ((await p.locator('.note').count()) ? ' | ' + (await p.locator('.note').innerText()) : ''); shot('08-net');
+
   assert.deepEqual(errs, []); assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()));
-  note(`OK ${wv}; фото: ${title}, ${kcal}, ${ms} мс; ${snap}; штрихкод 3017620422003: ${off}; неверный ключ: ${bad}`);
+  note(`OK ${wv}; фото: ${title}, ${kcal}, ${ms} мс; товар: ${good}, ${ms2} мс; второй ${ms3} мс; ${snap}; штрихкод 3017620422003: ${off}; поиск в сети: ${net}; неверный ключ: ${bad}`);
   await dev.close();
 })().catch((e) => { try { shot('99-fail'); } catch {} let l = ''; try { l = adb('logcat', '-d').toString().split('\n').filter((x) => /Capacitor|FATAL|Console|chromium.*(ERROR|FATAL)/.test(x)).slice(-6).join('\n'); } catch {} note(`${step}: ${e.message}`, 'error'); note(l, 'error'); process.exit(1); });
