@@ -23,6 +23,9 @@ let step = 'установка';
   const old = Number((sh('dumpsys webviewupdate').match(/Current WebView package[^\n]*?, (\d+)\./) || [])[1]) < 97;
   const wv = sh('dumpsys webviewupdate').match(/Current WebView package[^\n]*/)?.[0];
   step = 'запуск без сети'; sh('svc wifi disable; svc data disable');
+  // Несколько холодных запусков подряд: сбой, который случается через раз, не должен проскочить.
+  for (let i = 1; i <= 3; i++) { step = `холодный запуск ${i}`; const x = await start(); await x.getByText('Тарелка пустая').waitFor(); await sleep(2500); await x.evaluate(() => document.title); sh(`am force-stop ${PKG}`); await sleep(1500); }
+  step = 'запуск без сети';
   let p = await start(); const btn = (n, o) => p.getByRole('button', { name: n, ...o });
   await p.getByText('Тарелка пустая').waitFor(); await sleep(1500); shot('01-start');
   const box = await p.evaluate(() => ({ w: innerWidth, sw: document.documentElement.scrollWidth, nav: document.querySelector('nav').getBoundingClientRect().bottom, h: innerHeight }));
@@ -83,4 +86,5 @@ let step = 'установка';
   assert.deepEqual(errs, []); assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()));
   note(`OK ${wv}; фото: ${title}, ${kcal}, ${ms} мс; товар: ${good}, ${ms2} мс; второй ${ms3} мс; ${snap}; штрихкод 3017620422003: ${off}; поиск в сети: ${net}; неверный ключ: ${bad}`);
   await dev.close();
-})().catch((e) => { try { shot('99-fail'); } catch {} let l = ''; try { l = adb('logcat', '-d').toString().split('\n').filter((x) => /Capacitor|FATAL|Console|chromium.*(ERROR|FATAL)/.test(x)).slice(-6).join('\n'); } catch {} note(`${step}: ${e.message}`, 'error'); note(l, 'error'); process.exit(1); });
+})().catch((e) => { try { shot('99-fail'); } catch {} let l = ''; try { l = adb('logcat', '-d').toString().split('\n').filter((x) => /Capacitor|FATAL|Console|chromium.*(ERROR|FATAL)/.test(x)).slice(-6).join('\n'); } catch {} let why = ''; try { why = adb('logcat', '-d').toString().split('\n').filter((x) => /app\.tarelka|com\.google\.android\.webview|lowmemorykiller|FATAL EXCEPTION|Fatal signal/.test(x) && /Kill|kill|died|FATAL|Fatal|Force stop|force-stop|crash|ANR|replaced|low/i.test(x)).slice(-8).map((x) => x.slice(6, 230)).join('\n'); } catch {}
+  note(`${step}: ${e.message}`, 'error'); note(why || 'процесс не убивали', 'error'); note(l, 'error'); process.exit(1); });
