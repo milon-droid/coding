@@ -1,5 +1,6 @@
 import type { CompiledModel } from '@litertjs/core';
 import { FOOD101 } from '../data/food101';
+import { OLD_MSG, oldWebView } from './old';
 import type { Food } from './nutrition';
 
 export interface Guess { food: Food; score: number }
@@ -19,6 +20,7 @@ function load() {
 
 /** Пять самых вероятных блюд. Фото не покидает телефон. */
 export async function classify(dataUrl: string): Promise<Guess[]> {
+  if (oldWebView) throw new Error(`Распознать фото без интернета не получилось. ${OLD_MSG}`);
   const { model, labels, Tensor } = await load();
   const img = new Image(); img.src = dataUrl; await img.decode();
   const cv = document.createElement('canvas'); cv.width = cv.height = SIZE;

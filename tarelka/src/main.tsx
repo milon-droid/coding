@@ -1,3 +1,4 @@
+import './lib/old';
 import '@fontsource-variable/golos-text/index.css';
 import './styles.css';
 import { render } from 'preact';

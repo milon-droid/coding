@@ -28,6 +28,7 @@ export function App() {
     const wake = () => { const now = dayKey(); if (now !== last) { setDate((d) => (d === last ? now : d)); last = now; } };
     document.addEventListener('visibilitychange', wake);
     const h = Capacitor.isNativePlatform() ? Native.addListener('backButton', () => {
+      if (!document.dispatchEvent(new CustomEvent('inner-back', { cancelable: true }))) return;
       if (live.current.stack.length) back(); else if (live.current.tab !== 'today') setTab('today'); else Native.minimizeApp();
     }) : undefined;
     return () => { document.removeEventListener('visibilitychange', wake); h?.then((x) => x.remove()); };

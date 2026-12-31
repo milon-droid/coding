@@ -14,6 +14,6 @@ const copyWasm = {
 };
 export default defineConfig({
   base: './', plugins: [preact(), copyWasm],
-  build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
+  build: { target: 'chrome83', cssTarget: 'chrome83', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
   test: { include: ['tests/**/*.test.ts'] },
 });

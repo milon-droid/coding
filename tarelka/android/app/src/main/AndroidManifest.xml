@@ -37,6 +37,13 @@
         </provider>
     </application>
 
+    <!-- Без этого Android 11+ не даёт найти приложение камеры, и вместо неё открывается галерея. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { makeReader, validCode } from '../lib/barcode';
+import { OLD_MSG, oldWebView } from '../lib/old';
 import { Head } from './kit';
 
 export function Scanner({ onBack, onCode }: { onBack: () => void; onCode: (c: string) => void }) {
@@ -7,6 +8,7 @@ export function Scanner({ onBack, onCode }: { onBack: () => void; onCode: (c: st
   useEffect(() => {
     let stop = false, stream: MediaStream | undefined;
     (async () => {
+      if (oldWebView) return setErr(`${OLD_MSG} Пока введите цифры ниже.`);
       const [read, s] = await Promise.all([makeReader(), navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 } } }).then((x) => (stream = x))]);
       if (stop) return s.getTracks().forEach((t) => t.stop());
       const v = video.current!; v.srcObject = s; await v.play();

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { analyze, hasAi, hasLlm, PROVIDERS, type Photo } from '../lib/ai';
 import { lookup } from '../lib/barcode';
 import { readPhoto, thumb } from '../lib/files';
@@ -19,6 +19,13 @@ export function Add({ date, onBack, onDraft, onDone }: { date: string; onBack: (
   const cam = useRef<HTMLInputElement>(null), gal = useRef<HTMLInputElement>(null), lab = useRef<HTMLInputElement>(null);
   const run = useRef(0), ai = hasAi(settings), llm = hasLlm(settings);
   const src = ai ? PROVIDERS[settings.provider as keyof typeof PROVIDERS].name : 'Офлайн-модель';
+
+  // Кнопка «Назад» телефона: из сканера и справочника сначала в это меню, а не сразу в дневник.
+  useEffect(() => {
+    if (view === 'menu') return;
+    const h = (e: Event) => { e.preventDefault(); setView('menu'); };
+    document.addEventListener('inner-back', h); return () => document.removeEventListener('inner-back', h);
+  }, [view]);
 
   const offline = async (photo: Photo, id: number) => {
     setBusy({ t: 'Узнаю блюдо прямо на телефоне', src: photo.dataUrl });

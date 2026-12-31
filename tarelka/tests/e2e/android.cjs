@@ -20,6 +20,7 @@ let step = 'установка';
     const p = await (await dev.webView({ pkg: PKG })).page(); p.setDefaultTimeout(60000);
     p.on('pageerror', (e) => errs.push(String(e))); return p;
   };
+  const old = Number((sh('dumpsys webviewupdate').match(/Current WebView package[^\n]*?, (\d+)\./) || [])[1]) < 97;
   const wv = sh('dumpsys webviewupdate').match(/Current WebView package[^\n]*/)?.[0];
   step = 'запуск без сети'; sh('svc wifi disable; svc data disable');
   let p = await start(); const btn = (n, o) => p.getByRole('button', { name: n, ...o });
@@ -29,6 +30,12 @@ let step = 'установка';
 
   step = 'офлайн-модель'; await btn('Добавить', { exact: true }).click();
   const t = Date.now(); await p.setInputFiles('#gal', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
+  if (old) { // Старый WebView: понятная подсказка, а дневник через справочник работает.
+    await p.getByText(/Android System WebView/).waitFor(); shot('02-old');
+    await btn('Справочник').click(); await p.fill('#q', 'сырн'); await btn(/Сырники/).click(); await btn('Записать в дневник').click(); await p.getByText('Сырники').first().waitFor(); shot('03-day');
+    await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); p = await start(); await p.getByText('Сырники').first().waitFor();
+    assert.deepEqual(errs, []); note(`OK (старый WebView) ${wv}`); await dev.close(); return;
+  }
   await p.waitForSelector('#title', { timeout: 120000 }); const title = await p.inputValue('#title'), ms = Date.now() - t; shot('02-offline');
   const kcal = await p.locator('.big').innerText(); await btn('Записать в дневник').click(); await p.getByText(title).first().waitFor(); shot('03-day');
 
@@ -38,7 +45,14 @@ let step = 'установка';
   step = 'камера'; sh(`pm grant ${PKG} android.permission.CAMERA`);
   await btn('Добавить', { exact: true }).click(); await btn(/Сфотографировать/).click(); await sleep(9000);
   const cam = top(); shot('04-camera'); assert(/camera/i.test(cam), 'камера не открылась: ' + cam);
-  sh('input keyevent 4'); await sleep(2500); if (!top().includes(PKG)) { sh('input keyevent 4'); await sleep(2500); }
+  // Настоящий снимок виртуальной камерой: затвор, «Готово», разбор в приложении.
+  const tap = (re) => { sh('uiautomator dump /sdcard/u.xml'); const n = (sh('cat /sdcard/u.xml').match(/<node [^>]*>/g) || []).find((x) => re.test(x)); if (!n) return false;
+    const [a, b, c, d] = n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); sh(`input tap ${(a + c) / 2} ${(b + d) / 2}`); return true; };
+  for (let i = 0; i < 4 && tap(/text="(Next|NEXT|Got it|While using the app|OK|Turn on|No thanks)"/i); i++) await sleep(2500);
+  let snap = 'снимок не сделан';
+  if (tap(/(content-desc="(Shutter|Take photo|Capture)[^"]*"|resource-id="[^"]*shutter_button")/i)) { await sleep(6000); shot('04b-shot');
+    if (tap(/(content-desc="Done"|resource-id="[^"]*done_button")/i)) { await p.waitForSelector('#title', { timeout: 90000 }); snap = 'снято камерой: ' + (await p.inputValue('#title')); shot('04c-result'); sh('input keyevent 4'); await sleep(1500); await btn('Добавить', { exact: true }).click().catch(() => {}); } }
+  for (let i = 0; i < 3 && !top().includes(PKG); i++) { sh('input keyevent 4'); await sleep(2500); }
   assert(top().includes(PKG), 'не вернулись: ' + top());
 
   step = 'сканер'; await btn('Штрихкод').click();
@@ -56,6 +70,6 @@ let step = 'установка';
   await p.locator('#title, .fail').first().waitFor({ timeout: 60000 }); const off = (await p.locator('#title').count()) ? await p.inputValue('#title') : 'ОШИБКА: ' + (await p.locator('.fail p').innerText()); shot('07-barcode');
 
   assert.deepEqual(errs, []); assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()));
-  note(`OK ${wv}; фото: ${title}, ${kcal}, ${ms} мс; штрихкод 3017620422003: ${off}; неверный ключ: ${bad}`);
+  note(`OK ${wv}; фото: ${title}, ${kcal}, ${ms} мс; ${snap}; штрихкод 3017620422003: ${off}; неверный ключ: ${bad}`);
   await dev.close();
 })().catch((e) => { try { shot('99-fail'); } catch {} let l = ''; try { l = adb('logcat', '-d').toString().split('\n').filter((x) => /Capacitor|FATAL|Console|chromium.*(ERROR|FATAL)/.test(x)).slice(-6).join('\n'); } catch {} note(`${step}: ${e.message}`, 'error'); note(l, 'error'); process.exit(1); });
