@@ -1,0 +1,116 @@
+import type { Day, Entry, Food, Macro, Profile } from './nutrition';
+
+export type Provider = 'offline' | 'claude' | 'gemini' | 'openai' | 'logmeal';
+export interface Settings {
+  profile?: Profile; goal: Macro; water: number;
+  provider: Provider; keys: Partial<Record<Provider, string>>; models: Partial<Record<Provider, string>>; openaiUrl: string;
+}
+export interface State { entries: Entry[]; days: Record<string, Day>; settings: Settings; products: Record<string, Food> }
+
+export const DEFAULTS: Settings = {
+  goal: { kcal: 2000, p: 100, f: 67, c: 249 }, water: 2000,
+  provider: 'offline', keys: {}, models: {}, openaiUrl: 'https://api.openai.com/v1',
+};
+export let state: State = { entries: [], days: {}, settings: DEFAULTS, products: {} };
+
+const listeners = new Set<() => void>();
+export const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
+const emit = () => listeners.forEach((l) => l());
+
+const req = <T>(r: IDBRequest<T>) => new Promise<T>((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+let db: IDBDatabase;
+
+export async function openStore() {
+  const o = indexedDB.open('tarelka', 1);
+  o.onupgradeneeded = () => {
+    o.result.createObjectStore('entries', { keyPath: 'id' });
+    o.result.createObjectStore('days', { keyPath: 'date' });
+    o.result.createObjectStore('kv');
+  };
+  db = await req(o);
+  const tx = db.transaction(['entries', 'days', 'kv']);
+  const [entries, days, settings, products] = await Promise.all([
+    req<Entry[]>(tx.objectStore('entries').getAll()), req<Day[]>(tx.objectStore('days').getAll()),
+    req<Settings | undefined>(tx.objectStore('kv').get('settings')), req<Record<string, Food> | undefined>(tx.objectStore('kv').get('products')),
+  ]);
+  state = { entries, days: Object.fromEntries(days.map((d) => [d.date, d])), settings: { ...DEFAULTS, ...settings }, products: products ?? {} };
+  navigator.storage?.persist?.().catch(() => {});
+  emit();
+}
+
+/** Сначала диск, потом экран: на экране не бывает того, что не сохранилось. */
+async function write(store: string, fn: (s: IDBObjectStore) => void) {
+  const tx = db.transaction(store, 'readwrite');
+  fn(tx.objectStore(store));
+  await new Promise<void>((ok, no) => { tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => no(tx.error); });
+}
+
+export async function saveEntry(e: Entry) {
+  await write('entries', (s) => s.put(e));
+  state = { ...state, entries: [...state.entries.filter((x) => x.id !== e.id), e] }; emit();
+}
+export async function deleteEntry(id: string) {
+  await write('entries', (s) => s.delete(id));
+  state = { ...state, entries: state.entries.filter((x) => x.id !== id) }; emit();
+}
+export async function saveDay(date: string, patch: Partial<Day>) {
+  const next = { ...(state.days[date] ?? { date, water: 0 }), ...patch };
+  await write('days', (s) => s.put(next));
+  state = { ...state, days: { ...state.days, [date]: next } }; emit();
+}
+export async function saveSettings(patch: Partial<Settings>) {
+  const next = { ...state.settings, ...patch };
+  await write('kv', (s) => s.put(next, 'settings'));
+  state = { ...state, settings: next }; emit();
+}
+export async function saveProduct(code: string, food: Food) {
+  const next = { ...state.products, [code]: food };
+  await write('kv', (s) => s.put(next, 'products'));
+  state = { ...state, products: next }; emit();
+}
+
+/** Резервная копия. Ключи API в неё не попадают. */
+export function backup(s: State): string {
+  const { keys: _keys, ...settings } = s.settings;
+  return JSON.stringify({ app: 'tarelka', version: 1, entries: s.entries, days: Object.values(s.days), settings });
+}
+
+const num = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
+const isMacro = (m: any) => !!m && num(m.kcal) && num(m.p) && num(m.f) && num(m.c);
+const isDate = (d: unknown) => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
+const isEntry = (e: any): e is Entry =>
+  !!e && typeof e.id === 'string' && isDate(e.date) && num(e.time) && num(e.eaten) && typeof e.title === 'string' &&
+  ['breakfast', 'lunch', 'dinner', 'snack'].includes(e.meal) && Array.isArray(e.items) &&
+  e.items.every((i: any) => typeof i?.name === 'string' && num(i.grams) && isMacro(i.per100)) &&
+  (e.photo === undefined || (typeof e.photo === 'string' && e.photo.startsWith('data:image/')));
+
+export function parseBackup(text: string): { entries: Entry[]; days: Day[]; settings?: Partial<Settings> } {
+  const d = JSON.parse(text);
+  if (d?.app !== 'tarelka' || !Array.isArray(d.entries) || !Array.isArray(d.days)) throw new Error('Это не копия «Тарелки»');
+  const g = d.settings;
+  return {
+    entries: d.entries.filter(isEntry),
+    days: d.days.filter((x: any) => isDate(x?.date) && num(x.water)),
+    settings: g && isMacro(g.goal) && num(g.water) ? { goal: g.goal, water: g.water, profile: g.profile } : undefined,
+  };
+}
+export async function restore(text: string): Promise<number> {
+  const d = parseBackup(text);
+  for (const e of d.entries) await saveEntry(e);
+  for (const x of d.days) await saveDay(x.date, x);
+  if (d.settings) await saveSettings(d.settings);
+  return d.entries.length;
+}
+
+export function toCsv(entries: Entry[]): string {
+  const q = (s: string | number) => {
+    let t = String(s);
+    if (typeof s === 'string' && /^[=+\-@\t]/.test(t)) t = "'" + t; // не дать Excel выполнить формулу
+    return `"${t.replace(/"/g, '""')}"`;
+  };
+  const rows = [...entries].sort((a, b) => a.time - b.time).flatMap((e) => e.items.map((i) => {
+    const k = (i.grams / 100) * e.eaten;
+    return [e.date, e.meal, e.title, i.name, Math.round(i.grams * e.eaten), Math.round(i.per100.kcal * k), +(i.per100.p * k).toFixed(1), +(i.per100.f * k).toFixed(1), +(i.per100.c * k).toFixed(1)].map(q).join(';');
+  }));
+  return '\ufeff' + ['Дата;Приём;Блюдо;Продукт;Граммы;Ккал;Белки;Жиры;Углеводы', ...rows].join('\r\n');
+}

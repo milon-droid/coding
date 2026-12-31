@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Тарелка</string>
+    <string name="title_activity_main">Тарелка</string>
+    <string name="package_name">app.tarelka.diary</string>
+    <string name="custom_url_scheme">app.tarelka.diary</string>
+</resources>
