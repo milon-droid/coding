@@ -1,0 +1,61 @@
+// Проверка собранного APK в эмуляторе Android: node android.cjs <apk> <фото.jpg> <папка снимков>
+// Ключи не нужны: платный сервис проверяется заведомо неверным ключом, то есть настоящим отказом сервера.
+const { _android } = require('playwright');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs'), assert = require('node:assert');
+const [apk, photo, out] = process.argv.slice(2), PKG = 'app.tarelka.diary';
+const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1e8 }), sh = (c) => adb('shell', c).toString();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const note = (m, k = 'notice') => console.log(`::${k}::${String(m).replace(/\n/g, ' | ').slice(0, 900)}`);
+const shot = (n) => fs.writeFileSync(`${out}/${n}.png`, adb('exec-out', 'screencap', '-p'));
+const top = () => (sh('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity|ResumedActivity)\S*[^\n]*/) || [''])[0];
+let step = 'установка';
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  adb('install', '-r', apk); sh('settings put global hide_error_dialogs 1');
+  const [dev] = await _android.devices(); dev.setDefaultTimeout(60000);
+  const errs = [];
+  const start = async () => {
+    sh(`am start -W -n ${PKG}/.MainActivity`);
+    const p = await (await dev.webView({ pkg: PKG })).page(); p.setDefaultTimeout(60000);
+    p.on('pageerror', (e) => errs.push(String(e))); return p;
+  };
+  const wv = sh('dumpsys webviewupdate').match(/Current WebView package[^\n]*/)?.[0];
+  step = 'запуск без сети'; sh('svc wifi disable; svc data disable');
+  let p = await start(); const btn = (n, o) => p.getByRole('button', { name: n, ...o });
+  await p.getByText('Тарелка пустая').waitFor(); await sleep(1500); shot('01-start');
+  const box = await p.evaluate(() => ({ w: innerWidth, sw: document.documentElement.scrollWidth, nav: document.querySelector('nav').getBoundingClientRect().bottom, h: innerHeight }));
+  assert(box.sw <= box.w && box.nav <= box.h + 1, JSON.stringify(box));
+
+  step = 'офлайн-модель'; await btn('Добавить', { exact: true }).click();
+  const t = Date.now(); await p.setInputFiles('#gal', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
+  await p.waitForSelector('#title', { timeout: 120000 }); const title = await p.inputValue('#title'), ms = Date.now() - t; shot('02-offline');
+  const kcal = await p.locator('.big').innerText(); await btn('Записать в дневник').click(); await p.getByText(title).first().waitFor(); shot('03-day');
+
+  step = 'перезапуск'; await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500);
+  p = await start(); await p.getByText(title).first().waitFor();
+
+  step = 'камера'; sh(`pm grant ${PKG} android.permission.CAMERA`);
+  await btn('Добавить', { exact: true }).click(); await btn(/Сфотографировать/).click(); await sleep(9000);
+  const cam = top(); shot('04-camera'); assert(/camera/i.test(cam), 'камера не открылась: ' + cam);
+  sh('input keyevent 4'); await sleep(2500); if (!top().includes(PKG)) { sh('input keyevent 4'); await sleep(2500); }
+  assert(top().includes(PKG), 'не вернулись: ' + top());
+
+  step = 'сканер'; await btn('Штрихкод').click();
+  await p.waitForFunction(() => { const v = document.querySelector('video'); return v && v.videoWidth > 0 && v.currentTime > 0; }); shot('05-scan');
+  step = 'кнопка «Назад»'; sh('input keyevent 4'); await btn(/Сфотографировать/).waitFor();
+
+  step = 'сеть: неверный ключ'; sh('svc wifi enable; svc data enable');
+  for (let i = 0; i < 40 && !/1 received/.test((() => { try { return sh('ping -c1 -W2 8.8.8.8 || true; echo; curl -sI -m 5 https://api.anthropic.com >/dev/null 2>&1 && echo 1 received || true'); } catch { return ''; } })()); i++) await sleep(1500);
+  await sleep(8000); sh('input keyevent 4'); await sleep(1000); await btn('Профиль').click(); await p.getByRole('radio', { name: /Claude/ }).click();
+  await p.fill('#key', 'sk-ant-not-a-real-key'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor();
+  await btn('Добавить', { exact: true }).click(); await p.setInputFiles('#gal', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
+  await p.locator('.fail').waitFor({ timeout: 90000 }); const bad = await p.locator('.fail p').innerText(); shot('06-key'); assert(/Ключ не подош/.test(bad), bad);
+
+  step = 'сеть: штрихкод'; await btn('Штрихкод').click(); await p.fill('#code', '3017620422003'); await btn('Найти').click();
+  await p.locator('#title, .fail').first().waitFor({ timeout: 60000 }); const off = (await p.locator('#title').count()) ? await p.inputValue('#title') : 'ОШИБКА: ' + (await p.locator('.fail p').innerText()); shot('07-barcode');
+
+  assert.deepEqual(errs, []); assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()));
+  note(`OK ${wv}; фото: ${title}, ${kcal}, ${ms} мс; штрихкод 3017620422003: ${off}; неверный ключ: ${bad}`);
+  await dev.close();
+})().catch((e) => { try { shot('99-fail'); } catch {} let l = ''; try { l = adb('logcat', '-d').toString().split('\n').filter((x) => /Capacitor|FATAL|Console|chromium.*(ERROR|FATAL)/.test(x)).slice(-6).join('\n'); } catch {} note(`${step}: ${e.message}`, 'error'); note(l, 'error'); process.exit(1); });
