@@ -13,6 +13,7 @@ android {
     defaultConfig {
         applicationId "app.tarelka.diary"
         minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -36,8 +37,7 @@ android {
     buildTypes {
         release {
             signingConfig System.getenv('TARELKA_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            minifyEnabled false
         }
     }
 }
