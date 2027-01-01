@@ -28,7 +28,12 @@ setInterval(async () => {
   const errs = [];
   const start = async () => {
     sh(`am start -W -n ${PKG}/.MainActivity`);
-    const p = await (await dev.webView({ pkg: PKG })).page(); p.setDefaultTimeout(60000);
+    // Сразу после открытия связь со страницей может оборваться. Подключаемся снова, только если приложение то же самое: падение сменило бы процесс.
+    const id = sh(`pidof ${PKG} || true`).trim(); let p;
+    for (let n = 1; ; n++) {
+      try { p = await (await dev.webView({ pkg: PKG })).page(); p.setDefaultTimeout(60000); await p.locator('#app > *').first().waitFor({ state: 'attached' }); await sleep(1500); await p.evaluate(() => document.title); break; }
+      catch (e) { const now = sh(`pidof ${PKG} || true`).trim(); assert(id && now === id, `приложение упало при запуске: ${id} → ${now || 'мёртво'}; ${e.message}`); if (n === 3) throw e; note(`${step}: связь оборвалась сразу после запуска, процесс ${id} жив, подключаюсь снова`, 'warning'); await sleep(2000); }
+    }
     p.on('pageerror', (e) => errs.push(String(e))); page = p; return p;
   };
   const ai = async (name) => { await btn('Настройки').click(); await btn(/ИИ/).click(); if (!(await p.getByRole('radio', { name }).isVisible())) await p.getByText('Кто распознаёт еду').click(); await p.getByRole('radio', { name }).click(); };
