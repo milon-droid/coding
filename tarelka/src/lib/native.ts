@@ -1,3 +1,4 @@
+import { earned } from '../data/moves';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { dayKey, entryMacro, MEAL_COLOR, MEAL_KEYS } from './nutrition';
 import { plan, wakeOn } from './remind';
@@ -5,6 +6,8 @@ import { addWater, state, subscribe } from './store';
 
 export type Act = 'next' | 'pause' | 'go' | 'left' | 'again' | 'end';
 export interface Health { steps: number; kcal: number }
+/** Тренировка из Health Connect: total — с покоем, active — без него, ноль — калорий нет. */
+export interface Fit { id: string; name: string; from: number; to: number; total: number; active: number }
 interface Plugin {
   addListener(e: 'wake' | 'tick', f: () => void): Promise<{ remove(): Promise<void> }>;
   /** Речь скачивается, готова или отключилась. */
@@ -32,8 +35,9 @@ interface Plugin {
   theme(o: { mode: string }): Promise<void>;
   awake(o: { on: boolean }): Promise<void>;
   measure(o: { title: string }): Promise<{ ml?: number }>;
-  healthState(): Promise<{ state: 'ok' | 'update' | 'none'; granted: boolean; heart?: boolean }>;
-  healthAsk(): Promise<{ granted: boolean }>;
+  healthState(): Promise<{ state: 'ok' | 'update' | 'none'; granted: boolean; all?: boolean }>;
+  healthAsk(): Promise<{ granted: boolean; fits?: boolean }>;
+  healthFits(o: { from: number; to: number }): Promise<{ may: boolean; fits: Fit[] }>;
   healthRead(o: { from: number; to: number }): Promise<Health>;
 }
 export const phone = Capacitor.isNativePlatform();
@@ -65,7 +69,7 @@ function sync(fest: () => boolean) {
   timer = window.setTimeout(async () => {
     const date = dayKey(), g = state.settings.goal.kcal, list = state.entries.filter((e) => e.date === date), day = state.days[date], r = state.settings.remind;
     const parts = MEAL_KEYS.map((m) => ({ c: MEAL_COLOR[m], k: list.filter((e) => e.meal === m).reduce((s, e) => s + entryMacro(e).kcal, 0) })).filter((x) => x.k > 0), eaten = parts.reduce((s, x) => s + x.k, 0);
-    await Phone.widget({ date, eaten: Math.round(eaten), left: Math.round(g - eaten), goal: g, water: day?.water ?? 0, waterGoal: state.settings.water, cup: state.settings.cup, fest: fest(), parts, has: list.length > 0, min: (day?.moves ?? []).reduce((s, m) => s + m.min, 0), wake: wakeOn(date, r), bed: r.bed, waterAt: r.waterAt }).catch(() => {});
+    await Phone.widget({ date, eaten: Math.round(eaten), left: Math.round(g + earned(day?.moves, state.settings.profile?.activity) - eaten), goal: g, water: day?.water ?? 0, waterGoal: state.settings.water, cup: state.settings.cup, fest: fest(), parts, has: list.length > 0, min: (day?.moves ?? []).reduce((s, m) => s + m.min, 0), wake: wakeOn(date, r), bed: r.bed, waterAt: r.waterAt }).catch(() => {});
     await schedule().catch(() => {});
     if (state.settings.desk) { const all = state.days[date]?.moves ?? []; await Phone.desk({ on: true, wake: wakeOn(date, r), bed: r.bed, moved: all.length ? all[all.length - 1].time : 0 }).catch(() => {}); }
   }, 400);

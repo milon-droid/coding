@@ -3,9 +3,9 @@ import { FOODS } from '../data/foods';
 import { analyze, eatenShare, hasLlm } from '../lib/ai';
 import { readPhoto, thumb, toPhoto } from '../lib/files';
 import type { Good } from '../lib/goods';
-import { blend, isSandwich, mixed, mixOf, sandwich, shareOf, TOPS, topsOf } from '../lib/mix';
+import { addsOf, blend, drinkTitle, isSandwich, mixed, mixOf, sandwich, shareOf, TOPS, topsOf, type Add } from '../lib/mix';
 import type { Guess, Spot } from '../lib/offline';
-import { dayKey, itemMacro, itemsMacro, kcalRange, density, isAlco, isDrink, mealByHour, scale, unit, suspicious, usualGrams, type Entry, type Food, type Item, type Meal } from '../lib/nutrition';
+import { dayKey, itemMacro, itemsMacro, kcalRange, density, isAlco, isDrink, plural, mealByHour, scale, unit, suspicious, usualGrams, type Entry, type Food, type Item, type Meal } from '../lib/nutrition';
 import { chips, count, HOW, next, partOf, partsOf, piecesOf, say, tiny, word } from '../lib/portion';
 import { deleteEntry, saveEntry, state } from '../lib/store';
 import { Pic } from './Dish';
@@ -97,6 +97,12 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
   const part = (it: Item) => (isDrink(it) ? undefined : it.pc ? { g: it.pc, kind: 'шт' as const } : ((l) => { const x = l.find((w) => w.kind === it.by) ?? l[0]; return x?.kind === 'порция' ? undefined : x; })(partsOf(it.name, it.one)));
   /** Другая жирность или другой сыр: меняем продукт, а количество остаётся. */
   const turn = (n: number, f: Food) => patch({ items: e.items.map((it, i) => (i === n ? { ...it, name: f.name, per100: f.per100 } : it)), ...(e.title === e.items[n].name ? { title: f.name } : {}) });
+  /** Мёд, сахар или молоко к чаю: k ложек, ноль убирает. */
+  const pour = (n: number, a: Add, k: number) => {
+    const tea = e.items[n], all = addsOf(tea.name), used = (l: Item[]) => all.filter((x) => l.some((i) => i.name === x[0])), i = e.items.findIndex((x, j) => j !== n && x.name === a[0]), grams = k * a[2];
+    const items = i < 0 ? [...e.items, { ...foodItem(FOODS.find((f) => f.name === a[0])!), by: undefined, grams }] : k ? e.items.map((x, j) => (j === i ? { ...x, grams } : x)) : e.items.filter((_, j) => j !== i);
+    patch({ items, ...(e.title === drinkTitle(tea.name, used(e.items)) ? { title: drinkTitle(tea.name, used(items)) } : {}) }); if (!k && i >= 0 && i < n) setOpen(n - 1);
+  };
   const whole = (name: string) => (draft.goods?.find((g) => g.name === name) as Partial<Good> | undefined)?.whole ?? 0;
   // Поправили и случайно вышли: правки можно вернуть.
   const leave = () => onBack(e !== draft.entry ? { ...draft, entry: e } : undefined);
@@ -124,7 +130,7 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
         <p class="pfc"><span>Белки <b>{fmt(m.p)}</b></span><span>Жиры <b>{fmt(m.f)}</b></span><span>Углеводы <b>{fmt(m.c)}</b></span></p>
         {comment && <p class="note">{comment}</p>}</section>
 
-      {draft.guesses && <section><h2>Что на фото?</h2><div class="chips">{draft.guesses.map((g) => <button type="button" key={g.food.name} aria-pressed={e.title === g.food.name} onClick={() => { patch({ title: g.food.name, items: [dishItem(g.food, draft.dots?.length, draft.meat)] }); setOpen(0); }}>{g.food.name}</button>)}<button type="button" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Другое</button></div></section>}
+      {draft.guesses && <section><h2>Что на фото?</h2><div class="chips">{draft.guesses.map((g) => <button type="button" key={g.food.name} aria-pressed={e.title === g.food.name} onClick={() => { patch({ title: g.food.name, items: [dishItem(g.food, draft.dots?.length, draft.meat), ...(isDrink(g.food) ? e.items.slice(1).filter((x) => addsOf(g.food.name).some((a) => a[0] === x.name)) : [])] }); setOpen(0); }}>{g.food.name}</button>)}<button type="button" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Другое</button></div></section>}
       {draft.goods && <section><h2>Какой это товар?</h2><div class="list pick">{draft.goods.map((g) => <button type="button" class="entry" key={g.name} aria-pressed={(picked || draft.goods![0].name) === g.name} onClick={() => swap(g, 'База товаров', '')}><Pic name={g.name} pack /><span class="grow"><b>{g.name}</b><small>белки {fmt(g.per100.p)}, жиры {fmt(g.per100.f)}, углеводы {fmt(g.per100.c)}</small></span><strong>{fmt(g.per100.kcal)}<small> на 100 г</small></strong></button>)}</div>
         <div class="row"><button type="button" class="btn ghost" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Найти по названию</button><button type="button" class="btn ghost" onClick={() => setNet(true)}><Icon n="search" />Искать в интернете</button></div></section>}
       {draft.guesses && !draft.goods && <button type="button" class="btn ghost wide" onClick={() => setNet(true)}><Icon n="search" />Это товар в упаковке</button>}
@@ -144,6 +150,8 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
               {/^Сыр /.test(it.name) && CHEESE.some((f) => f.name === it.name) && <label class="field" for={`c${n}`}><span>Какой сыр</span><select id={`c${n}`} value={it.name} onChange={(x) => turn(n, CHEESE.find((f) => f.name === x.currentTarget.value)!)}>{CHEESE.map((f) => <option key={f.name} value={f.name}>{f.name.slice(4)}</option>)}</select></label>}
               {((ways) => ways.length > 1 && !it.pc && !isDrink(it) && <div class="chips ways" role="group" aria-label="Чем считать">{ways.map((w) => { const on = w.kind === (part(it)?.kind ?? 'порция'); return <button type="button" key={w.kind} aria-pressed={on} onClick={() => { if (!on) setItem(n, { by: w.kind, grams: w.g ? Math.round(w.g * (tiny(w) ? 5 : ways[0].kind === 'порция' ? 3 : 1) * 10) / 10 : base(it), min: undefined, max: undefined }); }}>{HOW[w.kind]}</button>; })}</div>)(partsOf(it.name, it.one))}
               {isDrink(it) ? <div class="chips">{[0.5, 1, 2, 3].map((k) => <button type="button" key={k} aria-pressed={it.grams === cup * k} onClick={() => setGrams(n, cup * k)}>{k === 0.5 ? '½' : k} {k > 1 ? 'бокала' : k < 1 ? 'бокала' : 'бокал'}</button>)}</div> : !part(it) && (draft.goods || picked) && <div class="chips">{[...new Set([30, 50, 100, ...(e.items.length === 1 ? [whole(it.name) || it.grams] : [])])].sort((a, b) => a - b).map((g) => <button type="button" key={g} aria-pressed={it.grams === g} onClick={() => setGrams(n, g)}>{g} г{g === whole(it.name) ? ', упаковка' : ''}</button>)}</div>}
+              {isDrink(it) && !draft.goods && ((adds) => adds.length > 0 && <div class="tops"><p class="sub">Добавки</p><div class="chips small" role="group" aria-label="Добавки">{adds.map(([a, g]) => <button type="button" key={a[0]} aria-pressed={g > 0} onClick={() => pour(n, a, g ? 0 : 1)}>{a[1]}</button>)}</div>
+                {adds.filter((x) => x[1]).map(([a, g]) => { const k = Math.max(1, Math.round(g / a[2])); return <div class="put" key={a[0]}><b>{a[1]}</b><Step value={k} label={a[1]} unit={plural(k, ...a[3])} onMinus={() => pour(n, a, k - 1)} onPlus={() => pour(n, a, Math.min(20, k + 1))} /></div>; })}</div>)(addsOf(it.name).map((a) => [a, e.items.find((x, j) => j !== n && x.name === a[0])?.grams ?? 0] as const))}
               {!!it.seen && part(it) && <p class="seen-n">На фото <b>{it.seen} {word(it.seen, part(it)!.kind)}</b>. Сколько съели?</p>}
               {part(it) ? (() => { const p = part(it)!, have = count(it.grams, p.g), set = (k: number) => setGrams(n, k * p.g), small = tiny(p); return <><Step label="Сколько" unit={word(have, p.kind)} value={say(have)} low={have <= (small ? 1 : 0.25)} onMinus={() => set(next(have, false, small))} onPlus={() => set(next(have, true, small))} /><div class="chips pieces">{chips(p).map((k) => <button type="button" key={k} aria-pressed={Math.abs(have - k) < 0.01} aria-label={`${say(k)} ${word(k, p.kind)}`} onClick={() => set(k)}>{say(k)}</button>)}</div></>; })()
                 : !isDrink(it) && !draft.goods && !picked && (<div class="chips pieces">{([['Маленькая', 0.7], ['Обычная', 1], ['Большая', 1.4]] as const).map(([l, k]) => <button type="button" key={l} aria-pressed={it.grams === Math.round(base(it) * k)} onClick={() => setGrams(n, Math.round(base(it) * k))}>{l}</button>)}</div>)}

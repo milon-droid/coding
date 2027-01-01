@@ -49,6 +49,8 @@ setInterval(async () => {
     await btn('Настройки').click(); await btn(/Режим и напоминания/).click(); for (const n of [/Записать еду/, /Выпить воды/, /Размяться/]) await p.getByRole('switch', { name: n }).click(); await sleep(2500); shot('10-remind');
     assert(top().includes(PKG), 'напоминания увели из приложения: ' + top()); const alarms = (sh('dumpsys alarm').match(/app\.tarelka\.diary[^\n]*TimedNotificationPublisher|TimedNotificationPublisher/g) || []).length; assert(alarms > 0, 'напоминания не поставлены');
     step = 'шаги'; await btn(/Режим и напоминания/).click(); await btn(/Виджеты и шаги/).click(); await sleep(1500); const hc = await p.getByText(/Health Connect/).last().innerText(); shot('11-phone');
+    if (Number(sh('getprop ro.build.version.sdk')) >= 34) { for (const x of ['READ_STEPS', 'READ_EXERCISE', 'READ_TOTAL_CALORIES_BURNED']) sh(`pm grant ${PKG} android.permission.health.${x} 2>&1 || true`);
+      const r = await p.evaluate(() => window.Capacitor.Plugins.Tarelochnik.healthFits({ from: Date.now() - 864e5, to: Date.now() }).then((x) => JSON.stringify(x), (e) => 'отказ: ' + e.message)); note(`тренировки из Health Connect: ${r}`); }
     step = 'виджет'; await btn('Добавить виджет: Мой день').click(); await sleep(4000); shot('12-pin'); let pinned = false;
     for (let i = 0; i < 3 && !pinned; i++) { pinned = tap(/text="(Add to home screen|Add automatically|Add|Добавить)"/i); await sleep(3000); }
     sh('input keyevent 3'); await sleep(3500); shot('13-widget'); let drunk = 'виджет не закреплён лаунчером', hit = false;

@@ -1,3 +1,4 @@
+import { earned } from '../data/moves';
 import { add, entryMacro, shiftDay, ZERO } from './nutrition';
 import { asleep, clock } from './remind';
 import type { State } from './store';
@@ -10,7 +11,7 @@ export const cups = (ml: number, cup: number) => Math.round((ml / cup) * 10) / 1
 export const norm = (goal: number, cup: number) => Math.max(1, Math.round(goal / cup));
 
 export function care(s: State, date: string, today: string, now = new Date()): Care {
-  const list = s.entries.filter((e) => e.date === date), day = s.days[date], goal = s.settings.goal.kcal, r = s.settings.remind;
+  const list = s.entries.filter((e) => e.date === date), day = s.days[date], goal = s.settings.goal.kcal + earned(day?.moves, s.settings.profile?.activity), r = s.settings.remind;
   const kcal = list.reduce((a, e) => add(a, entryMacro(e)), ZERO).kcal, water = day?.water ?? 0, min = (day?.moves ?? []).reduce((a, m) => a + m.min, 0);
   // Сегодня судим только по тем часам, что уже прошли: утром Барсик ещё не хочет пить.
   const late = clock(now), past = r.waterAt.filter((t) => t <= late && !asleep(t, r)).length, due = date === today ? past / Math.max(1, r.waterAt.length) : 1;

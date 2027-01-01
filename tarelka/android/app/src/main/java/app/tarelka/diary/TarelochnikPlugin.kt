@@ -22,8 +22,12 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
@@ -54,14 +58,14 @@ import kotlinx.coroutines.launch
 )
 class TarelochnikPlugin : Plugin() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val wanted = setOf(HealthPermission.getReadPermission(StepsRecord::class), HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class), HealthPermission.getReadPermission(HeartRateRecord::class))
+    private val wanted = setOf(HealthPermission.getReadPermission(StepsRecord::class), HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class), HealthPermission.getReadPermission(HeartRateRecord::class), HealthPermission.getReadPermission(ExerciseSessionRecord::class), HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class))
     private var ask: ActivityResultLauncher<Set<String>>? = null
     private var asking: PluginCall? = null
 
     override fun load() {
         alive = this
         ask = bridge.registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { got ->
-            asking?.resolve(JSObject().put("granted", got.contains(HealthPermission.getReadPermission(StepsRecord::class))))
+            asking?.resolve(JSObject().put("granted", got.any { it in wanted }).put("fits", HealthPermission.getReadPermission(ExerciseSessionRecord::class) in got))
             asking = null
         }
     }
@@ -331,8 +335,8 @@ class TarelochnikPlugin : Plugin() {
                 else -> "none"
             })
             val granted = s == HealthConnectClient.SDK_AVAILABLE && runCatching { HealthConnectClient.getOrCreate(context).permissionController.getGrantedPermissions().any { it in wanted } }.getOrDefault(false)
-            val heart = granted && runCatching { HealthPermission.getReadPermission(HeartRateRecord::class) in HealthConnectClient.getOrCreate(context).permissionController.getGrantedPermissions() }.getOrDefault(false)
-            call.resolve(out.put("granted", granted).put("heart", heart))
+            val all = granted && runCatching { HealthConnectClient.getOrCreate(context).permissionController.getGrantedPermissions().containsAll(wanted) }.getOrDefault(false)
+            call.resolve(out.put("granted", granted).put("all", all))
         }
     }
 
@@ -342,6 +346,55 @@ class TarelochnikPlugin : Plugin() {
         asking?.resolve(JSObject().put("granted", false))
         asking = call
         try { ask!!.launch(wanted) } catch (e: Exception) { asking = null; call.reject("Health Connect не открылся") }
+    }
+
+    private suspend inline fun <reified T : Record> records(c: HealthConnectClient, range: TimeRangeFilter): List<T> {
+        val out = ArrayList<T>(); var page: String? = null
+        do { val r = c.readRecords(ReadRecordsRequest(T::class, range, pageToken = page)); out += r.records; page = r.pageToken } while (page != null)
+        return out
+    }
+
+    /** Тренировки с часов и из Samsung Health. Калории берём из той же программы, что записала тренировку, и только за её время. */
+    @PluginMethod
+    fun healthFits(call: PluginCall) {
+        scope.launch {
+            try {
+                val c = HealthConnectClient.getOrCreate(context); val may = c.permissionController.getGrantedPermissions()
+                if (HealthPermission.getReadPermission(ExerciseSessionRecord::class) !in may) { call.resolve(JSObject().put("may", false).put("fits", JSArray())); return@launch }
+                val range = TimeRangeFilter.between(Instant.ofEpochMilli(call.data.optLong("from")), Instant.ofEpochMilli(call.data.optLong("to")))
+                val own = records<ExerciseSessionRecord>(c, range)
+                val total = if (own.isNotEmpty() && HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class) in may) records<TotalCaloriesBurnedRecord>(c, range) else emptyList()
+                val active = if (own.isNotEmpty() && HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class) in may) records<ActiveCaloriesBurnedRecord>(c, range) else emptyList()
+                val fits = JSArray()
+                for (s in own) {
+                    val a = s.startTime.minusSeconds(60); val b = s.endTime.plusSeconds(60); val from = s.metadata.dataOrigin
+                    fits.put(JSObject().put("id", s.metadata.id).put("name", fitName(s.exerciseType)).put("from", s.startTime.toEpochMilli()).put("to", s.endTime.toEpochMilli())
+                        .put("total", total.filter { it.metadata.dataOrigin == from && it.startTime >= a && it.endTime <= b }.sumOf { it.energy.inKilocalories })
+                        .put("active", active.filter { it.metadata.dataOrigin == from && it.startTime >= a && it.endTime <= b }.sumOf { it.energy.inKilocalories }))
+                }
+                call.resolve(JSObject().put("may", true).put("fits", fits))
+            } catch (e: Exception) {
+                call.reject("Не получилось прочитать тренировки")
+            }
+        }
+    }
+
+    private fun fitName(type: Int) = when (type) {
+        ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> "Ходьба"
+        ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> "Бег"
+        ExerciseSessionRecord.EXERCISE_TYPE_BIKING, ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> "Велосипед"
+        ExerciseSessionRecord.EXERCISE_TYPE_DANCING -> "Танцы"
+        ExerciseSessionRecord.EXERCISE_TYPE_SOCCER -> "Футбол"
+        ExerciseSessionRecord.EXERCISE_TYPE_HIKING -> "Поход"
+        ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL, ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER -> "Плавание"
+        ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING, ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING -> "Силовая"
+        ExerciseSessionRecord.EXERCISE_TYPE_YOGA, ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING, ExerciseSessionRecord.EXERCISE_TYPE_PILATES -> "Растяжка и йога"
+        ExerciseSessionRecord.EXERCISE_TYPE_SKIING, ExerciseSessionRecord.EXERCISE_TYPE_SNOWBOARDING -> "Лыжи и сноуборд"
+        ExerciseSessionRecord.EXERCISE_TYPE_ICE_SKATING -> "Коньки"
+        ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING, ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING_MACHINE -> "Лестница"
+        ExerciseSessionRecord.EXERCISE_TYPE_BASKETBALL, ExerciseSessionRecord.EXERCISE_TYPE_VOLLEYBALL, ExerciseSessionRecord.EXERCISE_TYPE_TENNIS, ExerciseSessionRecord.EXERCISE_TYPE_BADMINTON, ExerciseSessionRecord.EXERCISE_TYPE_TABLE_TENNIS -> "Игра с мячом"
+        ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT -> "Другая активность"
+        else -> "Тренировка"
     }
 
     @PluginMethod

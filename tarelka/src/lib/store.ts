@@ -174,7 +174,7 @@ export function parseBackup(text: string): { entries: Entry[]; days: Day[]; sett
   if (d?.app !== 'tarelka' || !Array.isArray(d.entries) || !Array.isArray(d.days)) throw new Error('Это не копия «Тарелочника»');
   return {
     entries: d.entries.filter(isEntry),
-    days: d.days.filter((x: any) => isDate(x?.date) && within(x.water, 0, 1e5)).map((x: any): Day => ({ date: x.date, water: x.water, ...(within(x.weight, 20, 400) ? { weight: x.weight } : {}), ...(Array.isArray(x.moves) ? { moves: x.moves.filter((m: any) => typeof m?.title === 'string' && num(m.min) && num(m.kcal) && num(m.time)) } : {}) })),
+    days: d.days.filter((x: any) => isDate(x?.date) && within(x.water, 0, 1e5)).map((x: any): Day => ({ date: x.date, water: x.water, ...(within(x.weight, 20, 400) ? { weight: x.weight } : {}), ...(Array.isArray(x.moves) ? { moves: x.moves.filter((m: any) => typeof m?.title === 'string' && num(m.min) && num(m.kcal) && num(m.time)) } : {}), ...(Array.isArray(x.gone) ? { gone: x.gone.filter((g: any) => typeof g === 'string') } : {}) })),
     products: Object.fromEntries(Object.entries(d.products ?? {}).filter(([, f]: [string, any]) => typeof f?.name === 'string' && num(f.portion) && isMacro(f.per100))) as Record<string, Food>,
     settings: cleanSettings(d.settings),
   };

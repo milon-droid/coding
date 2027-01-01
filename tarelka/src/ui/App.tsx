@@ -1,3 +1,4 @@
+import { pull } from '../lib/health';
 import { App as Native } from '@capacitor/app';
 import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -40,7 +41,8 @@ export function App() {
   useEffect(() => {
     // Приложение могло пролежать открытым до следующего дня.
     let last = dayKey();
-    const wake = () => { const now = dayKey(); if (now !== last) { setDate((d) => (d === last ? now : d)); last = now; } };
+    const wake = () => { const now = dayKey(); if (now !== last) { setDate((d) => (d === last ? now : d)); last = now; } if (!document.hidden) pull().catch(() => {}); };
+    pull().catch(() => {});
     document.addEventListener('visibilitychange', wake); const minute = setInterval(wake, 30_000);
     // Нажали на виджет, ярлык или напоминание.
     const off = connect((where) => { setDate(dayKey()); if (where === 'move') { setStack([]); setTab('sport'); } else if (where === 'water') { setStack([]); setTab('today'); } else if (where === 'desk') { setTab('sport'); setStack([{ s: 'workout', id: 'desk' }]); } else if (where === 'irbis') { setTab('today'); setStack([{ s: 'irbis' }]); } else { setTab('today'); setStack([{ s: 'add', start: where === 'say' || where === 'cam' || where === 'find' ? where : undefined }]); } }, () => isFest(state.settings));

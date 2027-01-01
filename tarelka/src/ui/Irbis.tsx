@@ -1,3 +1,4 @@
+import { earned } from '../data/moves';
 import { useRef, useState } from 'preact/hooks';
 import { Phone, phone } from '../lib/native';
 import { frames, N } from '../lib/rig';
@@ -17,7 +18,7 @@ const short = (k: string) => { const [y, m, d] = k.split('-').map(Number); retur
 
 /** Барсик — котёнок снежного барса. Ест, пьёт и двигается вместе с вами, и по нему сразу видно, чего не хватает. */
 export function Irbis({ onBack, onMove }: { onBack: () => void; onMove: () => void }) {
-  const s = useStore(), [sel, setSel] = useState(6), t = dayKey(), list = week(s, t), c = list[sel], cup = s.settings.cup, goal = s.settings.goal.kcal, now = sel === 6, hat = isFest(s.settings), n = joys(s, t), at = new Date();
+  const s = useStore(), [sel, setSel] = useState(6), t = dayKey(), list = week(s, t), c = list[sel], cup = s.settings.cup, goal = s.settings.goal.kcal + earned(s.days[c.date]?.moves, s.settings.profile?.activity), now = sel === 6, hat = isFest(s.settings), n = joys(s, t), at = new Date();
   const night = now && asleep(clock(at), s.settings.remind), dark = night || at.getHours() < 6 || at.getHours() >= 20, cold = at.getMonth() > 9 || at.getMonth() < 3, cub = useRef<HTMLButtonElement>(null);
   const face = (x: Care, i: number) => look(x, i < 6 ? x.seed : night);
   const pet = () => { const b = cub.current!.getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height * 0.3); navigator.vibrate?.([12, 50, 12]); cub.current!.animate([{ transform: 'none' }, { transform: 'scale(1.06,.93)' }, { transform: 'translateY(-7%) scale(.97,1.05)' }, { transform: 'scale(1.04,.96)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' }); };

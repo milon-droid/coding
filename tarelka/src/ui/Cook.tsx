@@ -1,3 +1,4 @@
+import { earned } from '../data/moves';
 import { useRef, useState } from 'preact/hooks';
 import { PANTRY, STAPLES } from '../data/pantry';
 import { cook } from '../data/recipes';
@@ -5,7 +6,7 @@ import { hasLlm, invent, type Idea, type Photo } from '../lib/ai';
 import { readPhoto } from '../lib/files';
 import { products, SURE_SEEN } from '../lib/offline';
 import { add, dayKey, entryMacro, ZERO } from '../lib/nutrition';
-import { saveSettings } from '../lib/store';
+import { saveSettings, state } from '../lib/store';
 import { Bar, errText, fmt, Head, Icon, toast, useBack, useStore, Page } from './kit';
 import { newEntry, type Draft } from './Review';
 
@@ -51,7 +52,7 @@ export function Cook({ active, onOpen, onAi }: { active: boolean; onOpen: (d: Di
   const ask = async () => {
     const id = ++run.current; setBusy('ИИ придумывает блюда'); setPart(0);
     const eaten = entries.filter((e) => e.date === dayKey()).reduce((m, e) => add(m, entryMacro(e)), ZERO).kcal;
-    try { const r = await invent(s, shots.current, have, s.goal.kcal - eaten); if (run.current === id) setIdeas(r.ideas.map((i) => ({ ...i, parts: have.slice(0, 6) }))); }
+    try { const r = await invent(s, shots.current, have, s.goal.kcal + earned(state.days[dayKey()]?.moves, s.profile?.activity) - eaten); if (run.current === id) setIdeas(r.ideas.map((i) => ({ ...i, parts: have.slice(0, 6) }))); }
     catch (e) { if (run.current === id) toast(errText(e)); } finally { if (run.current === id) setBusy(''); }
   };
   const list: Dish[] = [...ideas, ...cook(have).map(({ r, miss }): Dish => ({ title: r.title, min: r.min, serves: r.serves, miss, steps: r.steps, food: r.food, parts: [...r.need, ...r.extra.filter((x) => have.includes(x))] }))];

@@ -1,3 +1,4 @@
+import { earned } from '../data/moves';
 import { useState } from 'preact/hooks';
 import { add, dayKey, entryMacro, scale, shiftDay, streak, ZERO, type Macro } from '../lib/nutrition';
 import { saveDay } from '../lib/store';
@@ -13,7 +14,7 @@ export function Progress({ onCard }: { onCard: () => void }) {
   const avg = done.length ? scale(done.reduce((s, k) => add(s, by.get(k)!), ZERO), 1 / done.length) : ZERO;
   const top = Math.max(goal.kcal * 1.15, ...done.map((k) => by.get(k)!.kcal)) * 1.05;
   const run = streak(new Set(by.keys()), today), sel = pick && keys.includes(pick) ? pick : null;
-  const near = done.filter((k) => Math.abs(by.get(k)!.kcal - goal.kcal) <= goal.kcal * 0.1).length, prot = done.filter((k) => by.get(k)!.p >= goal.p * 0.9).length;
+  const near = done.filter((k) => Math.abs(by.get(k)!.kcal - goal.kcal - earned(days[k]?.moves, settings.profile?.activity)) <= goal.kcal * 0.1).length, prot = done.filter((k) => by.get(k)!.p >= goal.p * 0.9).length;
 
   const ws = Object.values(days).filter((d) => d.weight && d.date <= today).sort((a, b) => a.date.localeCompare(b.date)).slice(-60);
   const t0 = ws.length ? +short(ws[0].date) : 0, t1 = ws.length ? +short(ws[ws.length - 1].date) : 1;

@@ -50,3 +50,13 @@ export function sandwich(tops: number[], pieces: number): Partial<Item> {
   const list = as.length > 1 ? `${as.slice(0, -1).join(', ')} и ${as[as.length - 1]}` : as[0];
   return { name: list ? `Бутерброд с ${list}` : 'Хлеб белый', grams: Math.round(g * pieces), pc: g, min: undefined, max: undefined, per100: Object.fromEntries(K.map((k) => [k, Math.round((parts.reduce((s, p) => s + p.per100[k] * p.g, 0) / g) * 10) / 10])) as unknown as Macro };
 }
+
+/** Что кладут в чай и кофе: продукт, подпись, граммы за раз, чем считают, «чай с …», только для чая. */
+export type Add = [food: string, label: string, g: number, words: [string, string, string], as: string, tea?: boolean];
+export const ADDS: Add[] = [['Сахар', 'Сахар', 5, ['ч. ложка', 'ч. ложки', 'ч. ложек'], ''], ['Мёд', 'Мёд', 10, ['ч. ложка', 'ч. ложки', 'ч. ложек'], 'мёдом'], ['Молоко 2,5%', 'Молоко', 15, ['ст. ложка', 'ст. ложки', 'ст. ложек'], 'молоком'], ['Тары', 'Тары', 12, ['ст. ложка', 'ст. ложки', 'ст. ложек'], 'тары', true], ['Варенье', 'Варенье', 10, ['ч. ложка', 'ч. ложки', 'ч. ложек'], 'вареньем', true], ['Сливочное масло', 'Масло', 7, ['ч. ложка', 'ч. ложки', 'ч. ложек'], 'маслом', true], ['Сливки 10%', 'Сливки', 15, ['ст. ложка', 'ст. ложки', 'ст. ложек'], 'сливками']];
+export const addsOf = (drink: string): Add[] => (/чай|кофе|капуч|латте|какао/i.test(drink) ? ADDS.filter((a) => (!a[5] || /чай/i.test(drink)) && !(a[0].startsWith('Молоко') && /молок|капуч|латте/i.test(drink))) : []);
+/** «Чай с молоком и мёдом», «Чай с мёдом, тары и маслом». */
+export function drinkTitle(label: string, used: Add[]): string {
+  const base = label.replace(/ (без сахара|чёрный)$/, ''), w = used.map((a) => a[4]).filter(Boolean); if (!w.length) return used.length ? base : label;
+  return `${base}${/ с /.test(base) ? (w.length > 1 ? ', ' : ' и ') : ' с '}${w.length > 1 ? `${w.slice(0, -1).join(', ')} и ${w[w.length - 1]}` : w[0]}`;
+}
