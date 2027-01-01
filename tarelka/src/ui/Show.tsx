@@ -34,7 +34,7 @@ export function Show({ m, live }: { m: Move; live: boolean }) {
     const ro = new ResizeObserver(size); ro.observe(box.current!); size();
     const draw = (at: number) => {
       id = requestAnimationFrame(draw); const { m, hat } = now.current, dt = at - prev; prev = at; if (on.current) sec += Math.min(0.1, dt / 1000);
-      const k = from.current ? Math.min(1, (at - since.current) / 450) : 1, aim = between(m, wave(sec, m.pace)), pose = k < 1 ? aim.map((x, i) => from.current![i] + (x - from.current![i]) * k * k * (3 - 2 * k)) : aim; last.current = pose;
+      const k = from.current ? Math.max(0, Math.min(1, (at - since.current) / 450)) : 1, aim = between(m, wave(sec, m.pace)), pose = k < 1 ? aim.map((x, i) => from.current![i] + (x - from.current![i]) * k * k * (3 - 2 * k)) : aim; last.current = pose;
       if (!on.current && k === 1 && !dirty.current && !turning.current) return; dirty.current = false;
       if (!isCub) { if (svg.current) man(svg.current, m, pose, view.current); return; }
       if (!toy) return; const x: Extra = { hat, gear: m.gear, wag: at / 420, breath: Math.sin(at / 700), blink: at % 4200 < 130 };
