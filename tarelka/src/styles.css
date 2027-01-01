@@ -138,3 +138,5 @@ main{animation:in .2s ease-out}@keyframes in{from{opacity:0}}
 .table.with .plate{margin-left:max(0px,calc(50% - min(74vw,300px)/2 - 16px))}.pal{position:absolute;right:-22px;bottom:-20px;width:min(44vw,174px);aspect-ratio:1;z-index:1}.pal canvas,.pal img{width:100%;height:100%;display:block}.pal canvas{opacity:0;transition:opacity .35s}.pal canvas[data-ready]{opacity:1}.landing .pal{opacity:0}
 .pal i{position:absolute;right:22px;top:-4px;width:34px;height:34px;border-radius:50% 50% 50% 8px;background:#fff;color:#14616a;display:grid;place-items:center;animation:pal .4s cubic-bezier(.3,1.5,.6,1)}.pal i .ic{width:20px;height:20px}@keyframes pal{from{transform:scale(0)}}
 .pal img{transform-origin:50% 88%;transform:scale(1.15)}.pal .zz{animation:sleepy 3.6s ease-in-out infinite}@keyframes sleepy{50%{transform:scale(1.165,1.19)}}@media(prefers-reduced-motion:reduce){.pal .zz{animation:none}}
+.player .round{width:60px;height:60px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgb(0 0 0/.24);color:#fff}.player .round .ic{width:28px;height:28px}.player .row{gap:20px}
+.player .round.on{background:#fff;color:#14616a}

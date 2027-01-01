@@ -65,8 +65,8 @@ export function Player({ plan, kg, onEnd }: { plan: Plan; kg: number; onEnd: () 
     <div class="stage">{cam && <Watch m={cur.m} rest={rest} paused={paused} onFail={(e) => { setCam(false); toast(e); }} onRep={(k) => { setReps(k); done.current.reps++; beep(1320, 0.05); if (k % 10 === 0) say(String(k)); }} onSay={(k) => { if (!warned.current.has(k)) { warned.current.add(k); say(WARN[k]); } }} />}
       {!cam && <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" class="track" /><circle cx="50" cy="50" r="47" class="ring" stroke-dasharray={C} stroke-dashoffset={C * (1 - left / full)} /></svg>}<Show m={cur.m} live={!paused} />{counted && <b class="reps" aria-label="Повторов">{reps}</b>}</div>
     <p class="clock" role="timer">{Math.ceil(left)}</p><h2>{rest ? `Дальше: ${cur.m.name.toLowerCase()}` : cur.m.name}</h2><p class="sub">{cur.m.hint}</p>
-    {paused ? <div class="row"><button type="button" class="btn ghost" onClick={() => finish()}>Закончить</button><button type="button" class="btn" onClick={() => setPaused(false)}><Icon n="play" />Продолжить</button></div>
-      : <div class="row"><button type="button" class="btn ghost" onClick={() => { hush(); setPaused(true); }}><Icon n="pause" />Пауза</button><button type="button" class="btn ghost" onClick={() => go(n + 1)}>Пропустить<Icon n="next" /></button></div>}</main>;
+    {paused ? <div class="row"><button type="button" class="round" aria-label="Закончить" onClick={() => finish()}><Icon n="stop" /></button><button type="button" class="round on" aria-label="Продолжить" onClick={() => setPaused(false)}><Icon n="play" /></button></div>
+      : <div class="row"><button type="button" class="round" aria-label="Пауза" onClick={() => { hush(); setPaused(true); }}><Icon n="pause" /></button><button type="button" class="round" aria-label="Пропустить" onClick={() => go(n + 1)}><Icon n="skip" /></button></div>}</main>;
 }
 
 const OTHER: [string, number][] = [['Ходьба', 3.5], ['Бег', 8.3], ['Велосипед', 6.8], ['Танцы', 5], ['Уборка', 3.3], ['Футбол', 7]];
