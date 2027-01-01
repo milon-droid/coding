@@ -50,6 +50,21 @@ let step = 'установка';
   const wv = sh('dumpsys webviewupdate').match(/Current WebView package[^\n]*/)?.[0];
   step = 'запуск без сети'; sh('svc wifi disable; svc data disable');
   // Несколько холодных запусков подряд: сбой, который случается через раз, не должен проскочить.
+  // Самый первый запуск после установки: данных ещё нет. Если связь со страницей пропала, выясняем, упало ли приложение.
+  const pid = () => sh(`pidof ${PKG} || true`).trim(); let lost = 0;
+  for (let i = 1; i <= 6; i++) {
+    step = `первый запуск ${i}`; if (i > 1) { sh(`pm clear ${PKG}`); await sleep(1000); } const x = await start(), was = pid(), t0 = Date.now();
+    try { await x.getByText('Тарелка пустая').waitFor(); await sleep(2500); await x.evaluate(() => document.title); }
+    catch (e) {
+      const ms = Date.now() - t0; await sleep(2000); const now = pid(), info = sh(`dumpsys activity exit-info ${PKG} || true`).replace(/\s+/g, ' ').slice(0, 500), starts = (adb('logcat', '-d').toString().match(/Starting BridgeActivity/g) || []).length;
+      note(`связь пропала через ${ms} мс: процесс был ${was}, стал ${now || 'мёртв'}; запусков экрана ${starts}; ${top()}; ${info}`, 'warning');
+      note(adb('logcat', '-d').toString().split('\n').filter((l) => l.includes(` ${was} `) || /ActivityManager|ActivityTaskManager|adbd|webview/i.test(l) && /tarelka|webview|adbd/.test(l)).slice(-14).map((l) => l.slice(6, 170)).join('\n').slice(0, 2000), 'warning');
+      assert.equal(now, was, 'приложение упало: ' + e.message); shot(`00-lost-${i}`); lost++;
+      const y = await (await dev.webView({ pkg: PKG })).page(); await y.getByText('Тарелка пустая').waitFor();
+    }
+    sh(`am force-stop ${PKG}`); await sleep(1500);
+  }
+  note(`первых запусков 6, обрывов связи без падения приложения: ${lost}`);
   for (let i = 1; i <= 3; i++) { step = `холодный запуск ${i}`; const x = await start(); await x.getByText('Тарелка пустая').waitFor(); await sleep(2500); await x.evaluate(() => document.title); sh(`am force-stop ${PKG}`); await sleep(1500); }
   step = 'запуск без сети';
   let p = await start(); const btn = (n, o) => p.getByRole('button', { name: n, ...o });
