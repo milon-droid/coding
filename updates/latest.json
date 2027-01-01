@@ -1,14 +1,21 @@
 {
- "code": 18,
- "version": "2.8.1",
- "text": "Темп и своё занятие в «Движении»",
+ "code": 19,
+ "version": "2.8.2",
+ "text": "Темп и своё занятие, понятные шаги",
  "from": {
+  "d4c27bc8f08a6174bcbb6d12665984226aed5f613cfc5d343a789556f8d9935f": {
+   "file": "19-d4c27bc8f08a.bin",
+   "size": 322757,
+   "sha": "d926a193d7510d9a9f1d334251abba7c99bfbaf87718c1fdfdcd127cd5e77823",
+   "apk": "93d9ada24352176486adc19bd52d7d55412ca121d59efb4a2fe19be994df016b",
+   "full": 128714450
+  },
   "e1b0eaf32d3269ccc9acb0bd951a89b5e5ec7bbeb13a58dfec44f0685d080abc": {
-   "file": "18-e1b0eaf32d32.bin",
-   "size": 322509,
-   "sha": "46bfb7eeda99e657c9daef23aa7ef6af3940b5a3551c838a06f3f682ec63d29e",
-   "apk": "d4c27bc8f08a6174bcbb6d12665984226aed5f613cfc5d343a789556f8d9935f",
-   "full": 128714226
+   "file": "19-e1b0eaf32d32.bin",
+   "size": 322736,
+   "sha": "e1efe18a4bfcac075984cf4661a22dc466d3a0bda6f9bf617f7ae4ad80fbd456",
+   "apk": "93d9ada24352176486adc19bd52d7d55412ca121d59efb4a2fe19be994df016b",
+   "full": 128714450
   }
  }
 }

@@ -149,3 +149,4 @@ main{animation:in .2s ease-out}@keyframes in{from{opacity:0}}
 .own{margin-bottom:20px}.links .btn.small{width:auto;min-height:44px;padding:0 16px;flex:none}.links{margin-bottom:8px}
 .news{display:flex;align-items:center;gap:12px;margin-bottom:16px}.news b,.news small{display:block}.news .btn.small{width:auto;min-height:44px;padding:0 16px;flex:none}
 .pace{margin:14px 0}.pace button{padding:8px 6px;line-height:1.2}.own-name{width:100%;margin-top:12px}
+.facts.four{grid-template-columns:repeat(2,minmax(0,1fr))}.from{margin:10px 0 0}

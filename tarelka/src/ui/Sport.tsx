@@ -97,14 +97,15 @@ async function pulse() {
 let parts = false; // помним выбранную вкладку, пока приложение открыто
 export function Sport({ onOpen }: { onOpen: (id: string) => void }) {
   const { settings: s, days } = useStore(), kg = s.profile?.weight ?? 65, day = days[dayKey()], moves = day?.moves ?? [], fest = isFest(s);
-  const [h, setH] = useState<Health | null>(null), [what, setWhat] = useState(0), [min, setMin] = useState(30), [pace, setPace] = useState(1), [name, setName] = useState('');
+  const [h, setH] = useState<Health | null>(null), [src, setSrc] = useState<string[]>([]), [what, setWhat] = useState(0), [min, setMin] = useState(30), [pace, setPace] = useState(1), [name, setName] = useState('');
   const [label, met] = HAND[what] ?? ['', 4], own = !HAND[what], title = own ? name.trim() : label, spent = burn(met * PACE[pace][1], kg, min * 60);
-  useEffect(() => { if (!phone || !s.health) return; const d = new Date(); d.setHours(0, 0, 0, 0); Phone.healthRead({ from: +d, to: Date.now() }).then(setH, () => setH(null)); }, [s.health]);
+  useEffect(() => { if (!phone || !s.health) return; const d = new Date(); d.setHours(0, 0, 0, 0); Phone.healthRead({ from: +d, to: Date.now() }).then(setH, () => setH(null)); Phone.healthApps().then((r) => setSrc(r.apps.filter((a) => a.on).map((a) => a.name)), () => {}); }, [s.health]);
   useEffect(() => { pulse().catch(() => {}); pull(true).catch(() => {}); }, []);
   const [part, setPart] = useState(parts), all = GROUPS.filter((g) => !!g.part === part && (!g.fest || fest)), did = new Set(moves.map((m) => m.set?.split(':')[0])), plus = earned([{ title, kcal: Math.round(spent), own }], s.profile?.activity);
   return (
     <main class="sport"><Page title="Движение" t="sport" />
-      {(moves.length > 0 || h) && <section class="facts">{h && <div><b>{fmt(h.steps)}</b><span>шагов</span></div>}{h && h.kcal > 0 && <div><b>{fmt(h.kcal)}</b><span>ккал по шагомеру</span></div>}<div><b>{fmt(moves.reduce((a, m) => a + m.kcal, 0))}</b><span>ккал на тренировках</span></div><div><b>{fmt(moves.reduce((a, m) => a + m.min, 0))}</b><span>мин</span></div></section>}
+      {(moves.length > 0 || h) && <section class={h && h.kcal > 0 && moves.length ? 'facts four' : 'facts'}>{h && <div><b>{fmt(h.steps)}</b><span>шагов</span></div>}{h && h.kcal > 0 && <div><b>{fmt(h.kcal)}</b><span>активных ккал за день</span></div>}{moves.length > 0 && <><div><b>{fmt(moves.reduce((a, m) => a + m.kcal, 0))}</b><span>ккал на тренировках</span></div><div><b>{fmt(moves.reduce((a, m) => a + m.min, 0))}</b><span>мин тренировок</span></div></>}</section>}
+      {h && <p class="sub from">Шаги{h.kcal > 0 ? ' и активные ккал' : ''}: {src.length ? src.join(', ') : 'Health Connect'}</p>}
       <section class="own"><details><summary>Записать своё<small>Снег, прогулка, уборка</small></summary><div class="chips">{[...HAND.map((o) => o[0]), 'Своё'].map((l, i) => <button type="button" key={l} aria-pressed={what === i} onClick={() => setWhat(i)}>{l}</button>)}</div>
         {own && <label class="field own-name" for="own"><span>Чем занимались</span><input id="own" maxLength={40} placeholder="Например, мыл машину" value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>}
         <div class="seg pace" role="group" aria-label="Темп">{PACE.map(([l], i) => <button type="button" key={l} aria-pressed={pace === i} onClick={() => setPace(i)}>{l}</button>)}</div>
