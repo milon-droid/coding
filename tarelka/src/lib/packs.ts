@@ -1,6 +1,7 @@
 import { lookup, makeReader } from './barcode';
 import { loadGoods, words, type Good, type Goods } from './goods';
 import type { Entry, Food } from './nutrition';
+import { agree, front } from './label';
 import type { Line } from './ocr';
 import { remembered } from './rank';
 
@@ -55,13 +56,13 @@ export function known(v: Float32Array, lines: Line[], entries: Entry[]): Hit[] {
   return remembered(v, entries).filter((g) => { const w = words(g.food.name), n = w.filter((x) => read.has(x)).length; return g.score > 0.93 || (g.score > 0.86 && n >= Math.max(1, w.length * 0.4)); }).map((g) => ({ good: g.food, score: 9 }));
 }
 
-export async function findPack(v: Float32Array, img: HTMLImageElement, entries: Entry[]): Promise<{ pack: number; hits: Hit[]; text: string }> {
-  const x = await loadPacks(), pack = isPack(v, x); if (pack < 0.5) return { pack, hits: [], text: '' };
+export async function findPack(v: Float32Array, img: HTMLImageElement, entries: Entry[], ready?: Line[]): Promise<{ pack: number; hits: Hit[]; text: string }> {
+  const x = await loadPacks(), pack = isPack(v, x), named = ready ? front(ready) : null; if (pack < 0.5 && !named) return { pack, hits: [], text: '' };
   // Виден штрихкод — гадать не нужно.
   const cv = document.createElement('canvas'), g = cv.getContext('2d')!; cv.width = img.naturalWidth; cv.height = img.naturalHeight; g.drawImage(img, 0, 0);
   const code = await makeReader().then((read) => read(g.getImageData(0, 0, cv.width, cv.height))).catch(() => null), exact = code ? await lookup(code).catch(() => null) : null;
   if (exact) return { pack, hits: [{ good: exact, score: 9 }], text: '' };
-  const [goods, lines] = await Promise.all([loadGoods(), import('./ocr').then((o) => o.readText(img)).catch(() => [])]);
+  const [goods, lines] = await Promise.all([loadGoods(), ready ?? import('./ocr').then((o) => o.readText(img)).catch(() => [])]);
   const mine = known(v, lines, entries), names = new Set(mine.map((m) => m.good.name));
-  return { pack, hits: [...mine, ...rank(goods, lines, similar(v, x)).filter((h) => !names.has(h.good.name))].slice(0, 6), text: headline(lines) };
+  return { pack, hits: agree([...mine, ...rank(goods, lines, similar(v, x), 12).filter((h) => !names.has(h.good.name))], front(lines)).slice(0, 6), text: headline(lines) };
 }

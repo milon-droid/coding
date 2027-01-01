@@ -2,7 +2,9 @@ import { bytes, Eyes, onPhone, rgb } from './eyes';
 import type { InferenceSession } from 'onnxruntime-web';
 
 // PP-OCRv5 mobile (PaddleOCR, Apache 2.0): поиск строк и чтение кириллицы и латиницы прямо на телефоне.
-export interface Line { text: string; score: number; size: number }
+export interface Line { text: string; score: number; size: number;
+  /** Середина, ширина и высота строки в долях снимка. */
+  at?: [number, number, number, number] }
 interface Box { cx: number; cy: number; w: number; h: number; a: number }
 type P = [number, number];
 
@@ -80,12 +82,12 @@ export function boxes(map: Float32Array, w: number, h: number): Box[] {
   return out.sort((a, b) => b.w * b.h - a.w * a.h);
 }
 
-export async function readText(src: HTMLImageElement | HTMLCanvasElement, limit = 18): Promise<Line[]> {
+export async function readText(src: HTMLImageElement | HTMLCanvasElement, limit = 18, least = 0): Promise<Line[]> {
   const chars = await letters();
   const W = src instanceof HTMLImageElement ? src.naturalWidth : src.width, H = src instanceof HTMLImageElement ? src.naturalHeight : src.height;
   const k = 736 / Math.max(W, H), w = Math.max(32, Math.round((W * k) / 32) * 32), h = Math.max(32, Math.round((H * k) / 32) * 32), cv = canvas(w, h);
   const g = cv.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h);
-  const found = boxes(await find(cv), w, h).slice(0, limit), lines: Line[] = [], sx = W / w, sy = H / h;
+  const found = boxes(await find(cv), w, h).filter((b) => Math.min(b.w, b.h) / Math.max(w, h) >= least).slice(0, limit), lines: Line[] = [], sx = W / w, sy = H / h;
   const read = async (b: Box, turn: number) => {
     const [bw, bh] = turn % 180 ? [b.h, b.w] : [b.w, b.h], tw = Math.min(960, Math.max(48, Math.round((bw / bh) * 48))), c = canvas(tw, 48), q = c.getContext('2d', { willReadFrequently: true })!;
     q.imageSmoothingQuality = 'high'; q.translate(tw / 2, 24); q.scale(tw / bw, 48 / bh); q.rotate(-b.a - (turn * Math.PI) / 180); q.translate(-b.cx, -b.cy); q.scale(1 / sx, 1 / sy); q.drawImage(src, 0, 0);
@@ -98,7 +100,7 @@ export async function readText(src: HTMLImageElement | HTMLCanvasElement, limit 
     const turns = b.h > b.w * 1.4 ? [90, 270] : [0]; let best: Line | undefined;
     for (const t of turns) { const l = await read(b, t); if (!best || l.score > best.score) best = l; }
     if (best!.score < 0.7 && turns.length === 1) { const l = await read(b, 180); if (l.score > best!.score + 0.1) best = l; }
-    if (best!.score > 0.5 && best!.text.length > 1) lines.push(best!);
+    if (best!.score > 0.5 && best!.text.length > 1) { const c = Math.abs(Math.cos(b.a)), s = Math.abs(Math.sin(b.a)); lines.push({ ...best!, at: [b.cx / w, b.cy / h, (b.w * c + b.h * s) / w, (b.w * s + b.h * c) / h] }); }
   }
   return lines;
 }

@@ -4,12 +4,13 @@ import { Link } from './Link';
 import { pull } from '../lib/health';
 import { useEffect, useRef, useState, type Dispatch } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { hasLlm, PROVIDERS } from '../lib/ai';
+import { aiName, hasLlm, PROVIDERS } from '../lib/ai';
 import { shareFile } from '../lib/files';
 import { allowNotes, chime, Phone, phone } from '../lib/native';
 import { dailyGoal, dayKey, waterGoal, type Aim, type Profile as P, type Sex } from '../lib/nutrition';
 import { asleep, isTime, sorted, timetable } from '../lib/remind';
 import { addPerson, backup, people, removePerson, restore, saveSettings, state, switchTo, toCsv, wipe, type Provider, type Remind, type Settings as S } from '../lib/store';
+import { shared } from '../lib/shared';
 import { useDark } from '../lib/theme';
 import { isFest } from './fest';
 import { Moon, Santa, Sun } from './faces';
@@ -31,7 +32,7 @@ export function Settings({ start, onBack }: { start?: Part; onBack: () => void }
         <Toggle on={s.sound} label="Звуки" hint="Вода, запись еды и успех" onChange={(sound) => { put({ sound }); if (sound) setTimeout(() => chime('saved'), 150); }} /></section>
       {part('norm', 'user', 'Моя норма', `${fmt(s.goal.kcal)} ккал в день`, () => <Norm s={s} put={put} />)}
       {part('remind', 'bell', 'Режим и напоминания', `Сон с ${r.bed} до ${r.wake}${on ? `. Напомню: ${on}` : ''}`, () => <Reminders r={r} put={put} />)}
-      {part('ai', 'spark', s.provider === 'gemini' || !hasLlm(s) ? 'Бесплатный ИИ' : 'ИИ', hasLlm(s) ? `Подключён ${PROVIDERS[s.provider as keyof typeof PROVIDERS].name}` : 'Точнее узнаёт еду и придумывает рецепты', () => <Ai s={s} put={put} />)}
+      {part('ai', 'spark', s.provider === 'gemini' || s.provider === 'shared' || !hasLlm(s) ? 'Бесплатный ИИ' : 'ИИ', hasLlm(s) ? `Подключён ${aiName(s)}` : 'Точнее узнаёт еду и придумывает рецепты', () => <Ai s={s} put={put} />)}
       {part('phone', 'widget', 'Виджеты и часы', s.health ? 'Часы подключены' : 'Экран телефона, Samsung Health, Xiaomi', () => <OnPhone s={s} put={put} />)}
       {part('people', 'heart', 'Ещё один человек', people.list.length ? `Сейчас: ${people.list.find((p) => p.id === people.who)?.name ?? 'я'}` : 'Отдельный дневник на этом телефоне', () => <Persons />)}
       {part('data', 'save', 'Мои данные', 'Копия, восстановление, сброс', () => <Data />)}
@@ -91,10 +92,10 @@ export function FreeAi({ onDone }: { onDone?: () => void }) {
     <p class="sub pad">Google может использовать присланные фото, чтобы улучшать свои сервисы.</p></div>;
 }
 function Ai({ s, put }: { s: S; put: Put }) {
-  const [showKey, setShow]: [boolean, Dispatch<boolean>] = useState(false), pr = s.provider === 'offline' ? null : PROVIDERS[s.provider], name = (k: Provider) => (k === 'offline' ? 'Без интернета' : k === 'gemini' ? 'Gemini, бесплатно' : PROVIDERS[k].name);
-  const opts: [Provider, string][] = [['offline', 'Узнаёт еду прямо на телефоне'], ...(['gemini', 'claude', 'openai', 'logmeal'] as const).map((k): [Provider, string] => [k, PROVIDERS[k].hint])];
-  return <>{!s.keys.gemini && <FreeAi />}
-    <details open={!!s.keys.gemini || s.provider !== 'offline'}><summary>Кто распознаёт еду</summary>
+  const [showKey, setShow]: [boolean, Dispatch<boolean>] = useState(false), pr = s.provider === 'offline' || s.provider === 'shared' ? null : PROVIDERS[s.provider], name = (k: Provider) => (k === 'offline' ? 'Без интернета' : k === 'shared' ? 'Общий ИИ, бесплатно' : k === 'gemini' ? 'Gemini, бесплатно' : PROVIDERS[k].name);
+  const adult = !s.profile || s.profile.age >= 18, opts: [Provider, string][] = [['offline', 'Узнаёт еду прямо на телефоне'], ...(shared() && adult ? [['shared', 'Ключ не нужен. Фото уходят в Google'] as [Provider, string]] : []), ...(['gemini', 'claude', 'openai', 'logmeal'] as const).map((k): [Provider, string] => [k, PROVIDERS[k].hint])];
+  return <>{!s.keys.gemini && !(shared() && adult) && <FreeAi />}
+    <details open={!!s.keys.gemini || !!shared() || s.provider !== 'offline'}><summary>Кто распознаёт еду</summary>
       <div class="radios" role="radiogroup" aria-label="Кто распознаёт еду">{opts.map(([k, h]) => <button type="button" role="radio" key={k} aria-checked={s.provider === k} onClick={() => { setShow(false); put({ provider: k }); }}><i /><span><b>{name(k)}</b><small>{h}</small></span></button>)}</div>
       {pr && <div key={s.provider}>
         <label class="field" for="key"><span>Ключ {pr.name}</span><input id="key" type={(showKey ? 'text' : 'password') as 'password'} autocomplete="off" autocapitalize="off" spellcheck={false} defaultValue={s.keys[s.provider] ?? ''} onChange={(e) => put({ keys: { ...state.settings.keys, [s.provider]: e.currentTarget.value.trim() } }, 'Ключ сохранён')} /></label>

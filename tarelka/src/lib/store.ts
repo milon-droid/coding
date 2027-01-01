@@ -2,7 +2,7 @@ import { isTime } from './remind';
 import type { Theme } from './theme';
 import { MEALS, shiftDay, type Day, type Entry, type Food, type Macro, type Profile } from './nutrition';
 
-export type Provider = 'offline' | 'claude' | 'gemini' | 'openai' | 'logmeal';
+export type Provider = 'offline' | 'shared' | 'claude' | 'gemini' | 'openai' | 'logmeal';
 export interface Settings {
   profile?: Profile; goal: Macro; water: number;
   provider: Provider; keys: Partial<Record<Provider, string>>; models: Partial<Record<Provider, string>>; openaiUrl: string;
@@ -13,6 +13,8 @@ export interface Settings {
   look: 'cub' | 'man'; gear: boolean; ears: boolean; level: Record<string, number>; desk: boolean;
   /** Убрали из подсказок: название и когда. */
   hidden: Record<string, number>;
+  /** Про общий ИИ уже спросили. */
+  asked: boolean;
 }
 export interface Remind { meals: boolean; water: boolean; move: boolean; breakfast: string; lunch: string; dinner: string; moveAt: string;
   /** Режим: подъём, отбой, подъём в выходные (пусто — как в будни); вода по списку; предупреждать о еде ночью. */
@@ -22,7 +24,7 @@ export interface State { entries: Entry[]; days: Record<string, Day>; settings: 
 export const DEFAULTS: Settings = {
   goal: { kcal: 2000, p: 100, f: 67, c: 249 }, water: 2000,
   provider: 'offline', keys: {}, models: {}, openaiUrl: 'https://api.openai.com/v1',
-  cup: 250, fest: 'auto', pantry: [], health: false, coach: true, sound: true, theme: 'auto', look: 'cub', gear: false, ears: false, level: {}, desk: false, hidden: {},
+  cup: 250, fest: 'auto', pantry: [], health: false, coach: true, sound: true, theme: 'auto', look: 'cub', gear: false, ears: false, level: {}, desk: false, hidden: {}, asked: false,
   remind: { meals: false, water: false, move: false, breakfast: '08:30', lunch: '13:00', dinner: '19:00', moveAt: '18:00', wake: '07:30', bed: '23:00', wakeOff: '', waterAt: ['08:00', '10:15', '12:35', '14:50', '17:05', '19:15', '21:30'], night: true },
 };
 export let state: State = { entries: [], days: {}, settings: DEFAULTS, products: {} };

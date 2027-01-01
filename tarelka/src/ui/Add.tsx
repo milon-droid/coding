@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { loadGoods, type Good } from '../lib/goods';
 import { understand } from '../lib/say';
-import { analyze, hasAi, hasLlm, PROVIDERS, type Photo } from '../lib/ai';
+import { aiName, analyze, hasAi, hasLlm, PROVIDERS, type Photo } from '../lib/ai';
 import { lookup } from '../lib/barcode';
 import { readPhoto, thumb } from '../lib/files';
-import { classify, type Look, warm } from '../lib/offline';
+import { classify, type Look, trust, warm } from '../lib/offline';
 import { SURE } from '../lib/packs';
 import { dayKey, shiftDay, type Entry, type Food } from '../lib/nutrition';
 import { addWater, deleteEntry, saveEntry, saveSettings } from '../lib/store';
+import { shared } from '../lib/shared';
 import { Pic } from './Dish';
 import { Find } from './Find';
 import { FoodSearch } from './FoodSearch';
@@ -28,7 +29,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
   const [ask, setAsk] = useState<{ text: string; photo?: Photo; vec?: string; maybe?: Food[] }>({ text: '' });
   const cam = useRef<HTMLInputElement>(null), gal = useRef<HTMLInputElement>(null), lab = useRef<HTMLInputElement>(null);
   const run = useRef(0), ai = hasAi(settings), llm = hasLlm(settings);
-  const src = ai ? PROVIDERS[settings.provider as keyof typeof PROVIDERS].name : 'Офлайн-модель';
+  const src = ai ? aiName(settings) : 'Офлайн-модель';
 
   useBack(view !== 'menu', () => setView('menu')); // сначала в это меню, а не сразу в дневник
   useBack(!!busy, () => { run.current++; setBusy(null); });
@@ -53,8 +54,9 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
     const { guesses, vec, text, dots, meat } = look, g = guesses[0], small = await thumb(photo.dataUrl);
     if (run.current !== id) return;
     const it = dishItem(g.food, dots?.length, meat);
-    onDraft({ entry: newEntry(date, g.food.name, [it], 'Офлайн-модель', small), full: photo.dataUrl, guesses, vec, text, dots, meat,
-      comment: g.mine ? 'Узнал ваше блюдо.' : it.min === undefined && !it.seen && !it.pc && g.score >= 0.35 ? 'Вес как обычно у вас.' : g.score < 0.35 ? 'Не уверен. Выберите блюдо ниже или найдите своё, и я запомню.' : '' });
+    const sure = trust(guesses) >= 0.35; // не уверен — калории не придумываем, а спрашиваем
+    onDraft({ entry: newEntry(date, sure ? g.food.name : '', sure ? [it] : [], 'Офлайн-модель', small), full: photo.dataUrl, guesses, vec, text, dots, meat, ...(sure ? {} : { learn: true }),
+      comment: g.mine ? 'Узнал ваше блюдо.' : it.min === undefined && !it.seen && !it.pc && g.score >= 0.35 ? 'Вес как обычно у вас.' : '' });
   };
   const onPhoto = async (f: File | undefined, mode: 'meal' | 'label') => {
     if (!f) return;
@@ -72,7 +74,11 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
       setBusy({ t: mode === 'label' ? 'Читаю этикетку' : 'Считаю калории', src: photo.dataUrl });
       const r = await analyze(settings, { mode, photos: [photo] }), small = await thumb(photo.dataUrl);
       if (run.current === id) onDraft({ entry: newEntry(date, r.spots && r.many ? '' : r.title, r.spots && r.many ? [] : r.items, src, small), full: photo.dataUrl, comment: r.comment, spots: r.spots });
-    } catch (e) { if (run.current === id) setFailed({ msg: errText(e), photo: mode === 'meal' && ai ? photo : undefined }); }
+    } catch (e) {
+      // Общий ИИ занят или нет сети: молча узнаём сами.
+      if (run.current === id && mode === 'meal' && settings.provider === 'shared' && photo) { try { return await offline(photo, id); } catch (x) { e = x; } }
+      if (run.current === id) setFailed({ msg: errText(e), photo: mode === 'meal' && ai && settings.provider !== 'shared' ? photo : undefined });
+    }
     finally { if (run.current === id) setBusy(null); }
   };
   const tryOffline = async (p: Photo) => {
@@ -128,6 +134,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
   return (
     <main><Head title={date === dayKey() ? 'Добавить еду' : `Добавить: ${dayTitle(date).toLowerCase()}`} onBack={onBack} t="add" />
       {failed && <section class="fail" role="alert"><p>{failed.msg}</p>{failed.photo && <button type="button" class="btn ghost" onClick={() => tryOffline(failed.photo!)}>Узнать блюдо без интернета</button>}</section>}
+      <Offer />
       <section class="ways">
         <button type="button" class="way main" onClick={() => cam.current!.click()}><Icon n="camera" /><b>Сфотографировать</b></button>
         {way('image', 'Галерея', () => gal.current!.click())}{way('barcode', 'Штрихкод', () => setView('scan'))}{way('search', 'Найти', () => setView('search'))}
@@ -137,4 +144,11 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
       {input(cam, 'cam', 'meal', true)}{input(gal, 'gal', 'meal', false)}{input(lab, 'lab', 'label', true)}
     </main>
   );
+}
+
+/** Один раз спрашиваем про общий ИИ: фото уходит с телефона, и человек должен об этом знать. */
+function Offer() {
+  const { settings: s } = useStore(); if (!shared() || s.asked || s.provider !== 'offline' || (s.profile && s.profile.age < 18)) return null;
+  const say = (on: boolean) => saveSettings({ asked: true, ...(on ? { provider: 'shared' as const } : {}) }).then(() => { if (on) toast('ИИ включён'); }).catch((e) => toast(errText(e)));
+  return <section class="offer"><p><b>Узнавать еду точнее?</b> Фото будет разбирать ИИ от Google. Google может хранить их и смотреть, чтобы улучшать свои сервисы. Только для тех, кому есть 18.</p><div class="row"><button type="button" class="btn ghost" onClick={() => say(false)}>Не надо</button><button type="button" class="btn" onClick={() => say(true)}>Включить</button></div></section>;
 }

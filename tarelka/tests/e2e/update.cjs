@@ -5,7 +5,7 @@ const note = (t, k = 'notice') => console.log(`::${k}::${String(t).replace(/\n/g
 (async () => {
   adb('install', '-r', '-d', apk); sh(`pm clear ${PKG}`); sh('rm -rf /data/local/tmp/up; mkdir -p /data/local/tmp/up'); adb('push', dir + '/.', '/data/local/tmp/up/'); sh('chmod 755 /data/local/tmp/up; chmod 644 /data/local/tmp/up/*.json /data/local/tmp/up/*.bin');
   const [dev] = await _android.devices(); dev.setDefaultTimeout(60000); const open = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); const p = await (await dev.webView({ pkg: PKG })).page(); await p.getByText('Тарелка пустая').waitFor(); await sleep(2000); return p; };
-  let p = await open(); const call = (m, o) => p.evaluate(([m, o]) => window.Capacitor.Plugins.Tarelochnik[m](o).then((x) => x, (e) => ({ bad: e.message })), [m, o]);
+  let p = await open(); const call = (m, o) => p.evaluate(([m, o]) => window.Capacitor.Plugins.Tarelochnik[m](o).then((x) => x, (e) => ({ bad: e.message, why: e.code })), [m, o]);
   note('обновление из сети: ' + JSON.stringify(await call('updateCheck', {})));
   await p.getByRole('button', { name: 'Выпить бокал воды' }).click(); await sleep(1500); const water = await p.locator('.water b').innerText(), was = ver();
   const t = Date.now(), x = await call('updateCheck', { from: '/data/local/tmp/up' }); assert(x.version && x.ready, 'обновление не найдено: ' + JSON.stringify(x)); const size = x.size, ms = Date.now() - t;

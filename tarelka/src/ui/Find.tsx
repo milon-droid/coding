@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { findProduct, hasLlm, PROVIDERS } from '../lib/ai';
+import { aiName, findProduct, hasLlm, PROVIDERS } from '../lib/ai';
 import { toPhoto } from '../lib/files';
 import { loadGoods } from '../lib/goods';
 import type { Food } from '../lib/nutrition';
@@ -12,7 +12,7 @@ const BASIS = { label: 'Цифры прочитаны с упаковки.', web
 
 /** Товара нет в приложении: ищем в интернете. */
 export function Find({ photo, text, maybe = [], onBack, onPick }: { photo?: string; text: string; maybe?: Food[]; onBack: () => void; onPick: (f: Food, source: string, comment: string) => void }) {
-  const { settings: s } = useStore(), ai = hasLlm(s), who = ai ? PROVIDERS[s.provider as keyof typeof PROVIDERS].name : '';
+  const { settings: s } = useStore(), ai = hasLlm(s), who = aiName(s);
   const [q, setQ] = useState(text), [busy, setBusy] = useState(''), [list, setList] = useState<Food[] | null>(null), [msg, setMsg] = useState(''), [url, setUrl] = useState(''), [near, setNear] = useState(false);
   const run = useRef(0);
 

@@ -28,13 +28,15 @@ import java.util.zip.GZIPInputStream
  */
 object Updater {
     /** Номер вместо имени: так адрес не сломается, если хранилище переименуют. */
-    private const val HOME = "https://api.github.com/repositories/1451292653/contents/updates/"
-    private const val REF = "?ref=claude/great-allen-v40053"
+    private const val HOME = "https://api.github.com/repositories/1451292653"
+    private const val REF = "claude/great-allen-v40053"
     private const val SMALL = 15_000_000L // столько не жалко и по мобильной сети
 
     class Way(val code: Long, val version: String, val text: String, val file: String, val size: Long, val sha: String, val apk: String, val full: Long)
     @Volatile var way: Way? = null; private set
     @Volatile private var from: String? = null
+    /** Адрес общего ИИ, если он включён. */
+    @Volatile var ai = ""; private set
     @Volatile var screen: Activity? = null
     @Volatile var failed: ((String) -> Unit)? = null
 
@@ -44,12 +46,21 @@ object Updater {
     private fun hex(d: MessageDigest) = d.digest().joinToString("") { "%02x".format(it) }
     private fun sha(f: File): String { val d = MessageDigest.getInstance("SHA-256"); f.inputStream().use { i -> val b = ByteArray(1 shl 17); while (true) { val n = i.read(b); if (n < 0) break; d.update(b, 0, n) } }; return hex(d) }
 
-    private fun open(name: String): InputStream {
-        from?.let { return File(it, name).inputStream() }
-        val h = URL(HOME + name + REF).openConnection() as HttpURLConnection
-        h.connectTimeout = 15_000; h.readTimeout = 30_000; h.setRequestProperty("Accept", "application/vnd.github.raw+json"); h.setRequestProperty("User-Agent", "Mozilla/5.0")
-        if (h.responseCode != 200) { h.disconnect(); throw IOException("ответ ${h.responseCode}") }
+    private fun get(url: String): InputStream {
+        val h = URL(url).openConnection() as HttpURLConnection
+        h.connectTimeout = 15_000; h.readTimeout = 30_000; h.setRequestProperty("User-Agent", "Mozilla/5.0")
+        if (h.responseCode != 200) { val n = h.responseCode; h.disconnect(); throw IOException("ответ $n от ${URL(url).host}") }
         return h.inputStream
+    }
+    /** Справочная служба отвечает лишь 60 раз в час на один адрес, а у мобильного оператора он один на многих. Спрашиваем её один раз, дальше берём файлы напрямую. */
+    private fun open(c: Context, name: String): InputStream {
+        from?.let { return File(it, name).inputStream() }
+        val p = prefs(c); val old = p.getString("place", null)
+        fun file(place: String) = get("https://raw.githubusercontent.com/$place/$REF/updates/$name")
+        if (old != null) try { return file(old) } catch (e: IOException) { if (e.message?.startsWith("ответ 404") != true) throw e }
+        val place = JSONObject(get(HOME).use { it.readBytes().decodeToString() }).getString("full_name")
+        if (!Regex("[\\w.-]+/[\\w.-]+").matches(place)) throw IOException("непонятный адрес")
+        p.edit().putString("place", place).apply(); return file(place)
     }
 
     /** Отпечаток установленного приложения. Считаем один раз после каждой установки. */
@@ -62,9 +73,9 @@ object Updater {
     /** Ищет новую версию. Маленькую разницу скачивает сразу. null — обновлять нечего. */
     fun check(c: Context, source: String?): Way? {
         from = source
-        val j = JSONObject(open("latest.json").use { it.readBytes().decodeToString() }); val info = c.packageManager.getPackageInfo(c.packageName, 0)
+        val j = JSONObject(open(c, "latest.json").use { it.readBytes().decodeToString() }); val info = c.packageManager.getPackageInfo(c.packageName, 0)
         val now = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
-        way = null
+        way = null; ai = j.optString("ai")
         if (j.getLong("code") <= now) { folder(c).listFiles()?.forEach { it.delete() }; return null }
         val x = j.getJSONObject("from").optJSONObject(mine(c)) ?: return null; val file = x.getString("file"); val sum = x.getString("sha")
         if (!Regex("[\\w.-]+").matches(file) || !Regex("[0-9a-f]{64}").matches(sum)) return null
@@ -80,7 +91,7 @@ object Updater {
         val to = box(c, w); if (to.exists()) return
         folder(c).listFiles()?.forEach { it.delete() }
         val part = File(folder(c), "part"); val d = MessageDigest.getInstance("SHA-256"); var all = 0L
-        open(w.file).use { i -> part.outputStream().use { o -> val b = ByteArray(1 shl 16); while (true) { val n = i.read(b); if (n < 0) break; all += n; if (all > w.size) throw IOException("лишнее"); d.update(b, 0, n); o.write(b, 0, n) } } }
+        open(c, w.file).use { i -> part.outputStream().use { o -> val b = ByteArray(1 shl 16); while (true) { val n = i.read(b); if (n < 0) break; all += n; if (all > w.size) throw IOException("лишнее"); d.update(b, 0, n); o.write(b, 0, n) } } }
         if (hex(d) != w.sha) { part.delete(); throw IOException("обрыв") }
         if (!part.renameTo(to)) throw IOException("не сохранилось")
     }

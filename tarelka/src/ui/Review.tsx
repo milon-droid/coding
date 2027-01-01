@@ -25,7 +25,7 @@ export interface Draft { entry: Entry; saved?: boolean; guesses?: Guess[]; goods
   /** Сколько места на тарелке занимает мясо. */
   meat?: number;
   /** На снимке несколько разных блюд: человек сам выбирает, что ел. */
-  spots?: (Pick<Spot, 'box' | 'dots' | 'meat'> & { guesses: Guess[]; goods?: Food[]; item?: Item })[] }
+  spots?: (Pick<Spot, 'box' | 'dots' | 'meat'> & { guesses: Guess[]; goods?: Food[]; item?: Item; unsure?: boolean })[] }
 
 export function newEntry(date: string, title: string, items: Item[], source: string, photo?: string): Entry {
   const now = new Date();
@@ -89,12 +89,16 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
   const setItems = (items: Item[]) => patch({ items, ...(named.current ? {} : { title: titleOf(items) }) });
   const focus = (i: number) => {
     if (at === i) { setAt(null); return; }
+    if (spots![i].unsure && !taken(i)) { setAt(i); setOpen(null); return; } // не узнали: пусть выберет сам
     const n = e.items.findIndex((x) => x.at === i); setAt(i); setOpen(n < 0 ? e.items.length : n); if (n < 0) setItems([...e.items, spotItem(spots![i], i)]);
   };
-  const reSpot = (i: number, it: Item) => setItems(e.items.map((x) => (x.at === i ? { ...it, at: i } : x)));
+  const reSpot = (i: number, it: Item) => setItems(!taken(i) ? [...e.items, { ...it, at: i }] : e.items.map((x) => (x.at === i ? { ...it, at: i } : x)));
   const taken = (i: number) => e.items.find((x) => x.at === i);
   /** Штуки, ломтики, батончик: чем удобно считать. Напитки считаем бокалами. */
   const part = (it: Item) => (isDrink(it) ? undefined : it.pc ? { g: it.pc, kind: 'шт' as const } : ((l) => { const x = l.find((w) => w.kind === it.by) ?? l[0]; return x?.kind === 'порция' ? undefined : x; })(partsOf(it.name, it.one)));
+  /** Сколько штук: одну еду считаем сразу под калориями, чтобы число было на виду. */
+  const solo = e.items.length === 1 && !!e.items[0] && !!piecesOf(e.items[0].name) && !!part(e.items[0]);
+  const counter = (n: number) => { const it = e.items[n], p = part(it)!, have = count(it.grams, p.g), set = (k: number) => setGrams(n, k * p.g), small = tiny(p); return <Step label="Сколько" unit={word(have, p.kind)} value={say(have)} low={have <= (small ? 1 : 0.25)} onMinus={() => set(next(have, false, small))} onPlus={() => set(next(have, true, small))} />; };
   /** Другая жирность или другой сыр: меняем продукт, а количество остаётся. */
   const turn = (n: number, f: Food) => patch({ items: e.items.map((it, i) => (i === n ? { ...it, name: f.name, per100: f.per100 } : it)), ...(e.title === e.items[n].name ? { title: f.name } : {}) });
   /** Мёд, сахар или молоко к чаю: k ложек, ноль убирает. */
@@ -114,28 +118,30 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
   if (net) return <Find photo={draft.full ?? e.photo} text={draft.text || (draft.goods ? '' : e.title)} onBack={() => setNet(false)} onPick={(f, s, n) => { swap(f, s, n); setNet(false); }} />;
   if (adding) return <FoodSearch title="Добавить продукт" onBack={() => { swapAt.current = null; setAdding(false); }} onPick={(f) => { if (swapAt.current !== null) reSpot(swapAt.current, dishItem(f)); else if (spots) setItems([...e.items, foodItem(f)]); else patch({ items: [...e.items, foodItem(f)] }); swapAt.current = null; setAdding(false); }} />;
   return (
-    <main class={spots && !e.items.length ? 'review blank' : 'review'}>
+    <main class={(spots || draft.guesses) && !e.items.length ? 'review blank' : 'review'}>
       <Head title={draft.saved ? 'Запись' : 'Проверьте'} onBack={leave}>
         <IconBtn n="star" fill={e.fav} label={e.fav ? 'Убрать из избранного' : 'В избранное'} onClick={() => patch({ fav: !e.fav })} />
         {draft.saved && <IconBtn n="trash" label="Удалить запись" onClick={remove} />}
       </Head>
       {!e.photo && e.items.length > 0 && <div class="pics">{[...new Set(e.items.map((x) => x.name))].slice(0, 4).map((x, i) => <Pic key={x + i} name={x} big />)}</div>}
       {e.photo && (spots || (draft.dots && e.items.some((i) => i.seen)) ? <Shot src={draft.full ?? e.photo} spots={spots} at={at} taken={(i) => !!taken(i)} dots={spots ? (spot && taken(at!)?.seen ? spot.dots : []) : draft.dots!} onSpot={focus} /> : <img class="shot" src={draft.full ?? e.photo} alt="Фото блюда" />)}
-      {spots && <section class="spots"><h2>{e.items.length ? 'На фото' : 'Нажмите на то, что ели'}</h2><div class="chips">{spots.map((s, i) => <button type="button" key={i} class={taken(i) ? 'got' : ''} aria-pressed={at === i} onClick={() => focus(i)}>{taken(i) && <Icon n="check" />}{taken(i)?.name ?? spotName(s)}</button>)}
-        {!spots.every((_, i) => taken(i)) && <button type="button" class="all" onClick={() => { setAt(null); setOpen(null); setItems([...e.items, ...spots.map(spotItem).filter((_, i) => !taken(i))]); }}>Всё сразу</button>}</div></section>}
+      {spots && <section class="spots"><h2>{e.items.length ? 'На фото' : spots.some((s) => !s.unsure) ? 'Нажмите на то, что ели' : 'Что это за еда?'}</h2><div class="chips">{spots.map((s, i) => s.unsure && !taken(i) ? null : <button type="button" key={i} class={taken(i) ? 'got' : ''} aria-pressed={at === i} onClick={() => focus(i)}>{taken(i) && <Icon n="check" />}{taken(i)?.name ?? spotName(s)}</button>)}
+        {spots.filter((s, i) => !s.unsure && !taken(i)).length > 1 && <button type="button" class="all" onClick={() => { setAt(null); setOpen(null); setItems([...e.items, ...spots.map(spotItem).filter((_, i) => !spots[i].unsure && !taken(i))]); }}>Всё сразу</button>}</div>
+        {at === null && spots.some((s, i) => s.unsure && !taken(i)) && <p class="sub">Где «?», нажмите на фото и выберите, что это.</p>}</section>}
       {!draft.saved && e.date === dayKey() && meals[0] === draft.entry.meal && !e.items.every(isDrink) && <Night />}
       <section class="total"><input id="title" class="title" aria-label="Название" maxLength={80} value={e.title} onInput={(x) => { named.current = true; patch({ title: x.currentTarget.value }); }} />
         <p class="big">{fmt(m.kcal)}<small> ккал</small></p>
         {wide && <p class="sub">может быть от {fmt(lo)} до {fmt(hi)}</p>}
         <p class="pfc"><span>Белки <b>{fmt(m.p)}</b></span><span>Жиры <b>{fmt(m.f)}</b></span><span>Углеводы <b>{fmt(m.c)}</b></span></p>
+        {solo && <div class="count"><span>{e.items[0].seen ? 'На фото' : 'Сколько съели'}</span>{counter(0)}</div>}
         {comment && <p class="note">{comment}</p>}</section>
 
-      {draft.guesses && <section><h2>Что на фото?</h2><div class="chips">{draft.guesses.map((g) => <button type="button" key={g.food.name} aria-pressed={e.title === g.food.name} onClick={() => { patch({ title: g.food.name, items: [dishItem(g.food, draft.dots?.length, draft.meat), ...(isDrink(g.food) ? e.items.slice(1).filter((x) => addsOf(g.food.name).some((a) => a[0] === x.name)) : [])] }); setOpen(0); }}>{g.food.name}</button>)}<button type="button" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Другое</button></div></section>}
+      {draft.guesses && <section><h2>{e.items.length ? 'Что на фото?' : 'Не уверен. Что это?'}</h2><div class="chips">{draft.guesses.map((g) => <button type="button" key={g.food.name} aria-pressed={e.title === g.food.name} onClick={() => { patch({ title: g.food.name, items: [dishItem(g.food, draft.dots?.length, draft.meat), ...(isDrink(g.food) ? e.items.slice(1).filter((x) => addsOf(g.food.name).some((a) => a[0] === x.name)) : [])] }); setOpen(0); }}>{g.food.name}</button>)}<button type="button" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Другое</button></div></section>}
       {draft.goods && <section><h2>Какой это товар?</h2><div class="list pick">{draft.goods.map((g) => <button type="button" class="entry" key={g.name} aria-pressed={(picked || draft.goods![0].name) === g.name} onClick={() => swap(g, 'База товаров', '')}><Pic name={g.name} pack /><span class="grow"><b>{g.name}</b><small>белки {fmt(g.per100.p)}, жиры {fmt(g.per100.f)}, углеводы {fmt(g.per100.c)}</small></span><strong>{fmt(g.per100.kcal)}<small> на 100 г</small></strong></button>)}</div>
         <div class="row"><button type="button" class="btn ghost" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Найти по названию</button><button type="button" class="btn ghost" onClick={() => setNet(true)}><Icon n="search" />Искать в интернете</button></div></section>}
       {draft.guesses && !draft.goods && <button type="button" class="btn ghost wide" onClick={() => setNet(true)}><Icon n="search" />Это товар в упаковке</button>}
 
-      {spot && taken(at!) && !spot.item && <section><h2>Что это?</h2><div class="chips">{(spot.goods ? spot.goods.slice(0, 5) : spot.guesses.slice(0, 5).map((g) => g.food)).map((f) => <button type="button" key={f.name} aria-pressed={taken(at!)!.name === f.name} onClick={() => reSpot(at!, spot.goods ? foodItem(f) : dishItem(f, spot.dots.length, spot.meat))}>{f.name}</button>)}<button type="button" onClick={() => { swapAt.current = at; setAdding(true); }}>Другое</button></div></section>}
+      {spot && (taken(at!) || spot.unsure) && !spot.item && <section><h2>Что это?</h2><div class="chips">{(spot.goods ? spot.goods.slice(0, 5) : spot.guesses.slice(0, 5).map((g) => g.food)).map((f) => <button type="button" key={f.name} aria-pressed={taken(at!)?.name === f.name} onClick={() => reSpot(at!, spot.goods ? foodItem(f) : dishItem(f, spot.dots.length, spot.meat))}>{f.name}</button>)}<button type="button" onClick={() => { swapAt.current = at; setAdding(true); }}>Другое</button></div></section>}
       <section class="items"><h2>Состав</h2>
         {e.items.map((it, n) => (
           <div class="item" key={n}>
@@ -152,8 +158,8 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
               {isDrink(it) ? <div class="chips">{[0.5, 1, 2, 3].map((k) => <button type="button" key={k} aria-pressed={it.grams === cup * k} onClick={() => setGrams(n, cup * k)}>{k === 0.5 ? '½' : k} {k > 1 ? 'бокала' : k < 1 ? 'бокала' : 'бокал'}</button>)}</div> : !part(it) && (draft.goods || picked) && <div class="chips">{[...new Set([30, 50, 100, ...(e.items.length === 1 ? [whole(it.name) || it.grams] : [])])].sort((a, b) => a - b).map((g) => <button type="button" key={g} aria-pressed={it.grams === g} onClick={() => setGrams(n, g)}>{g} г{g === whole(it.name) ? ', упаковка' : ''}</button>)}</div>}
               {isDrink(it) && !draft.goods && ((adds) => adds.length > 0 && <div class="tops"><p class="sub">Добавки</p><div class="chips small" role="group" aria-label="Добавки">{adds.map(([a, g]) => <button type="button" key={a[0]} aria-pressed={g > 0} onClick={() => pour(n, a, g ? 0 : 1)}>{a[1]}</button>)}</div>
                 {adds.filter((x) => x[1]).map(([a, g]) => { const k = Math.max(1, Math.round(g / a[2])); return <div class="put" key={a[0]}><b>{a[1]}</b><Step value={k} label={a[1]} unit={plural(k, ...a[3])} onMinus={() => pour(n, a, k - 1)} onPlus={() => pour(n, a, Math.min(20, k + 1))} /></div>; })}</div>)(addsOf(it.name).map((a) => [a, e.items.find((x, j) => j !== n && x.name === a[0])?.grams ?? 0] as const))}
-              {!!it.seen && part(it) && <p class="seen-n">На фото <b>{it.seen} {word(it.seen, part(it)!.kind)}</b>. Сколько съели?</p>}
-              {part(it) ? (() => { const p = part(it)!, have = count(it.grams, p.g), set = (k: number) => setGrams(n, k * p.g), small = tiny(p); return <><Step label="Сколько" unit={word(have, p.kind)} value={say(have)} low={have <= (small ? 1 : 0.25)} onMinus={() => set(next(have, false, small))} onPlus={() => set(next(have, true, small))} /><div class="chips pieces">{chips(p).map((k) => <button type="button" key={k} aria-pressed={Math.abs(have - k) < 0.01} aria-label={`${say(k)} ${word(k, p.kind)}`} onClick={() => set(k)}>{say(k)}</button>)}</div></>; })()
+              {!!it.seen && !solo && part(it) && <p class="seen-n">На фото <b>{it.seen} {word(it.seen, part(it)!.kind)}</b>. Сколько съели?</p>}
+              {part(it) ? (() => { const p = part(it)!, have = count(it.grams, p.g), set = (k: number) => setGrams(n, k * p.g); return <>{!solo && counter(n)}<div class="chips pieces">{chips(p).map((k) => <button type="button" key={k} aria-pressed={Math.abs(have - k) < 0.01} aria-label={`${say(k)} ${word(k, p.kind)}`} onClick={() => set(k)}>{say(k)}</button>)}</div></>; })()
                 : !isDrink(it) && !draft.goods && !picked && (<div class="chips pieces">{([['Маленькая', 0.7], ['Обычная', 1], ['Большая', 1.4]] as const).map(([l, k]) => <button type="button" key={l} aria-pressed={it.grams === Math.round(base(it) * k)} onClick={() => setGrams(n, Math.round(base(it) * k))}>{l}</button>)}</div>)}
               {phone && !isDrink(it) && <button type="button" class="btn ghost wide" onClick={() => measure(n)}><Icon n="cube" />Измерить камерой, бета</button>}
               <div class="grid"><Num id={`g${n}`} label={isDrink(it) ? 'Объём' : 'Вес'} unit={unit(it)} min={0.5} max={5000} step={0.1} value={it.grams} onSet={(v) => setGrams(n, v)} />
@@ -183,7 +189,7 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
 function Shot({ src, spots, at, dots, taken, onSpot }: { src: string; spots?: Draft['spots']; at: number | null; dots: [number, number][]; taken: (i: number) => boolean; onSpot: (i: number) => void }) {
   const b = at === null ? undefined : spots?.[at].box, k = b ? Math.min(4, Math.max(1, 0.82 / Math.max(b[2], b[3]))) : 1, move = (c: number) => Math.min(0, Math.max(1 - k, 0.5 - c * k)) * 100;
   return <div class="shot dots"><span><div class="zoom" style={{ transform: b ? `translate(${move(b[0])}%, ${move(b[1])}%) scale(${k})` : 'none', '--k': k }}><img src={src} alt="Фото еды" />
-    {spots?.map((s, i) => <button type="button" key={i} class={`mark${taken(i) ? ' got' : ''}`} hidden={at !== null && at !== i} aria-label={`Показать: ${spotName(s)}`} style={{ left: `${(s.box[0] - s.box[2] / 2) * 100}%`, top: `${(s.box[1] - s.box[3] / 2) * 100}%`, width: `${s.box[2] * 100}%`, height: `${s.box[3] * 100}%` }} onClick={() => onSpot(i)} />)}
+    {spots?.map((s, i) => <button type="button" key={i} class={`mark${taken(i) ? ' got' : s.unsure ? ' ask' : ''}`} hidden={at !== null && at !== i} aria-label={s.unsure && !taken(i) ? 'Не узнал, выберите' : `Показать: ${spotName(s)}`} style={{ left: `${(s.box[0] - s.box[2] / 2) * 100}%`, top: `${(s.box[1] - s.box[3] / 2) * 100}%`, width: `${s.box[2] * 100}%`, height: `${s.box[3] * 100}%`, zIndex: Math.round(20 - 19 * s.box[2] * s.box[3]) }} onClick={() => onSpot(i)}>{s.unsure && !taken(i) && at === null ? '?' : ''}</button>)}
     {dots.map(([x, y], i) => <i key={i} style={{ left: `${x * 100}%`, top: `${y * 100}%` }}>{i + 1}</i>)}</div></span></div>;
 }
 

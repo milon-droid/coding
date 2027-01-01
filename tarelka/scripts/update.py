@@ -53,7 +53,7 @@ def main(apk, code, version, text, folder=None):
         p = patch(x, b, new); name = f"{code}-{x['sha'][:12]}.bin"; (root / name).write_bytes(p)
         ways[x['sha']] = {'file': name, 'size': len(p), 'sha': hashlib.sha256(p).hexdigest(), 'apk': new['sha'], 'full': new['size']}; print(x['version'], '→', version, round(len(p) / 1e6, 2), 'МБ')
     (root / 'base' / f"{code}-{new['sha'][:12]}.gz").write_bytes(gzip.compress(json.dumps(new, separators=(',', ':')).encode(), 9, mtime=0))
-    latest.write_text(json.dumps({'code': code, 'version': version, 'text': text, 'from': ways}, ensure_ascii=False, indent=1) + '\n')
+    latest.write_text(json.dumps({'code': code, 'version': version, 'text': text, **({'ai': old['ai']} if old.get('ai') else {}), 'from': ways}, ensure_ascii=False, indent=1) + '\n')
     for f in root.glob('*.bin'):
         if f.name not in {w['file'] for w in ways.values()}: f.unlink()
 

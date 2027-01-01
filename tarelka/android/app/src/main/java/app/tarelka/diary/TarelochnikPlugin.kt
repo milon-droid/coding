@@ -429,8 +429,9 @@ class TarelochnikPlugin : Plugin() {
         scope.launch {
             try {
                 val w = kotlinx.coroutines.withContext(Dispatchers.IO) { Updater.check(context, call.getString("from")) }
-                call.resolve(if (w == null) JSObject() else JSObject().put("version", w.version).put("text", w.text).put("size", w.size).put("ready", Updater.ready(context, w)))
-            } catch (e: Exception) { call.reject("Не получилось проверить обновление. Попробуйте позже") }
+                val out = JSObject().put("ai", Updater.ai)
+                call.resolve(if (w == null) out else out.put("version", w.version).put("text", w.text).put("size", w.size).put("ready", Updater.ready(context, w)))
+            } catch (e: Exception) { call.reject("Не получилось проверить обновление. Попробуйте позже", "${e.javaClass.simpleName}: ${e.message}") }
         }
     }
 
