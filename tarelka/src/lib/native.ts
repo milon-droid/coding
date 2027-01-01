@@ -5,6 +5,7 @@ import { saveDay, state, subscribe } from './store';
 
 export interface Health { steps: number; kcal: number }
 interface Plugin {
+  addListener(e: 'wake', f: () => void): Promise<{ remove(): Promise<void> }>;
   start(): Promise<{ go?: string; water?: { date: string; ml: number }[] }>;
   widget(o: { date: string; left: number; goal: number; eaten: number; water: number; waterGoal: number; cup: number; fest: boolean }): Promise<void>;
   pin(): Promise<{ ok: boolean }>;
@@ -63,14 +64,15 @@ export async function allowNotes(): Promise<boolean> {
 /** Старт и возврат в приложение: забираем воду, отмеченную на виджете, и куда человек нажал. */
 export function connect(go: (where: string) => void, fest: () => boolean): () => void {
   if (!phone) return () => {};
-  const wake = async () => {
-    if (document.hidden) return;
+  const pull = async () => {
     const s = await Phone.start().catch(() => null); if (!s) return;
     for (const w of s.water ?? []) await saveDay(w.date, { water: Math.min(10000, (state.days[w.date]?.water ?? 0) + w.ml) }).catch(() => {});
     sync(fest); if (s.go) go(s.go);
   };
-  wake(); document.addEventListener('visibilitychange', wake);
+  // По одному: иначе два нажатия подряд прочтут одно и то же старое число.
+  let turn = Promise.resolve(); const wake = () => { turn = turn.then(pull, pull); };
+  wake(); const back = Phone.addListener('wake', wake);
   const off = subscribe(() => sync(fest));
   const tap = import('@capacitor/local-notifications').then(({ LocalNotifications: N }) => N.addListener('localNotificationActionPerformed', (a) => go(a.notification.extra?.go ?? 'food')));
-  return () => { document.removeEventListener('visibilitychange', wake); off(); tap.then((x) => x.remove()); };
+  return () => { back.then((x) => x.remove()); off(); tap.then((x) => x.remove()); };
 }

@@ -45,7 +45,19 @@ class TarelochnikPlugin : Plugin() {
         }
     }
 
-    override fun handleOnDestroy() = scope.cancel()
+    override fun handleOnDestroy() { if (front === this) front = null; scope.cancel() }
+
+    // Страница не всегда узнаёт, что приложение снова на экране, поэтому сообщаем ей сами.
+    override fun handleOnResume() { front = this; notifyListeners("wake", JSObject()) }
+
+    override fun handleOnPause() { if (front === this) front = null }
+
+    companion object {
+        @Volatile private var front: TarelochnikPlugin? = null
+
+        /** На виджете отметили воду, а приложение уже открыто. */
+        fun drunk() { front?.notifyListeners("wake", JSObject()) }
+    }
 
     /** Куда нажали на виджете или ярлыке и сколько воды отметили, пока приложение было закрыто. */
     @PluginMethod

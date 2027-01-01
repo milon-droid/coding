@@ -61,7 +61,7 @@ class WidgetProvider : AppWidgetProvider() {
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = refresh(c)
 
     override fun onReceive(c: Context, i: Intent) {
-        if (i.action == DRINK) { WidgetData.drink(c); refresh(c) } else super.onReceive(c, i)
+        if (i.action == DRINK) { WidgetData.drink(c); refresh(c); TarelochnikPlugin.drunk() } else super.onReceive(c, i)
     }
 
     companion object {
@@ -93,7 +93,7 @@ class WidgetProvider : AppWidgetProvider() {
                 setTextViewText(R.id.water, "Вода $n из $need")
                 setOnClickPendingIntent(R.id.root, open(c, null, 1))
                 setOnClickPendingIntent(R.id.food, open(c, "food", 2))
-                setOnClickPendingIntent(R.id.cup, PendingIntent.getBroadcast(c, 3, Intent(c, WidgetProvider::class.java).setAction(DRINK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                setOnClickPendingIntent(R.id.cup, PendingIntent.getBroadcast(c, 3, Intent(c, WidgetProvider::class.java).setAction(DRINK).addFlags(Intent.FLAG_RECEIVER_FOREGROUND), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             }
         }
 
