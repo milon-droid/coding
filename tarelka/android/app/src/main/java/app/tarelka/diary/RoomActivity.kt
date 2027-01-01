@@ -239,7 +239,7 @@ class RoomActivity : Activity(), GLSurfaceView.Renderer {
         GLES20.glDisable(GLES20.GL_BLEND); GLES20.glEnable(GLES20.GL_DEPTH_TEST)
         GLES20.glUseProgram(fur); GLES30.glBindVertexArray(body)
         GLES20.glUniformMatrix4fv(u(fur, "V"), 1, false, mvp, 0); GLES20.glUniform3f(u(fur, "eye"), eye[0], eye[1], eye[2]); GLES20.glUniformMatrix4fv(u(fur, "B"), scene.bones, false, m, at)
-        GLES20.glUniform1f(u(fur, "S"), SHELLS.toFloat()); GLES30.glDrawElementsInstanced(GLES20.GL_TRIANGLES, furry, GLES20.GL_UNSIGNED_SHORT, 0, SHELLS)
+        GLES20.glUniform1f(u(fur, "A"), 1f); GLES20.glUniform1f(u(fur, "S"), SHELLS.toFloat()); GLES30.glDrawElementsInstanced(GLES20.GL_TRIANGLES, furry, GLES20.GL_UNSIGNED_SHORT, 0, SHELLS)
         GLES20.glUniform1f(u(fur, "S"), 1f); GLES30.glDrawElementsInstanced(GLES20.GL_TRIANGLES, total - furry, GLES20.GL_UNSIGNED_SHORT, furry * 2, 1)
         GLES30.glBindVertexArray(0)
     }
