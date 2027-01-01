@@ -40,7 +40,7 @@ jobs:
           B=$ANDROID_HOME/cmdline-tools/latest/bin
           yes | $B/sdkmanager --install emulator platform-tools "$IMG" >/dev/null || true
           echo no | $B/avdmanager create avd -n t -k "$IMG" -d pixel_5
-          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back emulated -memory 4096 -cores 4 > $RUNNER_TEMP/emu.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu ${{ matrix.api == 30 && 'swiftshader_indirect' || 'swangle' }} -camera-back emulated -memory 4096 -cores 4 > $RUNNER_TEMP/emu.log 2>&1 &
           timeout 600 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done' || { tail -40 $RUNNER_TEMP/emu.log; exit 1; }
           sleep 20
       - name: Проверка в приложении
@@ -50,6 +50,13 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save --no-audit playwright@1.56.1 >/dev/null
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           node android.cjs $GITHUB_WORKSPACE/tarelka/android/app/build/outputs/apk/release/app-release.apk pizza.jpg shots
+      - name: Что с эмулятором
+        if: failure()
+        run: |
+          echo "::warning::эмулятор: $(pgrep -f qemu-system >/dev/null && echo жив || echo 'процесса нет'); $($ANDROID_HOME/platform-tools/adb devices | tr '\n' ' ')"
+          $ANDROID_HOME/emulator/emulator -version | head -1
+          tail -40 $RUNNER_TEMP/emu.log
+          sudo dmesg | grep -iE "qemu|oom|segfault" | tail -10; free -m
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'android-${{ matrix.api }}', path: '${{ runner.temp }}/t/shots', if-no-files-found: ignore }
