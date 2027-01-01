@@ -73,8 +73,8 @@ export function useBack(on: boolean, back: () => void) {
   const cb = useRef(back); cb.current = back;
   useEffect(() => { if (!on) return; const h = (e: Event) => { e.preventDefault(); cb.current(); }; document.addEventListener('inner-back', h); return () => document.removeEventListener('inner-back', h); }, [on]);
 }
-export const Step = ({ value, label, unit, onMinus, onPlus, min = 0 }: { value: number; label: string; unit: string; min?: number; onMinus: () => void; onPlus: () => void }) => (
-  <div class="step" role="group" aria-label={label}><button type="button" aria-label={`${label}: меньше`} disabled={value <= min} onClick={onMinus}><Icon n="minus" /></button><b>{value.toLocaleString('ru-RU')} <small>{unit}</small></b><button type="button" aria-label={`${label}: больше`} onClick={onPlus}><Icon n="plus" /></button></div>);
+export const Step = ({ value, label, unit, onMinus, onPlus, min = 0, low }: { value: number | string; low?: boolean; label: string; unit: string; min?: number; onMinus: () => void; onPlus: () => void }) => (
+  <div class="step" role="group" aria-label={label}><button type="button" aria-label={`${label}: меньше`} disabled={(low ?? +value <= min)} onClick={onMinus}><Icon n="minus" /></button><b>{value.toLocaleString('ru-RU')} <small>{unit}</small></b><button type="button" aria-label={`${label}: больше`} onClick={onPlus}><Icon n="plus" /></button></div>);
 /** Кнопка внизу экрана. Страница оставляет под неё ровно столько места, сколько она занимает при любом шрифте. */
 export function Bar({ children }: { children: ComponentChildren }) {
   const r = useRef<HTMLDivElement>(null);

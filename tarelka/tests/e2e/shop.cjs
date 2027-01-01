@@ -25,7 +25,7 @@ const FOUND = { found: true, name: 'Мороженое пломбир Алёнк
   // 1. Товар есть в приложении: точная марка, вес упаковки, сеть не нужна
   await p.goto(url); await p.getByText('Тарелка пустая').waitFor(); await add('karavan.jpg'); await p.getByText('Какой это товар?').waitFor(); await shot('s1-exact');
   assert.match(await p.inputValue('#title'), /Караван/); assert.equal(await p.locator('.big').innerText(), '549 ккал'); assert.equal(off.length, 0);
-  await btn('30 г', { exact: true }).click(); assert.equal(await p.locator('.big').innerText(), '183 ккал');
+  await btn('⅓ упаковки').click(); assert.equal(await p.locator('.big').innerText(), '183 ккал'); await btn('Штуками').click(); await btn('3 шт', { exact: true }).click(); assert.equal(await p.locator('.big').innerText(), '13 ккал'); await shot('s1-nuts');
   await btn('Записать в дневник').click(); await p.getByText('Арахис жареный солёный, Караван').first().waitFor();
 
   // 2. Товара нет, ключа нет: говорим прямо, ищем в мировой базе, потом предлагаем похожее

@@ -4,7 +4,7 @@ import { readPhoto, thumb, toPhoto } from '../lib/files';
 import type { Good } from '../lib/goods';
 import type { Guess } from '../lib/offline';
 import { dayKey, itemMacro, itemsMacro, kcalRange, density, isAlco, isDrink, mealByHour, scale, unit, suspicious, usualGrams, type Entry, type Food, type Item, type Meal } from '../lib/nutrition';
-import { pieceOf } from '../lib/say';
+import { chips, count, HOW, next, partOf, partsOf, say, word, type Kind } from '../lib/portion';
 import { deleteEntry, saveEntry, state } from '../lib/store';
 import { Pic } from './Dish';
 import { Find } from './Find';
@@ -24,7 +24,7 @@ export function dishItem(f: Food): Item {
   const mine = usualGrams(state.entries, f.name);
   return mine ? { ...foodItem(f), grams: mine } : { ...foodItem(f), min: Math.round(f.portion * 0.65), max: Math.round(f.portion * 1.45) };
 }
-export const foodItem = (f: Food): Item => ({ name: f.name, grams: f.portion, per100: f.per100 });
+export const foodItem = (f: Food): Item => { const whole = (f as Partial<Good>).whole, one = whole || (f as { one?: number }).one; return { name: f.name, grams: whole ? partOf(f.name, whole)?.g ?? f.portion : f.portion, per100: f.per100, ...(one ? { one } : {}) }; };
 
 export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?: Draft) => void; onDone: (date?: string) => void }) {
   const [e, setE] = useState(draft.entry), [open, setOpen] = useState<number | null>(draft.entry.items.length === 1 ? 0 : null);
@@ -64,6 +64,9 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
     setBusy('');
   };
 
+  const [how, setHow] = useState<Record<string, Kind>>({});
+  /** Штуки, ломтики, батончик: чем удобно считать. Напитки считаем бокалами. */
+  const part = (it: Item) => (isDrink(it) ? undefined : ((l) => l.find((x) => x.kind === how[it.name]) ?? l[0])(partsOf(it.name, it.one)));
   const whole = (name: string) => (draft.goods?.find((g) => g.name === name) as Partial<Good> | undefined)?.whole ?? 0;
   // Поправили и случайно вышли: правки можно вернуть.
   const leave = () => onBack(e !== draft.entry ? { ...draft, entry: e } : undefined);
@@ -97,15 +100,14 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
       <section class="items"><h2>Состав</h2>
         {e.items.map((it, n) => (
           <div class="item" key={n}>
-            <button type="button" class="item-h" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)}>{e.items.length > 1 && <Pic name={it.name} />}<span class="grow"><b>{it.name}</b><small>{pieceOf(it.name) && it.grams < 20 ? it.grams.toLocaleString('ru-RU') : fmt(it.grams)} {unit(it)}{suspicious(it.per100) && !isAlco(it.name) ? ', проверьте цифры' : ''}</small></span><strong>{fmt(itemMacro(it).kcal)}</strong></button>
+            <button type="button" class="item-h" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)}>{e.items.length > 1 && <Pic name={it.name} />}<span class="grow"><b>{it.name}</b><small>{part(it) ? `${say(count(it.grams, part(it)!.g))} ${word(count(it.grams, part(it)!.g), part(it)!.kind)}, ` : ''}{it.grams < 20 ? it.grams.toLocaleString('ru-RU') : fmt(it.grams)} {unit(it)}{suspicious(it.per100) && !isAlco(it.name) ? ', проверьте цифры' : ''}</small></span><strong>{fmt(itemMacro(it).kcal)}</strong></button>
             {open === n && <div class="edit">
-              {(!pieceOf(it.name) || draft.goods || picked) && <div class="grams"><IconBtn n="minus" label="Меньше" onClick={() => setGrams(n, it.grams - (it.grams > 100 ? 10 : 5))} />
+              {!part(it) && <div class="grams"><IconBtn n="minus" label="Меньше" onClick={() => setGrams(n, it.grams - (it.grams > 100 ? 10 : 5))} />
                 <input type="range" aria-label="Вес" min="5" max={Math.max(500, Math.ceil(it.grams / 100) * 150)} step="5" value={it.grams} onInput={(x) => setGrams(n, +x.currentTarget.value)} />
                 <IconBtn n="plus" label="Больше" onClick={() => setGrams(n, it.grams + (it.grams >= 100 ? 10 : 5))} /></div>}
-              {isDrink(it) ? <div class="chips">{[0.5, 1, 2, 3].map((k) => <button type="button" key={k} aria-pressed={it.grams === cup * k} onClick={() => setGrams(n, cup * k)}>{k === 0.5 ? '½' : k} {k > 1 ? 'бокала' : k < 1 ? 'бокала' : 'бокал'}</button>)}</div> : (draft.goods || picked) && <div class="chips">{[...new Set([30, 50, 100, ...(e.items.length === 1 ? [whole(it.name) || it.grams] : [])])].sort((a, b) => a - b).map((g) => <button type="button" key={g} aria-pressed={it.grams === g} onClick={() => setGrams(n, g)}>{g} г{g === whole(it.name) ? ', упаковка' : ''}</button>)}</div>}
-              {!isDrink(it) && !draft.goods && !picked && (pieceOf(it.name)
-                ? (() => { const w = pieceOf(it.name)!, have = Math.round(it.grams / w * 2) / 2, set = (k: number) => setGrams(n, k * w); return <><Step label="Штук" unit="шт" value={have} min={1} onMinus={() => set(Math.max(1, Math.ceil(have) - 1))} onPlus={() => set(Math.floor(have) + 1)} /><div class="chips pieces">{(w < 9 ? [3, 5, 10, 15, 20, 30] : [1, 2, 3, 4, 5, 6]).map((k) => <button type="button" key={k} aria-pressed={have === k} onClick={() => set(k)}>{k}</button>)}</div></>; })()
-                : <div class="chips pieces">{([['Маленькая', 0.7], ['Обычная', 1], ['Большая', 1.4]] as const).map(([l, k]) => <button type="button" key={l} aria-pressed={it.grams === Math.round(base(it) * k)} onClick={() => setGrams(n, Math.round(base(it) * k))}>{l}</button>)}</div>)}
+              {isDrink(it) ? <div class="chips">{[0.5, 1, 2, 3].map((k) => <button type="button" key={k} aria-pressed={it.grams === cup * k} onClick={() => setGrams(n, cup * k)}>{k === 0.5 ? '½' : k} {k > 1 ? 'бокала' : k < 1 ? 'бокала' : 'бокал'}</button>)}</div> : !part(it) && (draft.goods || picked) && <div class="chips">{[...new Set([30, 50, 100, ...(e.items.length === 1 ? [whole(it.name) || it.grams] : [])])].sort((a, b) => a - b).map((g) => <button type="button" key={g} aria-pressed={it.grams === g} onClick={() => setGrams(n, g)}>{g} г{g === whole(it.name) ? ', упаковка' : ''}</button>)}</div>}
+              {part(it) ? (() => { const p = part(it)!, have = count(it.grams, p.g), set = (k: number) => setGrams(n, k * p.g), small = p.g < 9 && p.kind !== 'чайная'; const ways = partsOf(it.name, it.one); return <>{ways.length > 1 && <div class="chips ways">{ways.map((w) => <button type="button" key={w.kind} aria-pressed={w.kind === p.kind} onClick={() => { setHow({ ...how, [it.name]: w.kind }); setGrams(n, w.g * (w.g < 9 ? 5 : 1)); }}>{HOW[w.kind]}</button>)}</div>}<Step label="Сколько" unit={word(have, p.kind)} value={say(have)} low={have <= (small ? 1 : 0.25)} onMinus={() => set(next(have, false, small))} onPlus={() => set(next(have, true, small))} /><div class="chips pieces">{chips(p).map((k) => <button type="button" key={k} aria-pressed={Math.abs(have - k) < 0.01} aria-label={`${say(k)} ${word(k, p.kind)}`} onClick={() => set(k)}>{say(k)}</button>)}</div></>; })()
+                : !isDrink(it) && !draft.goods && !picked && (<div class="chips pieces">{([['Маленькая', 0.7], ['Обычная', 1], ['Большая', 1.4]] as const).map(([l, k]) => <button type="button" key={l} aria-pressed={it.grams === Math.round(base(it) * k)} onClick={() => setGrams(n, Math.round(base(it) * k))}>{l}</button>)}</div>)}
               {phone && !isDrink(it) && <button type="button" class="btn ghost wide" onClick={() => measure(n)}><Icon n="cube" />Измерить камерой, бета</button>}
               <div class="grid"><Num id={`g${n}`} label={isDrink(it) ? 'Объём' : 'Вес'} unit={unit(it)} min={0.5} max={5000} step={0.1} value={it.grams} onSet={(v) => setGrams(n, v)} />
                 <Num id={`k${n}`} label="Ккал на 100 г" min={0} max={900} value={Math.round(it.per100.kcal)} onSet={(v) => setItem(n, { per100: { ...it.per100, kcal: v } })} />
@@ -118,10 +120,10 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
       {ai && e.source !== 'Штрихкод' && <section><details><summary>Уточнить словами для ИИ</summary><label class="field" for="note"><span>Например: жарили на масле, соус отдельно</span><textarea id="note" rows={2} maxLength={500} value={note} onInput={(x) => setNote(x.currentTarget.value)} /></label>
         <button type="button" class="btn ghost" disabled={!note.trim() || !!busy} onClick={refine}>Пересчитать</button></details></section>}
 
-      <section><h2>Съели</h2><div class="chips">{[0.25, 0.5, 0.75, 1].map((v) => <button type="button" key={v} aria-pressed={e.eaten === v} onClick={() => patch({ eaten: v })}>{v === 1 ? 'Всё' : `${v * 100}%`}</button>)}
-        {![0.25, 0.5, 0.75, 1].includes(e.eaten) && <button type="button" aria-pressed="true">{Math.round(e.eaten * 100)}%</button>}
+      {(e.items.length !== 1 || !part(e.items[0]) || e.eaten !== 1 || !!e.photo) && <section><h2>Съели</h2><div class="chips">{[0.25, 1 / 3, 0.5, 0.75, 1].map((v) => <button type="button" key={v} aria-pressed={e.eaten === v} onClick={() => patch({ eaten: v })}>{v === 1 ? 'Всё' : say(v)}</button>)}
+        {![0.25, 1 / 3, 0.5, 0.75, 1].includes(e.eaten) && <button type="button" aria-pressed="true">{Math.round(e.eaten * 100)}%</button>}
         {ai && e.photo && <button type="button" onClick={() => after.current!.click()}><Icon n="camera" />Снять остатки</button>}</div>
-        <input ref={after} id="after" type="file" accept="image/*" capture="environment" hidden onChange={(x) => { leftovers(x.currentTarget.files?.[0]); x.currentTarget.value = ''; }} /></section>
+        <input ref={after} id="after" type="file" accept="image/*" capture="environment" hidden onChange={(x) => { leftovers(x.currentTarget.files?.[0]); x.currentTarget.value = ''; }} /></section>}
 
       <When date={e.date} meals={meals} can={!draft.saved} onDate={(date) => patch({ date })} onMeals={setMeals} />
       <p class="src">Источник: {e.source}</p>

@@ -16,7 +16,7 @@ const known = new Set(FOODS.map((f) => f.name)), MORE = DISHES.filter((d) => !kn
 export function FoodSearch({ title, onBack, onPick }: { title: string; onBack: () => void; onPick: (f: Food) => void }) {
   const { products, entries } = useStore();
   // Пока ничего не набрано, показываем картинками то, что едят чаще всего: сначала своё.
-  const [often] = useState(() => { const n = new Map<string, { f: Food; k: number }>(); for (const e of entries.slice(-400)) for (const i of e.items) { const x = n.get(i.name); if (x) x.k++; else n.set(i.name, { f: { name: i.name, portion: i.grams, per100: i.per100 }, k: 1 }); } const mine = [...n.values()].filter((x) => x.k > 1).sort((a, b) => b.k - a.k).slice(0, 9).map((x) => x.f), has = new Set(mine.map((f) => f.name)); return [...mine, ...COMMON.map((c) => FOODS.find((f) => f.name === c)!).filter((f) => f && !has.has(f.name))].slice(0, 12); });
+  const [often] = useState(() => { const n = new Map<string, { f: Food; k: number }>(); for (const e of entries.slice(-400)) for (const i of e.items) { const x = n.get(i.name); if (x) x.k++; else n.set(i.name, { f: { name: i.name, portion: i.grams, per100: i.per100, one: i.one } as Food, k: 1 }); } const mine = [...n.values()].filter((x) => x.k > 1).sort((a, b) => b.k - a.k).slice(0, 9).map((x) => x.f), has = new Set(mine.map((f) => f.name)); return [...mine, ...COMMON.map((c) => FOODS.find((f) => f.name === c)!).filter((f) => f && !has.has(f.name))].slice(0, 12); });
   const [q, setQ] = useState(''), [own, setOwn] = useState(false), [f, setF] = useState({ kcal: undefined as number | undefined, p: 0, f: 0, c: 0 });
   const [goods, setGoods] = useState<Goods | null>(null), [net, setNet] = useState(false);
   useEffect(() => { loadGoods().then(setGoods, () => {}); }, []);

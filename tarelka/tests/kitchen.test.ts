@@ -10,7 +10,8 @@ import table from '../src/data/nutrients.json';
 import { isDrink, plural, usualGrams } from '../src/lib/nutrition';
 import { isNight, plan, timetable } from '../src/lib/remind';
 import { Goods } from '../src/lib/goods';
-import { pieceOf, understand } from '../src/lib/say';
+import { count, next, partOf, partsOf, pieceOf, say } from '../src/lib/portion';
+import { understand } from '../src/lib/say';
 import { backup, DEFAULTS, parseBackup, type State } from '../src/lib/store';
 
 const kg = (f: { name: string }) => f.name;
@@ -94,6 +95,16 @@ test('вес: штуки и ваша обычная порция', () => {
   expect(['Салат из огурцов', 'Банановый смузи', 'Сливочное масло', 'Плов', 'Картофельное пюре', 'Сливки 20%'].map(pieceOf)).toEqual(Array(6).fill(undefined));
   const e = (time: number, grams: number, min?: number) => ({ id: `${time}`, date: '2027-01-01', time, meal: 'lunch' as const, title: 'Плов', eaten: 1, source: '', items: [{ name: 'Плов', grams, min, per100: { kcal: 1, p: 0, f: 0, c: 0 } }] });
   expect(usualGrams([e(1, 300, 200)], 'Плов')).toBe(undefined); expect(usualGrams([e(1, 300, 200), e(2, 410), e(3, 400), e(4, 900)], 'Плов')).toBe(410);
+});
+test('едят не граммами: ломтики, дольки, половина и треть', () => {
+  expect(partOf('Сыр твёрдый')).toEqual({ g: 20, kind: 'ломтик' }); expect(partOf('Сырники')!.kind).toBe('шт'); expect(partOf('Мёд')!.kind).toBe('чайная'); expect(partOf('Борщ')).toBe(undefined); expect(partOf('Морковь по-корейски')).toBe(undefined);
+  expect(partOf('mars', 51)).toEqual({ g: 51, kind: 'батончик' }); expect(partOf('Snickers', 150)!.g).toBe(50); expect(partOf('Чипсы Lays сыр', 100)).toEqual({ g: 100, kind: 'упаковка' });
+  expect(partsOf('Арахис жареный солёный, Караван', 90).map((x) => x.kind)).toEqual(['упаковка', 'шт']); expect(partsOf('Шоколад горький, Рахат', 100).map((x) => x.g)).toEqual([100, 5]);
+  expect([17, 25.5, 26, 51, 76.5].map((g) => say(count(g, 51)))).toEqual(['⅓', '½', '½', '1', '1½']);
+  for (const g of [51, 20, 0.7]) { let n = 1; for (let i = 0; i < 4; i++) { const m = next(n, true, g < 9); expect(m).toBeGreaterThan(n); n = m; } for (let i = 0; i < 9; i++) n = next(n, false, g < 9); expect(n).toBe(g < 9 ? 1 : 0.25); }
+  expect(understand('ломтик сыра').items[0].grams).toBe(20); expect(understand('два ломтика колбасы').items[0].grams).toBe(20); expect(understand('треть пиццы').items[0].grams).toBe(150); expect(understand('полбанана').items[0].grams).toBe(60);
+  const goods = new Goods(fs.readFileSync('public/goods/goods.tsv', 'utf8')), said = (t: string) => understand(t, 250, [], (q) => goods.exact(q)).items[0];
+  expect(said('пол батончика марс').grams).toBeGreaterThanOrEqual(25); expect(said('пол батончика марс').grams).toBeLessThanOrEqual(26); expect(said('треть марса').grams).toBe(17); expect(said('две трети марса').grams).toBe(34); expect(said('половина сникерса').grams).toBe(25);
 });
 test('магазинный товар по словам — только если совпали все слова', () => {
   const g = new Goods(fs.readFileSync('public/goods/goods.tsv', 'utf8')), said = (t: string) => understand(t, 250, [], (q) => g.exact(q));

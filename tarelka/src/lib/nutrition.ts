@@ -1,6 +1,7 @@
 export interface Macro { kcal: number; p: number; f: number; c: number }
 export interface Food { name: string; per100: Macro; portion: number; alt?: string }
-export interface Item { name: string; grams: number; min?: number; max?: number; per100: Macro }
+/** one — вес целой упаковки, г: чтобы можно было записать половину или треть. */
+export interface Item { name: string; grams: number; one?: number; min?: number; max?: number; per100: Macro }
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'noon' | 'party';
 export interface Entry {
   id: string; date: string; time: number; meal: Meal; title: string;
