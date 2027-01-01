@@ -22,7 +22,7 @@ const [url, out] = process.argv.slice(2);
   await p.locator('.zzz').waitFor(); await shot('e3-sleep');
   await btn('Движение').click(); await btn('По частям').click(); await btn(/Пресс/).click(); assert.notEqual(await names(), one); await btn('Назад').click(); await btn('Дневник').click();
   // Убрать одну еду: из дневника (с возвратом), из «Ещё раз» и из подсказок
-  await btn('Убрать: Банан').click(); await p.getByText('Тарелка пустая').waitFor(); await btn('Вернуть').click(); await btn('Убрать: Банан').waitFor(); await shot('e1-list', true);
+  await btn('Убрать: Банан').click(); await p.getByText('Тарелка пустая').waitFor(); await btn('Убрать: Банан').waitFor({ state: 'detached' }); await btn('Вернуть').click(); await btn('Убрать: Банан').waitFor(); await shot('e1-list', true);
   const sug = await p.locator('.slide b').first().innerText(); await btn('Не предлагать: ' + sug).click(); await p.locator('.slide b', { hasText: sug }).waitFor({ state: 'detached' });
   await btn('Добавить', { exact: true }).click(); await shot('e2-again'); await btn('Убрать из списка: Банан').click(); await btn('Убрать из списка: Банан').waitFor({ state: 'detached' }); await btn('Назад').click(); await btn('Убрать: Банан').waitFor();
   // Сброс: сегодня, отмена, всё

@@ -24,6 +24,6 @@ const OWN = new Map(TABLE.flatMap((x) => x[1]).map((t) => [t.food, t]));
 /** Картинка еды рядом с названием: фото, нарисованное угощение или иконка. */
 export function Pic({ name, src, big, pack }: { name: string; src?: string; big?: boolean; pack?: boolean }) {
   if (src) return <img src={src} alt="" />;
-  const own = OWN.get(name), cls = big ? 'pic big' : 'pic';
+  const own = OWN.get(name.split(',')[0]), cls = big ? 'pic big' : 'pic';
   return <span class={cls} aria-hidden="true">{own ? <Dish t={own} /> : <img src={`food/${iconOf(name) ?? (pack ? 'pack' : 'fork-and-knife-with-plate')}.svg`} alt="" loading="lazy" decoding="async" />}</span>;
 }

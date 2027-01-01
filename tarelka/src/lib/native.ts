@@ -1,14 +1,14 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { add, dayKey, entryMacro, ZERO } from './nutrition';
-import { plan } from './remind';
+import { dayKey, entryMacro, MEAL_COLOR, MEAL_KEYS } from './nutrition';
+import { plan, wakeOn } from './remind';
 import { saveDay, state, subscribe } from './store';
 
 export interface Health { steps: number; kcal: number }
 interface Plugin {
   addListener(e: 'wake', f: () => void): Promise<{ remove(): Promise<void> }>;
   start(): Promise<{ go?: string; water?: { date: string; ml: number }[] }>;
-  widget(o: { date: string; left: number; goal: number; eaten: number; water: number; waterGoal: number; cup: number; fest: boolean }): Promise<void>;
-  pin(): Promise<{ ok: boolean }>;
+  widget(o: Record<string, unknown>): Promise<void>;
+  pin(o: { which: string }): Promise<{ ok: boolean }>;
   listen(): Promise<{ text: string }>;
   speak(o: { text: string }): Promise<{ ok: boolean }>;
   hush(): Promise<void>;
@@ -37,8 +37,9 @@ let timer = 0;
 function sync(fest: () => boolean) {
   clearTimeout(timer);
   timer = window.setTimeout(async () => {
-    const date = dayKey(), g = state.settings.goal.kcal, eaten = state.entries.filter((e) => e.date === date).reduce((s, e) => add(s, entryMacro(e)), ZERO).kcal;
-    await Phone.widget({ date, eaten: Math.round(eaten), left: Math.round(g - eaten), goal: g, water: state.days[date]?.water ?? 0, waterGoal: state.settings.water, cup: state.settings.cup, fest: fest() }).catch(() => {});
+    const date = dayKey(), g = state.settings.goal.kcal, list = state.entries.filter((e) => e.date === date), day = state.days[date], r = state.settings.remind;
+    const parts = MEAL_KEYS.map((m) => ({ c: MEAL_COLOR[m], k: list.filter((e) => e.meal === m).reduce((s, e) => s + entryMacro(e).kcal, 0) })).filter((x) => x.k > 0), eaten = parts.reduce((s, x) => s + x.k, 0);
+    await Phone.widget({ date, eaten: Math.round(eaten), left: Math.round(g - eaten), goal: g, water: day?.water ?? 0, waterGoal: state.settings.water, cup: state.settings.cup, fest: fest(), parts, has: list.length > 0, min: (day?.moves ?? []).reduce((s, m) => s + m.min, 0), wake: wakeOn(date, r), bed: r.bed, waterAt: r.waterAt }).catch(() => {});
     await schedule().catch(() => {});
   }, 400);
 }

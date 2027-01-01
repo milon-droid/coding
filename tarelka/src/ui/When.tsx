@@ -1,6 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
-import { dayKey, MEALS, MEAL_KEYS, shiftDay, type Meal } from '../lib/nutrition';
-import { MEAL_COLOR } from './Plate';
+import { MEAL_COLOR, dayKey, MEALS, MEAL_KEYS, shiftDay, type Meal } from '../lib/nutrition';
+
 import { dayTitle } from './Today';
 
 /** День и приём пищи. Обычно приём один. «Сразу в несколько» (или multi у напитков) — чай пили и утром, и вечером. */

@@ -1,8 +1,8 @@
-import type { Meal } from '../lib/nutrition';
+import { MEAL_COLOR, type Meal } from '../lib/nutrition';
 import { burst } from './fest';
 import { fmt } from './kit';
 
-export const MEAL_COLOR: Record<Meal, string> = { breakfast: '#f5b82e', lunch: '#e8651a', noon: '#1f9a8a', dinner: '#a3184a', snack: '#4c8c2b', party: '#7b4bc4' };
+
 
 /** Тарелочник: каждый приём пищи — свой сектор, пустое место — остаток нормы. */
 export function Plate({ parts, goal, fest, night }: { parts: [Meal, number][]; goal: number; fest: boolean; night?: boolean }) {

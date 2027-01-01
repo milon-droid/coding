@@ -18,8 +18,8 @@ export function Irbis({ onBack, onMove }: { onBack: () => void; onMove: () => vo
   const pet = () => { const b = cub.current!.getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height * 0.3); navigator.vibrate?.([12, 50, 12]); cub.current!.animate([{ transform: 'none' }, { transform: 'scale(1.06,.93)' }, { transform: 'translateY(-7%) scale(.97,1.05)' }, { transform: 'scale(1.04,.96)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' }); };
   const row = (icon: string, ok: boolean | null, title: string, text: string, act?: [string, () => void]) => <li class={ok === null ? '' : ok ? 'ok' : 'bad'}><i><Icon n={ok ? 'check' : icon} /></i><span class="grow"><b>{title}</b><small>{text}</small></span>{act && <button type="button" class="btn ghost" onClick={act[1]}>{act[0]}</button>}</li>;
   const drink = () => saveDay(t, { water: Math.min(10000, c.water + cup) }).catch((e) => toast(errText(e)));
-  return <main class="irbis"><Head title="Барсик" onBack={onBack} />
-    <div class="den" style={{ backgroundImage: `url(irbis/${cold ? 'winter' : 'summer'}-${dark ? 'night' : 'day'}.webp)` }}>{cold && <Snow box />}
+  return <main class="irbis"><Head title="Барсик" onBack={onBack} t="irbis" />
+    <div class={dark ? 'den dark' : 'den'} style={{ backgroundImage: `url(irbis/${cold ? 'winter' : 'summer'}-${dark ? 'night' : 'day'}.webp)` }}>{cold && <Snow box />}
       <p class="says" role="status">{now ? need(c, cup, s.settings.water, night) : c.seed ? 'Записей нет, Барсик спал' : c.joy ? 'Отличный был день!' : 'Бывает. Сегодня новый день'}</p>
       <button type="button" class="cub" ref={cub} aria-label="Погладить Барсика" onClick={pet}><img key={face(c, sel)} src={pic(face(c, sel), hat)} alt="" /></button></div>
     <div class="paws">{list.map((x, i) => <button type="button" key={x.date} aria-pressed={sel === i} aria-label={dayTitle(x.date)} onClick={() => setSel(i)}><i class={x.joy ? 'joy' : ''}><img src={pic(face(x, i), hat)} alt="" loading="lazy" /></i>{i === 6 ? 'сегодня' : short(x.date)}</button>)}</div>

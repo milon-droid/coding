@@ -78,14 +78,14 @@ class TarelochnikPlugin : Plugin() {
     @PluginMethod
     fun widget(call: PluginCall) {
         WidgetData.save(context, call.data)
-        WidgetProvider.refresh(context)
+        Board.refresh(context)
         call.resolve()
     }
 
     @PluginMethod
     fun pin(call: PluginCall) {
         val m = AppWidgetManager.getInstance(context)
-        val ok = m.isRequestPinAppWidgetSupported && m.requestPinAppWidget(ComponentName(context, WidgetProvider::class.java), null, null)
+        val ok = m.isRequestPinAppWidgetSupported && m.requestPinAppWidget(ComponentName(context, Board.ALL[call.getString("which")] ?: WidgetProvider::class.java), null, null)
         call.resolve(JSObject().put("ok", ok))
     }
 

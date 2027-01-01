@@ -4,7 +4,16 @@
     <string name="title_activity_main">Тарелочник</string>
     <string name="package_name">app.tarelka.diary</string>
     <string name="custom_url_scheme">app.tarelka.diary</string>
-    <string name="widget_about">Калории и вода за сегодня</string>
+    <string name="w_plate">Тарелка</string>
+    <string name="w_plate_about">Сколько осталось, еда и вода</string>
+    <string name="w_cub">Барсик</string>
+    <string name="w_cub_about">Радуется или скучает, смотря какой у вас день</string>
+    <string name="w_day">Мой день</string>
+    <string name="w_day_about">Барсик, еда, вода и движение сразу</string>
+    <string name="w_water">Вода</string>
+    <string name="w_water_about">Наполняется с каждым бокалом</string>
+    <string name="w_quick">Быстрые кнопки</string>
+    <string name="w_quick_about">Фото, голос, дастархан, вода и зарядка</string>
     <string name="s_food">Добавить еду</string>
     <string name="s_say">Сказать, что съели</string>
     <string name="s_move">Размяться</string>

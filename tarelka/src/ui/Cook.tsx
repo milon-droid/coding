@@ -6,7 +6,7 @@ import { readPhoto } from '../lib/files';
 import { products, SURE_SEEN } from '../lib/offline';
 import { add, dayKey, entryMacro, ZERO } from '../lib/nutrition';
 import { saveSettings } from '../lib/store';
-import { errText, fmt, Head, Icon, toast, useBack, useStore } from './kit';
+import { errText, fmt, Head, Icon, toast, useBack, useStore, Page } from './kit';
 import { newEntry, type Draft } from './Review';
 
 const TINT: Record<string, string> = { Помидоры: '#e0412f', Морковь: '#f08a24', Свёкла: '#8e1f4f', Зелень: '#4c9a2a', Огурцы: '#63a83c', Яйца: '#f7c331', Сыр: '#f5b82e', Курица: '#f0c9a0', Говядина: '#8d3b2a', Баранина: '#9a4a35', Конина: '#7c2f24', Рис: '#fbf6e6', Картофель: '#e8cf8a', Лук: '#e9dcc4', Капуста: '#b9d98a', 'Перец сладкий': '#e8651a', Грибы: '#c9ab8b', Рыба: '#b9cbd6', 'Красная рыба': '#f28b6b', Тыква: '#f29a2e', Макароны: '#f3d27a', Гречка: '#9c6b43', Творог: '#fffaf0', Мука: '#f6ead2', Молоко: '#fdfdfb', Бананы: '#f8d948', Яблоки: '#d9473c', Фарш: '#a85a45', Баклажаны: '#5a2f6b', Кабачки: '#8fbf5a', Брокколи: '#3f8f3a' };
@@ -57,7 +57,7 @@ export function Cook({ active, onOpen, onAi }: { active: boolean; onOpen: (d: Di
   const list: Dish[] = [...ideas, ...cook(have).map(({ r, miss }): Dish => ({ title: r.title, min: r.min, serves: r.serves, miss, steps: r.steps, food: r.food, parts: [...r.need, ...r.extra.filter((x) => have.includes(x))] }))];
   const low = q.trim().toLowerCase(), shown = PANTRY.filter((p) => !low || `${p.name} ${p.alt}`.toLowerCase().includes(low));
   return (
-    <main class="cook"><h1 class="page">Что приготовить?</h1>
+    <main class="cook"><Page title="Кухня" t="cook" />
       <section class="ways"><button type="button" class="way main short" disabled={!!busy} onClick={() => cam.current!.click()}><Icon n="camera" /><b>Снять продукты</b></button>
         <button type="button" class="way" disabled={!!busy} onClick={() => gal.current!.click()}><Icon n="image" /><b>Галерея</b></button><button type="button" class="way" aria-expanded={all} onClick={() => setAll(!all)}><Icon n="check" /><b>Отметить</b></button>
         <button type="button" class="way ai" disabled={!!busy || (llm && !have.length && !shots.current.length)} onClick={llm ? ask : onAi}><Icon n="spark" /><b>{llm ? 'Придумать' : 'Спросить ИИ'}</b></button></section>

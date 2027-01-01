@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { add, dayKey, entryMacro, scale, shiftDay, streak, ZERO, type Macro } from '../lib/nutrition';
 import { saveDay } from '../lib/store';
-import { errText, fmt, Icon, Num, toast, useStore } from './kit';
+import { errText, fmt, Icon, Num, toast, useStore, Page } from './kit';
 
 const short = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 
@@ -21,7 +21,7 @@ export function Progress({ onCard }: { onCard: () => void }) {
   const pts = ws.map((d) => [10 + ((+short(d.date) - t0) / (t1 - t0 || 1)) * 300, 10 + ((hi - d.weight!) / (hi - lo)) * 100]);
   const diff = ws.length > 1 ? ws[ws.length - 1].weight! - ws[0].weight! : 0;
   return (
-    <main class="progress"><h1 class="page">Прогресс</h1>
+    <main class="progress"><Page title="Прогресс" t="progress" />
       <section><div class="seg">{[7, 30].map((n) => <button type="button" key={n} aria-pressed={span === n} onClick={() => setSpan(n)}>{n === 7 ? 'Неделя' : 'Месяц'}</button>)}</div>
         <p class="big">{done.length ? fmt(avg.kcal) : '—'}<small> ккал в среднем за день</small></p>
         <p class="sub">{sel ? `${short(sel).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}: ${by.has(sel) ? `${fmt(by.get(sel)!.kcal)} ккал` : 'записей нет'}` : done.length ? `Посчитано по дням с записями: ${done.length}` : 'Добавьте первую еду, и здесь появится график.'}</p>

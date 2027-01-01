@@ -1,12 +1,12 @@
 import { useState } from 'preact/hooks';
 import { FOODS } from '../data/foods';
 import { tipOf } from '../data/tips';
-import { add, dayKey, entryMacro, isDrink, MEAL_KEYS, MEALS, plural, scale, shiftDay, suggest, ZERO, type Entry, type Food, type Meal } from '../lib/nutrition';
+import { MEAL_COLOR, add, dayKey, entryMacro, isDrink, MEAL_KEYS, MEALS, plural, scale, shiftDay, suggest, ZERO, type Entry, type Food, type Meal } from '../lib/nutrition';
 import { isNight } from '../lib/remind';
 import { deleteEntry, people, saveDay, saveEntry, saveSettings } from '../lib/store';
 import { Garland, isFest, Snow } from './fest';
 import { errText, fmt, Icon, IconBtn, toast, useStore } from './kit';
-import { MEAL_COLOR, Plate } from './Plate';
+import { Plate } from './Plate';
 import { newEntry, type Draft } from './Review';
 import type { Start } from './Add';
 import { useAutoAnimate } from '@formkit/auto-animate/preact';

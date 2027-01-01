@@ -15,6 +15,7 @@ export type Aim = 'lose' | 'keep' | 'gain';
 export interface Profile { sex: Sex; age: number; height: number; weight: number; activity: number; aim: Aim }
 
 export const MEALS: Record<Meal, string> = { breakfast: 'Завтрак', lunch: 'Обед', noon: 'Полдник', dinner: 'Ужин', snack: 'Перекус', party: 'Праздник' };
+export const MEAL_COLOR: Record<Meal, string> = { breakfast: '#f5b82e', lunch: '#e8651a', noon: '#1f9a8a', dinner: '#a3184a', snack: '#4c8c2b', party: '#7b4bc4' };
 export const MEAL_KEYS = Object.keys(MEALS) as Meal[];
 export const ZERO: Macro = { kcal: 0, p: 0, f: 0, c: 0 };
 

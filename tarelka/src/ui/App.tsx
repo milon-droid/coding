@@ -3,7 +3,7 @@ import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacito
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Entry } from '../lib/nutrition';
 import { dayKey } from '../lib/nutrition';
-import { Icon, Toast, useStore } from './kit';
+import { go, Icon, Toast, type Topic, useStore } from './kit';
 import { Today } from './Today';
 import { Add, type Start } from './Add';
 import { Review, type Draft } from './Review';
@@ -23,7 +23,7 @@ import { connect } from '../lib/native';
 import { state } from '../lib/store';
 
 type Tab = 'today' | 'cook' | 'sport' | 'progress';
-export type Screen = { s: 'add'; start?: Start } | { s: 'review'; draft: Draft } | { s: 'drinks' | 'vitamins' | 'help' | 'irbis' | 'table' | 'postcard' } | { s: 'settings'; part?: Part } | { s: 'workout'; id: string } | { s: 'play'; plan: Plan } | { s: 'recipe'; dish: Dish };
+export type Screen = { s: 'add'; start?: Start } | { s: 'review'; draft: Draft } | { s: 'drinks' | 'vitamins' | 'irbis' | 'table' | 'postcard' } | { s: 'help'; t: Topic } | { s: 'settings'; part?: Part } | { s: 'workout'; id: string } | { s: 'play'; plan: Plan } | { s: 'recipe'; dish: Dish };
 
 export function App() {
   const [tab, setTab] = useState<Tab>('today');
@@ -32,6 +32,7 @@ export function App() {
   const live = useRef({ tab, stack }); live.current = { tab, stack };
   const back = () => setStack((s) => s.slice(0, -1));
   const push = (x: Screen) => setStack((s) => [...s, x]);
+  go.help = (t) => push({ s: 'help', t }); go.settings = () => push({ s: 'settings' });
   const home = (d?: string) => { setStack([]); setTab('today'); if (d) setDate(d); };
   const { settings } = useStore(), fest = isFest(settings);
 
@@ -41,7 +42,7 @@ export function App() {
     const wake = () => { const now = dayKey(); if (now !== last) { setDate((d) => (d === last ? now : d)); last = now; } };
     document.addEventListener('visibilitychange', wake); const minute = setInterval(wake, 30_000);
     // Нажали на виджет, ярлык или напоминание.
-    const off = connect((where) => { setDate(dayKey()); if (where === 'move') { setStack([]); setTab('sport'); } else if (where === 'water') { setStack([]); setTab('today'); } else { setTab('today'); setStack([{ s: 'add', start: where === 'say' || where === 'cam' ? where : undefined }]); } }, () => isFest(state.settings));
+    const off = connect((where) => { setDate(dayKey()); if (where === 'move') { setStack([]); setTab('sport'); } else if (where === 'water') { setStack([]); setTab('today'); } else if (where === 'irbis') { setTab('today'); setStack([{ s: 'irbis' }]); } else if (where === 'table') { setTab('today'); setStack([{ s: 'add' }, { s: 'table' }]); } else { setTab('today'); setStack([{ s: 'add', start: where === 'say' || where === 'cam' ? where : undefined }]); } }, () => isFest(state.settings));
     const h = Capacitor.isNativePlatform() ? Native.addListener('backButton', () => {
       if (!document.dispatchEvent(new CustomEvent('inner-back', { cancelable: true }))) return;
       if (live.current.stack.length) back(); else if (live.current.tab !== 'today') setTab('today'); else Native.minimizeApp();
@@ -72,12 +73,12 @@ export function App() {
       {top?.s === 'review' && <Review key={top.draft.entry.id} draft={top.draft} onBack={back} onDone={home} />}
       {top?.s === 'drinks' && <Drinks date={date} onBack={back} onDone={home} />}
       {top?.s === 'vitamins' && <Vitamins date={date} onBack={back} />}
-      {top?.s === 'help' && <Help onBack={back} onSettings={() => push({ s: 'settings' })} />}
+      {top?.s === 'help' && <Help t={top.t} onBack={back} onSettings={() => push({ s: 'settings' })} />}
       {top?.s === 'settings' && <Settings start={top.part} onBack={back} />}
       {top?.s === 'recipe' && <Recipe d={top.dish} onBack={back} onEat={(draft) => push({ s: 'review', draft })} />}
       {top?.s === 'play' && <Player plan={top.plan} kg={settings.profile?.weight ?? 65} onEnd={() => setStack([])} />}
       {top?.s === 'workout' && <Workout id={top.id} onBack={back} onPlay={(plan) => push({ s: 'play', plan })} />}
-      {!top && tab === 'today' && <Today date={date} setDate={setDate} onEdit={edit} onDraft={(draft) => push({ s: 'review', draft })} onAdd={add} open={(s) => (s === 'sport' ? setTab('sport') : push({ s }))} />}
+      {!top && tab === 'today' && <Today date={date} setDate={setDate} onEdit={edit} onDraft={(draft) => push({ s: 'review', draft })} onAdd={add} open={(s) => (s === 'sport' ? setTab('sport') : s === 'help' ? go.help('today') : push({ s }))} />}
       <div hidden={!!top || tab !== 'cook'}>{tab === 'cook' && <Cook active={!top} onOpen={(dish) => push({ s: 'recipe', dish })} onAi={() => push({ s: 'settings', part: 'ai' })} />}</div>
       {!top && tab === 'sport' && <Sport onOpen={(id) => push({ s: 'workout', id })} />}
       {!top && tab === 'progress' && <Progress onCard={() => push({ s: 'postcard' })} />}

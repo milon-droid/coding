@@ -1,6 +1,7 @@
 // Иконка еды по названию. Правила идут сверху вниз: сначала то, что решает вид блюда, потом из чего оно сделано.
 // Слова — начала слов; «a+b» значит, что нужны оба.
 const RAW = `
+candy конфет|цукерк|candy
 popcorn попкорн|popcorn
 snail улитк
 oyster устриц|мидии|гребешк|oyster
@@ -27,7 +28,7 @@ cupcake кекс|маффин|капкейк
 shortcake торт|cake|мильфей|ватрушк|панна-кот|пирожн|чизкейк|тирамису|эклер|медовик|наполеон|десерт|бисквит|рулет сладк
 custard пудинг|желе|панакот|крем-брюле|запеканк
 pie пирог|пирож|шарлотк|киш|беляш|чебурек|курник
-chocolate-bar шоколад|choc|шокол|ferrero|toblerone|alpen gold|батончик|snickers|сникерс|марс|mars|твикс|twix|bounty|баунти|kitkat|какао-бобы|milka|nutella|нутелла
+chocolate-bar шоколад|choc|шокол|ferrero|toblerone|alpen gold|батончик|snickers|сникерс|марс |марс$|mars |mars$|твикс|twix|bounty|баунти|kitkat|какао-бобы|milka|nutella|нутелла
 candy конфет|цукерк|candy|bonbon|haribo|jelly|грильяж|пахлав|карамел|ирис|мармелад|зефир|пастил|халва|лукум|чак-чак|козинак|жевательн|haribo
 lollipop леденец|чупа|драже|mentos|skittles|tic tac|chupa|жвачк|orbit|dirol
 cookie хворост|чуррос|бисквит|biscuit|печенье|печенья|крекер|пряник|галет|oreo|орео|cookie

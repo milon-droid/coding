@@ -28,14 +28,14 @@ let step = 'установка';
     step = 'напоминания'; if (Number(sh('getprop ro.build.version.sdk')) >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
     await btn('Настройки').click(); await btn(/Режим и напоминания/).click(); for (const n of [/Записать еду/, /Выпить воды/, /Размяться/]) await p.getByRole('switch', { name: n }).click(); await sleep(2500); shot('10-remind');
     assert(top().includes(PKG), 'напоминания увели из приложения: ' + top()); const alarms = (sh('dumpsys alarm').match(/app\.tarelka\.diary[^\n]*TimedNotificationPublisher|TimedNotificationPublisher/g) || []).length; assert(alarms > 0, 'напоминания не поставлены');
-    step = 'шаги'; await btn(/Режим и напоминания/).click(); await btn(/Виджет и шаги/).click(); await sleep(1500); const hc = await p.getByText(/Health Connect/).last().innerText(); shot('11-phone');
-    step = 'виджет'; await btn('Добавить виджет на экран').click(); await sleep(4000); shot('12-pin'); let pinned = false;
+    step = 'шаги'; await btn(/Режим и напоминания/).click(); await btn(/Виджеты и шаги/).click(); await sleep(1500); const hc = await p.getByText(/Health Connect/).last().innerText(); shot('11-phone');
+    step = 'виджет'; await btn('Добавить виджет: Мой день').click(); await sleep(4000); shot('12-pin'); let pinned = false;
     for (let i = 0; i < 3 && !pinned; i++) { pinned = tap(/text="(Add to home screen|Add automatically|Add|Добавить)"/i); await sleep(3000); }
     sh('input keyevent 3'); await sleep(3500); shot('13-widget'); let drunk = 'виджет не закреплён лаунчером', hit = false;
     // Лаунчер мог положить виджет на соседний экран.
     for (let i = 0; pinned && i < 3 && !(hit = tap(/content-desc="Выпить бокал воды"/)); i++) { sh('input swipe 900 1000 150 1000 250'); await sleep(2000); }
     if (pinned && !hit) { const ui = (sh('cat /sdcard/u.xml').match(/(?:text|content-desc)="[^"]+"/g) || []).join(' ').slice(0, 350), w = (sh('dumpsys appwidget').match(/app\.tarelka[^\n]*/g) || []).slice(0, 4).join(' ; ').slice(0, 300); note(`виджет не найден на экране: ${top()} // ${ui} // ${w}`); }
-    if (hit) { await sleep(2500); shot('14-widget-water'); tap(/content-desc="Тарелочник|content-desc="Осталось/); await sleep(1500); }
+    if (hit) { await sleep(2500); shot('14-widget-water'); tap(/content-desc="Еда \d/); await sleep(1500); }
     sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(2500); while (await btn('Назад').count()) await btn('Назад').click();
     const water = await p.locator('.water b').innerText(); if (hit) { const w = (sh('cat /sdcard/u.xml').match(/text="Вода[^"]*"/) || ['нет'])[0], b = (sh('dumpsys activity broadcasts history').match(/diary\.DRINK/g) || []).length; if (!/^1/.test(water)) note(`виджет: ${w}; нажатий дошло ${b}`); assert.match(water, /^1/, 'вода с виджета: ' + water); drunk = 'вода с виджета дошла'; }
     step = 'ярлык'; sh('input keyevent 3'); await sleep(1500); sh(`am start -n ${PKG}/.MainActivity --es go move`); await p.getByRole('heading', { name: 'Движение' }).waitFor(); shot('15-sport');

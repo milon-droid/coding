@@ -31,11 +31,35 @@
         <activity android:name=".MeasureActivity" android:exported="false" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar" android:configChanges="orientation|screenSize|keyboardHidden" />
         <meta-data android:name="com.google.ar.core" android:value="optional" />
 
-        <receiver android:name=".WidgetProvider" android:exported="false" android:label="@string/app_name">
+        <receiver android:name=".WidgetProvider" android:exported="false" android:label="@string/w_plate">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget" />
+        </receiver>
+        <receiver android:name=".CubWidget" android:exported="false" android:label="@string/w_cub">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_cub" />
+        </receiver>
+        <receiver android:name=".DayWidget" android:exported="false" android:label="@string/w_day">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_day" />
+        </receiver>
+        <receiver android:name=".WaterWidget" android:exported="false" android:label="@string/w_water">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_water" />
+        </receiver>
+        <receiver android:name=".QuickWidget" android:exported="false" android:label="@string/w_quick">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_quick" />
         </receiver>
 
         <!-- Health Connect обязан уметь показать, зачем приложению шаги. -->

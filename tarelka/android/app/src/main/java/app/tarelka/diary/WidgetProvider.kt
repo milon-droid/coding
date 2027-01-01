@@ -8,17 +8,14 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.Typeface
+import android.os.Bundle
 import android.widget.RemoteViews
 import java.time.LocalDate
-import java.util.Locale
+import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 import kotlin.math.roundToInt
 
 /** Последнее, что приложение сообщило виджету, и вода, отмеченная на самом виджете. */
@@ -52,71 +49,118 @@ object WidgetData {
     fun state(c: Context): JSONObject {
         val s = JSONObject(prefs(c).getString("state", null) ?: "{}")
         val day = LocalDate.now().toString()
-        if (s.optString("date") != day) s.put("date", day).put("eaten", 0).put("left", s.optInt("goal", 2000)).put("water", 0)
+        if (s.optString("date") != day) s.put("date", day).put("eaten", 0).put("left", s.optInt("goal", 2000)).put("water", 0).put("min", 0).put("has", false).put("parts", JSONArray())
         return s.put("water", s.optInt("water") + pending(c).optInt(day))
     }
 }
 
-class WidgetProvider : AppWidgetProvider() {
-    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = refresh(c)
+/** Общее для всех виджетов: картинка во весь размер, а поверх неё невидимые кнопки. */
+abstract class Board(private val layout: Int, private val w0: Int, private val h0: Int) : AppWidgetProvider() {
+    abstract fun paint(a: Art, d: Day, w: Float, h: Float)
+    abstract fun wire(c: Context, v: RemoteViews, d: Day)
 
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = ids.forEach { show(c, m, it) }
+    override fun onAppWidgetOptionsChanged(c: Context, m: AppWidgetManager, id: Int, o: Bundle) = show(c, m, id)
     override fun onReceive(c: Context, i: Intent) {
         if (i.action == DRINK) { WidgetData.drink(c); refresh(c); TarelochnikPlugin.drunk() } else super.onReceive(c, i)
     }
 
+    private fun show(c: Context, m: AppWidgetManager, id: Int) {
+        val o = m.getAppWidgetOptions(id)
+        fun size(k: String, def: Int) = o.getInt(k).let { if (it > 40) it else def }
+        val day = Day(WidgetData.state(c))
+        // Телефон стоит: ширина наименьшая, высота наибольшая. Лежит — наоборот.
+        val up = views(c, day, size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, w0), size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, h0))
+        val side = views(c, day, size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, w0), size(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, h0))
+        m.updateAppWidget(id, RemoteViews(side, up))
+    }
+
+    fun views(c: Context, d: Day, w: Int, h: Int) = RemoteViews(c.packageName, layout).apply { setImageViewBitmap(R.id.pic, draw(c, d, w, h)); wire(c, this, d) }
+
+    fun draw(c: Context, d: Day, w: Int, h: Int): Bitmap {
+        // Слишком большую картинку система не примет, поэтому ограничиваем точки.
+        val k = min(c.resources.displayMetrics.density, sqrt(700_000f / (w * h)))
+        val b = Bitmap.createBitmap((w * k).roundToInt(), (h * k).roundToInt(), Bitmap.Config.ARGB_8888)
+        val g = Canvas(b); g.scale(k, k); paint(Art(c, g), d, w.toFloat(), h.toFloat())
+        return b
+    }
+
     companion object {
         private const val DRINK = "app.tarelka.diary.DRINK"
+        val ALL: Map<String, Class<out Board>> = mapOf("plate" to WidgetProvider::class.java, "cub" to CubWidget::class.java, "day" to DayWidget::class.java, "water" to WaterWidget::class.java, "quick" to QuickWidget::class.java)
 
         fun refresh(c: Context) {
             val m = AppWidgetManager.getInstance(c) ?: return
-            val me = ComponentName(c, WidgetProvider::class.java)
-            if (m.getAppWidgetIds(me).isNotEmpty()) m.updateAppWidget(me, views(c))
+            for (k in ALL.values) { val ids = m.getAppWidgetIds(ComponentName(c, k)); if (ids.isNotEmpty()) k.getDeclaredConstructor().newInstance().onUpdate(c, m, ids) }
         }
 
-        private fun open(c: Context, go: String?, code: Int): PendingIntent {
-            val i = Intent(c, MainActivity::class.java).setAction("widget.$code").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        fun open(c: Context, go: String?): PendingIntent {
+            val i = Intent(c, MainActivity::class.java).setAction("widget.$go").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             if (go != null) i.putExtra("go", go)
-            return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            return PendingIntent.getActivity(c, 1, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
 
-        fun views(c: Context): RemoteViews {
-            val s = WidgetData.state(c)
-            val cup = max(1, s.optInt("cup", 250))
-            val cups = s.optInt("water") / cup.toDouble()
-            val need = max(1, (s.optInt("waterGoal", 2000) / cup.toDouble()).roundToInt())
-            val n = if (abs(cups - cups.roundToInt()) < 0.05) "${cups.roundToInt()}" else String.format(Locale("ru"), "%.1f", cups)
-            val left = s.optInt("left", 2000)
-            return RemoteViews(c.packageName, R.layout.widget).apply {
-                setInt(R.id.root, "setBackgroundResource", if (s.optBoolean("fest")) R.drawable.w_bg_fest else R.drawable.w_bg)
-                setImageViewBitmap(R.id.plate, plate(left, s.optInt("eaten"), max(1, s.optInt("goal", 2000))))
-                setContentDescription(R.id.plate, if (left >= 0) "Осталось $left ккал" else "Сверх нормы ${-left} ккал")
-                setTextViewText(R.id.water, "Вода $n из $need")
-                setOnClickPendingIntent(R.id.root, open(c, null, 1))
-                setOnClickPendingIntent(R.id.food, open(c, "food", 2))
-                setOnClickPendingIntent(R.id.cup, PendingIntent.getBroadcast(c, 3, Intent(c, WidgetProvider::class.java).setAction(DRINK).addFlags(Intent.FLAG_RECEIVER_FOREGROUND), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-            }
-        }
+        fun drink(c: Context): PendingIntent = PendingIntent.getBroadcast(c, 3, Intent(c, WidgetProvider::class.java).setAction(DRINK).addFlags(Intent.FLAG_RECEIVER_FOREGROUND), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+}
 
-        private fun plate(left: Int, eaten: Int, goal: Int): Bitmap {
-            val b = Bitmap.createBitmap(300, 300, Bitmap.Config.ARGB_8888)
-            val g = Canvas(b)
-            val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            p.color = Color.WHITE; g.drawCircle(150f, 150f, 148f, p)
-            p.style = Paint.Style.STROKE; p.strokeWidth = 24f
-            val r = RectF(26f, 26f, 274f, 274f)
-            p.color = Color.parseColor("#F1DFE5"); g.drawArc(r, 0f, 360f, false, p)
-            p.strokeCap = Paint.Cap.ROUND
-            p.color = Color.parseColor(if (left < 0) "#C2185B" else "#FF7A1A")
-            if (eaten > 0) g.drawArc(r, -90f, 360f * min(1f, eaten / goal.toFloat()), false, p)
-            p.style = Paint.Style.FILL; p.color = Color.parseColor("#2A0B17")
-            g.drawOval(RectF(122f, 72f, 134f, 90f), p); g.drawOval(RectF(166f, 72f, 178f, 90f), p)
-            p.style = Paint.Style.STROKE; p.strokeWidth = 6f; g.drawArc(RectF(136f, 78f, 164f, 102f), 20f, 140f, false, p)
-            p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD
-            val t = "%,d".format(Locale.US, abs(left)).replace(',', ' ')
-            p.textSize = if (t.length > 5) 58f else 68f; g.drawText(t, 150f, 172f, p)
-            p.typeface = Typeface.DEFAULT; p.textSize = 29f; p.color = Color.parseColor("#6F4A58")
-            g.drawText(if (left >= 0) "осталось" else "сверх", 150f, 208f, p)
-            return b
+/** Тарелка дня: сколько осталось, вода и две кнопки. Имя класса прежнее, чтобы уже поставленный виджет не пропал. */
+class WidgetProvider : Board(R.layout.w_plate, 250, 120) {
+    override fun paint(a: Art, d: Day, w: Float, h: Float) {
+        a.card(w, h, d.fest)
+        val r = min(h * (if (d.fest) .375f else .44f), w * .235f)
+        a.plate(w * .26f, h / 2 + if (d.fest) h * .075f else 0f, r, d)
+        val x = w * .52f; val right = w - 12f; val bh = min(52f, h * .4f); val top = h - 12f - bh
+        a.text("Вода", x, top * .42f, min(15f, h * .13f), Art.SOFT)
+        a.text("${d.cupsText} из ${d.need}", x, top * .42f + min(24f, h * .2f), min(21f, h * .18f), Art.WHITE, bold = true)
+        val m = (x + right) / 2
+        a.button(x, top, m - 4f, top + bh, if (d.fest) Art.RED else Art.CARROT, Art.WHITE, Art.PLUS); a.button(m + 4f, top, right, top + bh, Art.WHITE, Art.SEA, Art.CUP)
+    }
+    override fun wire(c: Context, v: RemoteViews, d: Day) {
+        v.setContentDescription(R.id.open, if (d.left >= 0) "Осталось ${d.left} ккал" else "Сверх нормы ${-d.left} ккал")
+        v.setContentDescription(R.id.info, "Вода ${d.cupsText} из ${d.need}")
+        v.setOnClickPendingIntent(R.id.open, open(c, null)); v.setOnClickPendingIntent(R.id.info, open(c, null)); v.setOnClickPendingIntent(R.id.food, open(c, "food")); v.setOnClickPendingIntent(R.id.cup, drink(c))
+    }
+}
+
+/** Барсик на рабочем столе: меняется вместе с днём. */
+class CubWidget : Board(R.layout.w_cub, 160, 160) {
+    override fun paint(a: Art, d: Day, w: Float, h: Float) = a.den(0f, 0f, w, h, 24f, d)
+    override fun wire(c: Context, v: RemoteViews, d: Day) { v.setContentDescription(R.id.open, "Барсик. ${d.says(true)}"); v.setOnClickPendingIntent(R.id.open, open(c, "irbis")) }
+}
+
+/** Всё сразу: Барсик, три дела на сегодня и кнопки. */
+class DayWidget : Board(R.layout.w_day, 330, 170) {
+    override fun paint(a: Art, d: Day, w: Float, h: Float) {
+        a.card(w, h, d.fest); a.den(0f, 0f, w * .4f, h, 24f, d)
+        val x = w * .4f + 14f; val right = w - 14f; val bh = min(44f, h * .29f); val top = h - 12f - bh; val step = (top - 12f) / 3
+        a.row(x, right, 10f + step * 0, step, Art.CARROT, "Еда", if (d.has) "${Art.num(d.eaten)} из ${Art.num(d.goal)}" else "пока пусто", d.eaten / d.goal.toFloat(), d.eaten > d.goal * 1.1f)
+        a.row(x, right, 10f + step, step, Art.AQUA, "Вода", "${d.cupsText} из ${d.need}", d.water / d.waterGoal.toFloat(), false)
+        a.row(x, right, 10f + step * 2, step, Art.LEAF, "Движение", if (d.min > 0) "${d.min} мин" else "ждёт вас", d.min / 10f, false)
+        val b = (right - x + 8f) / 3
+        listOf(Triple(if (d.fest) Art.RED else Art.CARROT, Art.WHITE, Art.PLUS), Triple(Art.WHITE, Art.SEA, Art.CUP), Triple(Art.WHITE, Art.SEA, Art.RUN)).forEachIndexed { i, (bg, ink, ic) -> a.button(x + b * i, top, x + b * (i + 1) - 8f, top + bh, bg, ink, ic) }
+    }
+    override fun wire(c: Context, v: RemoteViews, d: Day) {
+        v.setContentDescription(R.id.cub, "Барсик. ${d.says(true)}"); v.setContentDescription(R.id.open, "Еда ${d.eaten} из ${d.goal} ккал, вода ${d.cupsText} из ${d.need}, движение ${d.min} мин")
+        v.setOnClickPendingIntent(R.id.cub, open(c, "irbis")); v.setOnClickPendingIntent(R.id.open, open(c, null)); v.setOnClickPendingIntent(R.id.food, open(c, "food")); v.setOnClickPendingIntent(R.id.cup, drink(c)); v.setOnClickPendingIntent(R.id.move, open(c, "move"))
+    }
+}
+
+/** Вода: карточка наполняется, как бокал. */
+class WaterWidget : Board(R.layout.w_water, 160, 90) {
+    override fun paint(a: Art, d: Day, w: Float, h: Float) = a.glass(w, h, d)
+    override fun wire(c: Context, v: RemoteViews, d: Day) { v.setContentDescription(R.id.open, "Вода ${d.cupsText} из ${d.need}"); v.setOnClickPendingIntent(R.id.open, open(c, "water")); v.setOnClickPendingIntent(R.id.cup, drink(c)) }
+}
+
+/** Ряд быстрых кнопок. */
+class QuickWidget : Board(R.layout.w_quick, 330, 80) {
+    override fun paint(a: Art, d: Day, w: Float, h: Float) {
+        a.card(w, h, d.fest); val s = (w - 12f) / 5; val label = h > 66f; val r = min(s * .36f, h * (if (label) .29f else .38f)); val y = if (label) h * .42f else h / 2
+        listOf(Triple(if (d.fest) Art.RED else Art.SEA, Art.CAM, "Фото"), Triple(Art.VIOLET, Art.MIC, "Голос"), Triple(Art.CARROT, Art.TABLE, "Дастархан"), Triple(Art.AQUA, Art.CUP, "+ вода"), Triple(Art.LEAF, Art.RUN, "Зарядка")).forEachIndexed { i, (col, ic, t) ->
+            val x = 6f + s * (i + .5f); a.dot(x, y, r, col); a.icon(ic, x, y, r * 1.15f, Art.WHITE); if (label) a.text(t, x, y + r + h * .17f, min(12.5f, s * .18f), Art.WHITE, mid = true)
         }
+    }
+    override fun wire(c: Context, v: RemoteViews, d: Day) {
+        for ((id, go) in listOf(R.id.cam to "cam", R.id.say to "say", R.id.table to "table", R.id.move to "move")) v.setOnClickPendingIntent(id, open(c, go)); v.setOnClickPendingIntent(R.id.cup, drink(c))
     }
 }

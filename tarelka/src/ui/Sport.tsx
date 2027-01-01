@@ -5,7 +5,7 @@ import { dayKey } from '../lib/nutrition';
 import { cheer, hush, tell } from '../lib/coach';
 import { saveDay, saveSettings, state } from '../lib/store';
 import { burst, isFest, Snow } from './fest';
-import { errText, fmt, Head, Icon, IconBtn, Num, toast, useBack, useStore } from './kit';
+import { errText, fmt, Head, Icon, IconBtn, Num, toast, useBack, useStore, Page } from './kit';
 
 /** Фигурка: плавно ходит между двумя позами упражнения. */
 export function Figure({ m, live }: { m: Move; live: boolean }) {
@@ -71,7 +71,7 @@ const GEAR: [string, string][] = [['w', 'две бутылки воды или �
 export function Workout({ id, onBack, onPlay }: { id: string; onBack: () => void; onPlay: (p: Plan) => void }) {
   const { settings: s, days } = useStore(), g = GROUPS.find((x) => x.id === id)!, [n, setN] = useState(() => setOf(g, dayKey(), days)), p = planOf(g, n), list = p.list.map(move);
   const need = [...new Set(GEAR.filter(([k]) => list.some((m) => m.gear?.split(' ').includes(k))).map((x) => x[1]))];
-  return <main class="workout" style={{ '--c': g.color }}><Head title={g.title} onBack={onBack} />
+  return <main class="workout" style={{ '--c': g.color }}><Head title={g.title} onBack={onBack} t="sport" />
     <p class="sub">{Math.round(seconds(p) / 60)} мин, {fmt(planKcal(p, s.profile?.weight ?? 65))} ккал{p.rounds > 1 ? `, ${p.rounds} круга` : ''}{need.length ? `. Понадобится: ${need.join(', ')}` : ''}</p>
     <ol class="moves">{list.map((m, i) => <li key={i + m.id}><Figure m={m} live={false} /><span><b>{m.name}</b><small>{m.hint}</small></span></li>)}</ol>
     <button type="button" class="btn ghost wide" onClick={() => setN((n + 1) % g.sets.length)}><Icon n="again" />Другой набор<small> {n + 1} из {g.sets.length}</small></button>
@@ -85,7 +85,7 @@ export function Sport({ onOpen }: { onOpen: (id: string) => void }) {
   useEffect(() => { if (!phone || !s.health) return; const d = new Date(); d.setHours(0, 0, 0, 0); Phone.healthRead({ from: +d, to: Date.now() }).then(setH, () => setH(null)); }, [s.health]);
   const [part, setPart] = useState(parts), all = GROUPS.filter((g) => !!g.part === part && (!g.fest || fest)), did = new Set(moves.map((m) => m.set?.split(':')[0]));
   return (
-    <main class="sport"><h1 class="page">Движение</h1>
+    <main class="sport"><Page title="Движение" t="sport" />
       {(moves.length > 0 || h) && <section class="facts">{h && <div><b>{fmt(h.steps)}</b><span>шагов</span></div>}{h && h.kcal > 0 && <div><b>{fmt(h.kcal)}</b><span>ккал по шагомеру</span></div>}<div><b>{fmt(moves.reduce((a, m) => a + m.kcal, 0))}</b><span>ккал на тренировках</span></div><div><b>{fmt(moves.reduce((a, m) => a + m.min, 0))}</b><span>мин</span></div></section>}
       <div class="chips seg">{([[false, 'Всё тело'], [true, 'По частям']] as const).map(([v, l]) => <button type="button" key={l} aria-pressed={part === v} onClick={() => { parts = v; setPart(v); }}>{l}</button>)}</div>
       <section class={part ? 'plans parts' : 'plans'}>{all.map((g) => { const p = planOf(g, setOf(g, dayKey(), days)); return <button type="button" key={g.id} style={{ '--c': g.color }} onClick={() => onOpen(g.id)}><span class="grow"><b>{g.title}</b><small>{g.sub}</small><em>{did.has(g.id) ? 'Сделано' : `${Math.round(seconds(p) / 60)} мин`}</em></span><Figure m={move(g.fest ? 'snow' : p.list[1])} live={false} /></button>; })}</section>

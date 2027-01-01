@@ -66,6 +66,12 @@ onebridge|Мостик на одной ноге|На середине смени
 sideleg|Подъём ноги лёжа|Лёжа на боку. На середине смените сторону|3|2.2|14,79,23,84,50,87,16,90,8,86,34,90,42,82,68,89,88,90,68,87,88,87|14,79,23,84,50,87,16,90,8,86,34,90,42,82,68,89,88,90,66,76,82,64
 back|Отведение ноги назад|Держитесь за стул, корпус не падает|3|2.4|50,16,50,27,50,54,43,40,40,52,57,40,56,52,48,73,48,92,52,73,52,92|46,17,47,28,50,54,41,40,36,51,53,41,50,53,49,73,48,92,60,70,74,82
 skater|Конькобежец|Шаг вбок, нога скользит сзади|6|1.6|30,25,33,36,39,60,26,47,37,54,44,46,57,42,31,75,35,92,51,76,62,88|=
+palm|Ладонь против ладони|Одна рука сгибается, другая мешает. Меняйте руки|3.5|3|50,16,50,27,50,54,41,41,48,48,59,41,52,45,48,73,48,92,52,73,52,92|50,16,50,27,50,54,41,41,48,36,59,40,52,33,48,73,48,92,52,73,52,92
+towel|Полотенце под стопой|Тянете полотенце вверх, нога мешает. Меняйте ноги|3.5|3|50,16,50,27,50,54,41,41,45,54,59,41,55,54,42,64,50,76,54,73,54,92|50,16,50,27,50,54,40,41,44,43,60,41,56,43,41,58,50,68,54,73,54,92
+hook|Замок из пальцев|Сцепите пальцы и тяните локти в стороны|3|4|50,16,50,27,50,54,37,37,48,37,63,37,52,37,48,73,48,92,52,73,52,92|50,16,50,27,50,54,35,35,47,36,65,35,53,36,48,73,48,92,52,73,52,92
+legcurl|Бицепс против ноги|Поднимаете своё бедро руками. Меняйте ноги|3.5|3|36,32,37,43,26,67,42,56,43,70,42,56,43,70,48,68,50,92,50,68,52,92|36,32,37,43,26,67,42,54,44,61,42,54,44,61,48,59,55,80,50,68,52,92|chair
+swim|Пловец|Лёжа на животе, руки вперёд и к бёдрам|3.5|3|20,76,28,80,54,88,18,76,8,76,18,76,8,76,72,88,90,88,72,88,90,88|20,74,28,79,54,88,37,74,48,78,37,74,48,78,72,88,90,87,72,88,90,87
+updown|Планка вверх и вниз|С ладоней на локти и обратно|4.5|3|18,52,26,57,56,68,27,71,26,86,27,71,26,86,74,77,90,87,74,77,90,87|18,60,26,64,56,71,27,80,18,87,27,80,18,87,74,78,90,87,74,78,90,87
 `;
 /** Зеркало: x отражаем, левое и правое меняем местами. */
 const flip = (p: number[]) => [0, 1, 2, 5, 6, 3, 4, 9, 10, 7, 8].flatMap((i) => [100 - p[i * 2], p[i * 2 + 1]]);
@@ -91,7 +97,14 @@ export const GROUPS: Group[] = [
   g('cardio', 'Кардио', 'Сердце и выносливость', '#c8321f', [40, 20, 2], 'jacks punch knees step / skater elbow climb march / knees snow skater punch / step jacks elbow climb', { part: true }),
   g('stretch', 'Растяжка', 'Перед сном', '#6a4bb0', [45, 5, 2], 'side cat fold bridge / neck open child cobra / reach twist fold hug / side child cat hug', { part: true }),
 ];
-export const planOf = (x: Group, i: number): Plan => ({ id: x.id, title: x.title, color: x.color, work: x.work, rest: x.rest, rounds: x.rounds, list: x.sets[i], set: `${x.id}:${i}` });
+/** Чем заменить упражнение с грузом, если груза нет. Берём первое, которого ещё нет в наборе. */
+export const FREE: Record<string, string[]> = { curl: ['palm', 'towel'], hammer: ['towel', 'palm'], curlsit: ['legcurl', 'hook'], curlhold: ['hook', 'palm'], french: ['narrow', 'updown', 'dips'], kick: ['dips', 'updown', 'narrow'], press: ['pike', 'updown'], lateral: ['circles', 'angel'], floor: ['push', 'wide'], row: ['swim', 'super'], rdl: ['bow', 'bridge'] };
+export const heavy = (id: string) => id in FREE;
+export function noGear(list: string[]): string[] {
+  const used = new Set(list.filter((id) => !heavy(id)));
+  return list.map((id) => { if (!heavy(id)) return id; const to = FREE[id].find((x) => !used.has(x)) ?? FREE[id][0]; used.add(to); return to; });
+}
+export const planOf = (x: Group, i: number, gear = true): Plan => ({ id: x.id, title: x.title, color: x.color, work: x.work, rest: x.rest, rounds: x.rounds, list: gear ? x.sets[i] : noGear(x.sets[i]), set: `${x.id}:${i}` });
 /** Какой набор сегодня: меняется каждый день и не повторяет тот, что вы делали в прошлый раз. */
 export function setOf(x: Group, date: string, days: Record<string, { date: string; moves?: { set?: string }[] }>): number {
   const [y, m, d] = date.split('-').map(Number), i = Math.floor(Date.UTC(y, m - 1, d) / 864e5) % x.sets.length;

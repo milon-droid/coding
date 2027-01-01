@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
-import { dayKey, entryMacro, MEAL_KEYS, plural, shiftDay } from '../lib/nutrition';
+import { MEAL_COLOR, dayKey, entryMacro, MEAL_KEYS, plural, shiftDay } from '../lib/nutrition';
 import { shareImage } from '../lib/files';
 import { look, week } from '../lib/care';
 import type { State } from '../lib/store';
 import { isFest } from './fest';
 import { errText, Head, Icon, toast, useStore } from './kit';
-import { MEAL_COLOR } from './Plate';
+
 
 const W = 1080, H = 1350;
 /** Открытка 1080×1350: семь тарелок недели. Калорий и веса на ней нет, её можно показать кому угодно. */

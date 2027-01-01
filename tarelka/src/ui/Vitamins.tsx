@@ -14,7 +14,7 @@ export function Vitamins({ date, onBack }: { date: string; onBack: () => void })
   const rows = NUTRIENTS.map((t, i) => ({ t, v: sum[i], part: sum[i] / t[sex] })), low = rows.filter((r) => !('limit' in r.t) && r.part < 0.7).sort((a, b) => a.part - b.part).slice(0, 3), share = all ? Math.round((known / all) * 100) : 100;
   const m = list.reduce((s, e) => { const x = entryMacro(e); return [s[0] + x.p / n, s[1] + x.f / n, s[2] + x.c / n]; }, [0, 0, 0]);
   return (
-    <main class="vits"><Head title="Витамины и минералы" onBack={onBack} />
+    <main class="vits"><Head title="Витамины и минералы" onBack={onBack} t="vitamins" />
       <div class="seg"><button type="button" aria-pressed={!week} onClick={() => setWeek(false)}>{dayTitle(date)}</button><button type="button" aria-pressed={week} onClick={() => setWeek(true)}>В среднем за неделю</button></div>
       {!list.length ? <section class="empty"><p class="sub">Запишите еду, и здесь появятся витамины.</p></section> : <>
         <p class="pfc"><span>Белки <b>{fmt(m[0])}</b></span><span>Жиры <b>{fmt(m[1])}</b></span><span>Углеводы <b>{fmt(m[2])}</b></span></p>

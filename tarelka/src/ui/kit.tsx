@@ -29,8 +29,14 @@ export const Icon = ({ n, fill }: { n: string; fill?: boolean }) => (
 export const IconBtn = ({ n, label, onClick, fill }: { n: string; label: string; onClick: () => void; fill?: boolean }) => (
   <button type="button" class="icon-btn" aria-label={label} onClick={onClick}><Icon n={n} fill={fill} /></button>
 );
-export const Head = ({ title, onBack, children }: { title: string; onBack: () => void; children?: ComponentChildren }) => (
-  <header class="head"><IconBtn n="back" label="Назад" onClick={onBack} /><h1>{title}</h1>{children}</header>
+/** Куда ведут «i» и шестерёнка: App подставляет переходы, чтобы не тащить их через каждый экран. */
+export type Topic = 'today' | 'cook' | 'sport' | 'progress' | 'add' | 'irbis' | 'vitamins';
+export const go: { help: (t: Topic) => void; settings: () => void } = { help: () => {}, settings: () => {} };
+export const Tools = ({ t }: { t: Topic }) => <><IconBtn n="info" label="Как пользоваться" onClick={() => go.help(t)} /><IconBtn n="gear" label="Настройки" onClick={() => go.settings()} /></>;
+/** Заголовок вкладки: подсказка и настройки под рукой на каждой. */
+export const Page = ({ title, t }: { title: string; t: Topic }) => <header class="page-head"><h1 class="page">{title}</h1><Tools t={t} /></header>;
+export const Head = ({ title, onBack, t, children }: { title: string; onBack: () => void; t?: Topic; children?: ComponentChildren }) => (
+  <header class="head"><IconBtn n="back" label="Назад" onClick={onBack} /><h1>{title}</h1>{children}{t && <Tools t={t} />}</header>
 );
 
 /** Числовое поле: пустое и неверное значение не затирает сохранённое. */

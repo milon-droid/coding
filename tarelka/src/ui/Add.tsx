@@ -119,7 +119,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
   const hide = (title: string) => { const was = settings.hidden; saveSettings({ hidden: { ...was, [title]: Date.now() } }).then(() => toast('Убрано из списка', () => { saveSettings({ hidden: was }); })).catch((x) => toast(errText(x))); };
   const way = (i: string, l: string, on: () => void) => <button type="button" class="way" onClick={on}><Icon n={i} /><b>{l}</b></button>;
   return (
-    <main><Head title={date === dayKey() ? 'Добавить еду' : `Добавить: ${dayTitle(date).toLowerCase()}`} onBack={onBack} />
+    <main><Head title={date === dayKey() ? 'Добавить еду' : `Добавить: ${dayTitle(date).toLowerCase()}`} onBack={onBack} t="add" />
       {failed && <section class="fail" role="alert"><p>{failed.msg}</p>{failed.photo && <button type="button" class="btn ghost" onClick={() => tryOffline(failed.photo!)}>Узнать блюдо без интернета</button>}</section>}
       <section class="ways">
         <button type="button" class="way main" onClick={() => cam.current!.click()}><Icon n="camera" /><b>Сфотографировать</b></button>

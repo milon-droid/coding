@@ -23,7 +23,7 @@ export function Settings({ start, onBack }: { start?: Part; onBack: () => void }
       {part('norm', 'user', 'Моя норма', `${fmt(s.goal.kcal)} ккал в день`, () => <Norm s={s} put={put} />)}
       {part('remind', 'bell', 'Режим и напоминания', `Сон с ${r.bed} до ${r.wake}${on ? `. Напомню: ${on}` : ''}`, () => <Reminders r={r} put={put} />)}
       {part('ai', 'spark', s.provider === 'gemini' || !hasLlm(s) ? 'Бесплатный ИИ' : 'ИИ', hasLlm(s) ? `Подключён ${PROVIDERS[s.provider as keyof typeof PROVIDERS].name}` : 'Точнее узнаёт еду и придумывает рецепты', () => <Ai s={s} put={put} />)}
-      {part('phone', 'widget', 'Виджет и шаги', s.health ? 'Шаги подключены' : 'Экран телефона и Health Connect', () => <OnPhone s={s} put={put} />)}
+      {part('phone', 'widget', 'Виджеты и шаги', s.health ? 'Шаги подключены' : 'Экран телефона и Health Connect', () => <OnPhone s={s} put={put} />)}
       {part('people', 'heart', 'Ещё один человек', people.list.length ? `Сейчас: ${people.list.find((p) => p.id === people.who)?.name ?? 'я'}` : 'Отдельный дневник на этом телефоне', () => <Persons />)}
       {part('data', 'save', 'Мои данные', 'Копия, восстановление, сброс', () => <Data />)}
       <p class="sub pad">Тарелочник {__VERSION__}. Дневник хранится только на этом телефоне.</p>
@@ -91,12 +91,15 @@ function Ai({ s, put }: { s: S; put: Put }) {
         {s.provider === 'openai' && <label class="field" for="url"><span>Адрес сервера</span><input id="url" type="url" defaultValue={s.openaiUrl} onChange={(e) => { const v = e.currentTarget.value.trim(); if (/^https:\/\/\S+$/.test(v)) put({ openaiUrl: v }); else { e.currentTarget.value = s.openaiUrl; toast('Адрес должен начинаться с https://'); } }} /></label>}</div>}</details></>;
 }
 
+const WIDS = [['day', 'Мой день'], ['cub', 'Барсик'], ['plate', 'Тарелка'], ['water', 'Вода'], ['quick', 'Быстрые кнопки']];
 function OnPhone({ s, put }: { s: S; put: Put }) {
   const [hc, setHc] = useState<'ok' | 'update' | 'none'>('none');
   useEffect(() => { if (phone) Phone.healthState().then((x) => setHc(x.state), () => {}); }, []);
-  if (!phone) return <p class="sub">Виджет и шаги работают в приложении для Android.</p>;
+  if (!phone) return <p class="sub">Виджеты и шаги работают в приложении для Android.</p>;
   const steps = async (v: boolean) => { try { if (v && !(await Phone.healthAsk()).granted) return toast('Доступ к шагам не дан'); await put({ health: v }, v ? 'Шаги подключены' : ''); } catch (e) { toast(errText(e)); } };
-  return <><button type="button" class="btn ghost wide" onClick={() => Phone.pin().then((x) => { if (!x.ok) toast('Зажмите пустое место на экране, выберите «Виджеты» и Тарелочник'); }, (e) => toast(errText(e)))}><Icon n="widget" />Добавить виджет на экран</button>
+  const pin = (which: string) => Phone.pin({ which }).then((x) => { if (!x.ok) toast('Зажмите пустое место на экране, выберите «Виджеты» и Тарелочник'); }, (e) => toast(errText(e)));
+  return <><p class="sub">Нажмите на виджет, и он встанет на экран телефона. Размер можно менять.</p>
+    <div class="wids">{WIDS.map(([id, name]) => <button type="button" key={id} class={id} aria-label={`Добавить виджет: ${name}`} onClick={() => pin(id)}><img src={`widgets/${id}.webp`} alt="" loading="lazy" /><b>{name}</b></button>)}</div>
     {hc === 'ok' ? <Toggle on={s.health} label="Шаги, бета" hint="Из Health Connect" onChange={steps} /> : <p class="sub pad">{hc === 'update' ? 'Чтобы видеть шаги, обновите Health Connect в Google Play.' : 'Шаги появятся, если установить Health Connect из Google Play.'}</p>}
     <p class="sub pad">Объём порции камерой (бета) спрятан в записи: нажмите на продукт и выберите «Измерить камерой».</p></>;
 }
@@ -109,7 +112,7 @@ function Persons() {
       {p.id && p.id !== people.who && <button type="button" class="link" onClick={() => (sure === p.id ? go(() => removePerson(p.id)) : setSure(p.id))}>{sure === p.id ? 'Удалить вместе с дневником' : 'Удалить'}</button>}</div>)}</div>
     <label class="field" for="pname"><span>Имя</span><input id="pname" maxLength={20} value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>
     <button type="button" class="btn ghost wide pad" disabled={!name.trim()} onClick={() => go(async () => { await addPerson(name.trim()); setName(''); toast('Добавлено. Нажмите на имя, чтобы открыть дневник'); })}>Добавить</button>
-    <p class="sub pad">У каждого своя норма и записи. Виджет и напоминания идут за открытым дневником. Друзьям с их телефонами это не нужно: у них будет своё приложение.</p></>;
+    <p class="sub pad">У каждого своя норма и записи. Виджеты и напоминания идут за открытым дневником. Друзьям с их телефонами это не нужно: у них будет своё приложение.</p></>;
 }
 
 function Data() {
