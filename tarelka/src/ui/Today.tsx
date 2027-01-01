@@ -2,7 +2,8 @@ import { useState } from 'preact/hooks';
 import { FOODS } from '../data/foods';
 import { tipOf } from '../data/tips';
 import { add, dayKey, entryMacro, isDrink, MEAL_KEYS, MEALS, plural, scale, shiftDay, suggest, ZERO, type Entry, type Food, type Meal } from '../lib/nutrition';
-import { deleteEntry, people, saveDay, saveEntry } from '../lib/store';
+import { isNight } from '../lib/remind';
+import { deleteEntry, people, saveDay, saveEntry, saveSettings } from '../lib/store';
 import { Garland, isFest, Snow } from './fest';
 import { errText, fmt, Icon, IconBtn, toast, useStore } from './kit';
 import { MEAL_COLOR, Plate } from './Plate';
@@ -24,7 +25,7 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
   const sum = list.reduce((s, e) => add(s, entryMacro(e)), ZERO), day = days[date], water = day?.water ?? 0, cup = settings.cup;
   const parts = MEAL_KEYS.map((m): [Meal, number] => [m, list.filter((e) => e.meal === m).reduce((s, e) => s + entryMacro(e).kcal, 0)]);
   const today = date === dayKey(), left = add(goal, scale(sum, -1)), moved = (day?.moves ?? []).reduce((s, m) => s + m.kcal, 0), mins = (day?.moves ?? []).reduce((s, m) => s + m.min, 0);
-  const tips = today && list.length ? suggest(left, FOODS) : [];
+  const tips = today && list.length ? suggest(left, FOODS.filter((f) => !settings.hidden[f.name])) : [];
   const yesterday = list.length ? [] : entries.filter((e) => e.date === shiftDay(date, -1));
   const drink = (ml: number) => saveDay(date, { water: Math.max(0, Math.min(10000, water + ml)) }).catch((e) => toast(errText(e)));
   const cups = Math.round((water / cup) * 10) / 10, need = Math.max(1, Math.round(settings.water / cup));
@@ -32,6 +33,8 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
     const made = yesterday.map((e) => ({ ...e, id: crypto.randomUUID(), date, fav: false, vec: undefined }));
     try { for (const e of made) await saveEntry(e); toast('Вчерашний день скопирован', async () => { for (const e of made) await deleteEntry(e.id); }); } catch (e) { toast(errText(e)); }
   };
+  const drop = async (e: Entry) => { try { await deleteEntry(e.id); toast(`Убрано: ${e.title}`, () => { saveEntry(e).catch((x) => toast(errText(x))); }); } catch (x) { toast(errText(x)); } };
+  const hide = (name: string) => { const was = settings.hidden; saveSettings({ hidden: { ...was, [name]: Date.now() } }).then(() => toast('Больше не предложу', () => { saveSettings({ hidden: was }); })).catch((x) => toast(errText(x))); };
   const take = (f: Food) => onDraft({ entry: newEntry(date, f.name, [{ name: f.name, grams: f.portion, per100: f.per100 }], 'Справочник') });
 
   return (
@@ -42,7 +45,7 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
             {today ? <span class="icon-btn" /> : <IconBtn n="next" label="Следующий день" onClick={() => setDate(shiftDay(date, 1))} />}</div>
           <IconBtn n="gear" label="Настройки" onClick={() => open('settings')} /></div>
         {people.list.length > 0 && <p class="who">{people.list.find((p) => p.id === people.who)?.name ?? 'Я'}</p>}
-        <Plate parts={parts} goal={goal.kcal} fest={fest} />
+        <Plate parts={parts} goal={goal.kcal} fest={fest} night={today && isNight(settings.remind)} />
         <button type="button" class="macros" aria-label="Белки, жиры, углеводы и витамины" onClick={() => open('vitamins')}>{([['Белки', 'p'], ['Жиры', 'f'], ['Углеводы', 'c']] as const).map(([l, k]) => (
           <span key={k}><small>{l}</small><b>{fmt(sum[k])}<small>/{fmt(goal[k])}</small></b><i><u style={{ width: `${Math.min(100, (sum[k] / Math.max(1, goal[k])) * 100)}%` }} /></i></span>))}
           <span class="vit"><Icon n="leaf" /><small>Витамины</small></span></button>
@@ -62,12 +65,12 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
         {yesterday.length > 0 ? <button type="button" class="btn ghost" onClick={repeat}><Icon n="again" />Повторить вчера</button> : <p class="sub">Добавьте первую еду, и на ней появится цвет.</p>}</section>}
       {MEAL_KEYS.map((m) => { const es = list.filter((e) => e.meal === m); return es.length > 0 && (
         <section key={m} class="meal"><h2><i style={{ background: MEAL_COLOR[m] }} />{MEALS[m]}<span>{fmt(es.reduce((s, e) => s + entryMacro(e).kcal, 0))}</span></h2>
-          {es.map((e) => <button type="button" class="entry" key={e.id} onClick={() => onEdit(e)}>
+          {es.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => onEdit(e)}>
             {e.photo ? <img src={e.photo} alt="" /> : <span class="ph" style={{ background: MEAL_COLOR[m] }}>{e.title.slice(0, 1).toUpperCase()}</span>}
-            <span class="grow"><b>{e.title}</b><small>{amount(e)}{e.eaten < 1 ? `, съедено ${Math.round(e.eaten * 100)}%` : ''}</small></span><strong>{fmt(entryMacro(e).kcal)}</strong></button>)}
+            <span class="grow"><b>{e.title}</b><small>{amount(e)}{e.eaten < 1 ? `, съедено ${Math.round(e.eaten * 100)}%` : ''}</small></span><strong>{fmt(entryMacro(e).kcal)}</strong></button><IconBtn n="close" label={`Убрать: ${e.title}`} onClick={() => drop(e)} /></div>)}
         </section>); })}
 
-      {tips.length > 0 && <section><h2>Что съесть ещё</h2><div class="slide">{tips.map((f) => { const x = scale(f.per100, f.portion / 100); return <button type="button" key={f.name} onClick={() => take(f)}><b>{f.name}</b><small>{fmt(x.kcal)} ккал</small></button>; })}</div></section>}
+      {tips.length > 0 && <section><h2>Что съесть ещё</h2><div class="slide">{tips.map((f) => { const x = scale(f.per100, f.portion / 100); return <div key={f.name}><button type="button" onClick={() => take(f)}><b>{f.name}</b><small>{fmt(x.kcal)} ккал</small></button><IconBtn n="close" label={`Не предлагать: ${f.name}`} onClick={() => hide(f.name)} /></div>; })}</div></section>}
       {today && tip && <section class="card tip"><Icon n="lamp" /><p>{tipOf(date)}</p><IconBtn n="close" label="Скрыть совет" onClick={() => { localStorage.setItem('tip', dayKey()); setTip(false); }} /></section>}
     </main>
   );

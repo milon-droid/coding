@@ -84,3 +84,6 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-si
 .times{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.times span{display:flex;align-items:center;background:var(--bg);border-radius:14px;padding-inline-start:10px}.times input{border:0;background:none;color:inherit;font:inherit;min-height:44px;width:auto;padding:0}.times .icon-btn{width:40px;height:44px}
 input[type=time]::-webkit-calendar-picker-indicator{display:none}
 .grid.three input[type=time]{padding-left:10px;padding-right:4px;font-size:16px}
+.row-x{display:flex;align-items:center;border-bottom:1px solid var(--line)}.row-x:last-child{border:0}.row-x .entry{flex:1;min-width:0;border:0}.row-x .icon-btn{margin-right:-12px;color:var(--mut);flex:none}.row-x .icon-btn .ic{width:18px;height:18px}
+.slide>div{flex:0 0 auto;display:flex;align-items:center;background:var(--card);border-radius:18px}.slide>div button{background:none}.slide>div button:first-child{padding-right:0;text-align:left}.slide .icon-btn{padding:0;color:var(--mut)}.slide .icon-btn .ic{width:16px;height:16px}
+@media(prefers-reduced-motion:no-preference){.zzz text{animation:zzz 3s ease-in-out infinite}.zzz text:last-child{animation-delay:.6s}}@keyframes zzz{0%,100%{opacity:.25}50%{opacity:1}}.zzz text{font-weight:700}

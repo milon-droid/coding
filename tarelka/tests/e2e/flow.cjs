@@ -38,11 +38,11 @@ const MEAL = { is_food: true, title: 'Плов с салатом', comment: 'Т�
   await p.setInputFiles('#cam', photo); await p.getByText('Проверьте').waitFor(); await shot('05-review');
   await p.locator('.big', { hasText: '662 ккал' }).waitFor();
   const q = sent[0].body; assert.equal(q.model, 'claude-opus-5-6'); assert.equal(q.messages[0].content[0].source.media_type, 'image/jpeg'); assert(Object.values(sent[0].headers).some((v) => v.includes('sk-test')));
-  await btn(/Плов с бараниной/).click(); await p.fill('#g0', '200'); await p.locator('#g0').blur(); await p.locator('.big', { hasText: '434 ккал' }).waitFor(); await shot('06-edit');
+  await btn(/^(?!Убрать|Не пред).*Плов с бараниной/).click(); await p.fill('#g0', '200'); await p.locator('#g0').blur(); await p.locator('.big', { hasText: '434 ккал' }).waitFor(); await shot('06-edit');
   await p.setInputFiles('#after', photo); await p.getByText('Съедено примерно 72%').waitFor(); assert.equal(sent.at(-1).body.messages[0].content.filter((x) => x.type === 'image').length, 2);
   await btn('Всё', { exact: true }).click(); await btn('Обед', { exact: true }).click(); await btn('Записать в дневник').click(); await p.getByText('Плов с салатом').waitFor();
   // Справочник
-  await btn('Добавить', { exact: true }).click(); await btn('Найти', { exact: true }).click(); await p.fill('#q', 'сырн'); await shot('07-search'); await btn(/Сырники/).first().click();
+  await btn('Добавить', { exact: true }).click(); await btn('Найти', { exact: true }).click(); await p.fill('#q', 'сырн'); await shot('07-search'); await btn(/^(?!Убрать|Не пред).*Сырники/).first().click();
   await btn('Завтрак', { exact: true }).click(); await btn('В избранное').click(); await btn('Записать в дневник').click();
   // Штрихкод вручную
   await btn('Добавить', { exact: true }).click(); await btn('Штрихкод').click(); await p.locator('video').waitFor(); await p.fill('#code', '4006381333932'); await p.getByText('Проверьте цифры').waitFor();
@@ -58,7 +58,7 @@ const MEAL = { is_food: true, title: 'Плов с салатом', comment: 'Т�
   // Перезапуск: всё на месте
   await p.reload(); await p.getByText('Плов с салатом').waitFor(); assert.match(await p.locator('.water b').innerText(), /^3 из/);
   // Удаление и отмена
-  await btn(/Плов с салатом/).click(); await btn('Удалить запись').click(); await p.getByText('Запись удалена').waitFor(); await btn('Вернуть').click(); await btn(/Плов с салатом/).waitFor();
+  await btn(/^(?!Убрать|Не пред).*Плов с салатом/).click(); await btn('Удалить запись').click(); await p.getByText('Запись удалена').waitFor(); await btn('Вернуть').click(); await btn(/^(?!Убрать|Не пред).*Плов с салатом/).waitFor();
   await btn('Прогресс').click(); await p.fill('#w', '64,8'); await p.locator('#w').blur(); await p.getByText('Вес записан').waitFor();
   // Наполняем прошлые дни для графиков
   await p.evaluate(async () => { const db = await new Promise((r) => { const o = indexedDB.open('tarelka'); o.onsuccess = () => r(o.result); }); const tx = db.transaction(['entries', 'days'], 'readwrite');

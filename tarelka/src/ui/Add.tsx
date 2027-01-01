@@ -7,10 +7,10 @@ import { readPhoto, thumb } from '../lib/files';
 import { classify, type Look } from '../lib/offline';
 import { SURE } from '../lib/packs';
 import { dayKey, shiftDay, type Entry, type Food } from '../lib/nutrition';
-import { deleteEntry, saveEntry } from '../lib/store';
+import { deleteEntry, saveEntry, saveSettings } from '../lib/store';
 import { Find } from './Find';
 import { FoodSearch } from './FoodSearch';
-import { errText, fmt, Head, Icon, toast, useBack, useStore } from './kit';
+import { errText, fmt, Head, Icon, IconBtn, toast, useBack, useStore } from './kit';
 import { dishItem, foodItem, newEntry, type Draft } from './Review';
 import { Say } from './Say';
 import { Scanner } from './Scanner';
@@ -112,7 +112,9 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
   if (view === 'search') return <FoodSearch title="Поиск еды" onBack={() => setView('menu')} onPick={(f) => onDraft({ entry: newEntry(date, f.name, [foodItem(f)], 'Справочник') })} />;
 
   // Избранное, затем недавнее без повторов.
-  const seen = new Set<string>(), quick = [...entries].sort((a, b) => Number(!!b.fav) - Number(!!a.fav) || b.time - a.time).filter((e) => !seen.has(e.title) && seen.add(e.title)).slice(0, start === 'again' ? 24 : 8);
+  const seen = new Set<string>(), quick = entries.filter((e) => e.time > (settings.hidden[e.title] ?? 0)).sort((a, b) => Number(!!b.fav) - Number(!!a.fav) || b.time - a.time).filter((e) => !seen.has(e.title) && seen.add(e.title)).slice(0, start === 'again' ? 24 : 8);
+  // Убранное вернётся, если съесть это снова.
+  const hide = (title: string) => { const was = settings.hidden; saveSettings({ hidden: { ...was, [title]: Date.now() } }).then(() => toast('Убрано из списка', () => { saveSettings({ hidden: was }); })).catch((x) => toast(errText(x))); };
   const way = (i: string, l: string, on: () => void) => <button type="button" class="way" onClick={on}><Icon n={i} /><b>{l}</b></button>;
   return (
     <main><Head title={date === dayKey() ? 'Добавить еду' : `Добавить: ${dayTitle(date).toLowerCase()}`} onBack={onBack} />
@@ -122,7 +124,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
         {way('image', 'Галерея', () => gal.current!.click())}{way('barcode', 'Штрихкод', () => setView('scan'))}{way('search', 'Найти', () => setView('search'))}
         {way('mic', 'Голос', () => setView('say'))}{way('cup', 'Напиток', onDrinks)}{llm ? way('label', 'Этикетка', () => lab.current!.click()) : way('plus', 'Свой продукт', () => setView('search'))}
       </section>
-      {quick.length > 0 && <section ref={recent}><h2>Ещё раз</h2><div class="list">{quick.map((e) => <button type="button" class="entry" key={e.id} onClick={() => again(e)}>{e.photo ? <img src={e.photo} alt="" /> : <span class="ph">{e.title.slice(0, 1).toUpperCase()}</span>}<span class="grow"><b>{e.title}</b>{e.fav && <small>Избранное</small>}</span><strong>{fmt(e.items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0))}</strong></button>)}</div></section>}
+      {quick.length > 0 && <section ref={recent}><h2>Ещё раз</h2><div class="list">{quick.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => again(e)}>{e.photo ? <img src={e.photo} alt="" /> : <span class="ph">{e.title.slice(0, 1).toUpperCase()}</span>}<span class="grow"><b>{e.title}</b>{e.fav && <small>Избранное</small>}</span><strong>{fmt(e.items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0))}</strong></button><IconBtn n="close" label={`Убрать из списка: ${e.title}`} onClick={() => hide(e.title)} /></div>)}</div></section>}
       {input(cam, 'cam', 'meal', true)}{input(gal, 'gal', 'meal', false)}{input(lab, 'lab', 'label', true)}
     </main>
   );

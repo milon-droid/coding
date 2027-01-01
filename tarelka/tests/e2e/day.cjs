@@ -19,7 +19,12 @@ const [url, out] = process.argv.slice(2);
   // Днём предупреждения нет, ночью есть
   await say('два банана'); assert.equal(await p.locator('.night').count(), 0); await btn('Записать в дневник').click(); await p.getByText('Банан').first().waitFor();
   await p.clock.setSystemTime(new Date('2027-01-04T22:00:00Z')); await p.reload(); await p.getByText('Тарелка пустая').waitFor(); await say('два банана'); await p.locator('.night').waitFor(); await shot('d8-night'); await btn('Записать в дневник').click(); await p.getByText('Банан').first().waitFor();
+  await p.locator('.zzz').waitFor(); await shot('e3-sleep');
   await btn('Движение').click(); await btn('По частям').click(); await btn(/Пресс/).click(); assert.notEqual(await names(), one); await btn('Назад').click(); await btn('Дневник').click();
+  // Убрать одну еду: из дневника (с возвратом), из «Ещё раз» и из подсказок
+  await btn('Убрать: Банан').click(); await p.getByText('Тарелка пустая').waitFor(); await btn('Вернуть').click(); await btn('Убрать: Банан').waitFor(); await shot('e1-list', true);
+  const sug = await p.locator('.slide b').first().innerText(); await btn('Не предлагать: ' + sug).click(); await p.locator('.slide b', { hasText: sug }).waitFor({ state: 'detached' });
+  await btn('Добавить', { exact: true }).click(); await shot('e2-again'); await btn('Убрать из списка: Банан').click(); await btn('Убрать из списка: Банан').waitFor({ state: 'detached' }); await btn('Назад').click(); await btn('Убрать: Банан').waitFor();
   // Сброс: сегодня, отмена, всё
   const data = async () => { await btn('Настройки').click(); await btn(/Мои данные/).click(); };
   await data(); await btn('Стереть сегодня').click(); await shot('d9-reset'); await btn('Точно стереть сегодня?').click(); await btn('Вернуть').click(); await btn('Назад').click(); await p.getByText('Банан').first().waitFor();

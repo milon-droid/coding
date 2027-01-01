@@ -41,7 +41,7 @@ let step = 'установка';
     step = 'ярлык'; sh('input keyevent 3'); await sleep(1500); sh(`am start -n ${PKG}/.MainActivity --es go move`); await p.getByRole('heading', { name: 'Движение' }).waitFor(); shot('15-sport');
     step = 'тренировка'; await btn(/Тихая/).click(); await btn('Начать', { exact: true }).click(); await sleep(7000); await p.getByRole('timer').waitFor(); shot('16-player'); await btn('Закончить тренировку').click(); await btn('Закончить', { exact: true }).click(); await btn('Дневник').click();
     step = 'голос'; await btn('Голос').click(); await sleep(4000); shot('17-voice'); if (!top().includes(`${PKG}/.Main`) && !top().includes(`${PKG}/app.tarelka.diary.Main`)) { sh('input keyevent 4'); await sleep(2000); } await p.fill('#desc', 'на обед бешбармак и бокал чая с молоком'); await btn('Посчитать').click(); await p.waitForSelector('#title');
-    step = 'измерение камерой'; sh(`pm grant ${PKG} android.permission.CAMERA`); await btn(/Бешбармак/).first().click(); await btn(/Измерить камерой/).click(); await sleep(5000); const ar = top(); shot('18-ar'); for (let i = 0; i < 3 && !/MainActivity/.test(top()); i++) { sh('input keyevent 4'); await sleep(2000); } assert(/MainActivity/.test(top()), 'после измерения: ' + top());
+    step = 'измерение камерой'; sh(`pm grant ${PKG} android.permission.CAMERA`); await btn(/^(?!Убрать|Не пред).*Бешбармак/).first().click(); await btn(/Измерить камерой/).click(); await sleep(5000); const ar = top(); shot('18-ar'); for (let i = 0; i < 3 && !/MainActivity/.test(top()); i++) { sh('input keyevent 4'); await sleep(2000); } assert(/MainActivity/.test(top()), 'после измерения: ' + top());
     await btn('Записать в дневник').click(); await p.getByText(/Бешбармак/).first().waitFor();
     assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()), 'падение');
     note(`телефонные функции: напоминаний ${alarms}; ${drunk}; шаги: ${hc}; измерение: ${ar.slice(-90)}`);
@@ -76,7 +76,7 @@ let step = 'установка';
   const t = Date.now(); await p.setInputFiles('#gal', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
   if (old) { // Старый WebView: понятная подсказка, а дневник через справочник работает.
     await p.getByText(/Android System WebView/).waitFor(); shot('02-old');
-    await btn('Найти', { exact: true }).click(); await p.fill('#q', 'сырн'); await btn(/Сырники/).first().click(); await btn('Записать в дневник').click(); await p.getByText('Сырники').first().waitFor(); shot('03-day');
+    await btn('Найти', { exact: true }).click(); await p.fill('#q', 'сырн'); await btn(/^(?!Убрать|Не пред).*Сырники/).first().click(); await btn('Записать в дневник').click(); await p.getByText('Сырники').first().waitFor(); shot('03-day');
     await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); p = await start(); await p.getByText('Сырники').first().waitFor(); await native();
     assert.deepEqual(errs, []); note(`OK (старый WebView) ${wv}`); await dev.close(); return;
   }
