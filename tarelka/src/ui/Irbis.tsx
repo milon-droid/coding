@@ -4,7 +4,7 @@ import { frames, N } from '../lib/rig';
 import { FRAG, SF, SV, VERT } from '../lib/toy';
 import { Room } from './Room';
 import { dayKey, plural } from '../lib/nutrition';
-import { care, cups, joys, look, need, norm, week, type Care } from '../lib/care';
+import { cups, joys, look, need, norm, week, type Care } from '../lib/care';
 import { asleep, clock } from '../lib/remind';
 import { saveDay } from '../lib/store';
 import { burst, isFest, Snow } from './fest';
@@ -43,10 +43,4 @@ export function Irbis({ onBack, onMove }: { onBack: () => void; onMove: () => vo
         {row('run', c.seed ? null : c.min > 0, 'Движение', c.min ? `${fmt(c.min)} мин` : 'Упражнений не было, он засиделся', now && !c.min ? ['Размяться', onMove] : undefined)}
       </ul></section>
     {n > 0 && <p class="sub pad">За месяц {n} {plural(n, 'отличный день', 'отличных дня', 'отличных дней')}.</p>}</main>;
-}
-
-/** Строка на главном экране: как там Барсик. */
-export function IrbisCard({ onOpen }: { onOpen: () => void }) {
-  const s = useStore(), t = dayKey(), c = care(s, t, t), night = asleep(clock(new Date()), s.settings.remind);
-  return <button type="button" class="card line cubby" onClick={onOpen}><i><img src={pic(look(c, night), isFest(s.settings))} alt="" /></i><span class="grow"><b>Барсик</b><small>{need(c, s.settings.cup, s.settings.water, night)}</small></span><Icon n="next" /></button>;
 }

@@ -11,7 +11,7 @@ import { newEntry, type Draft } from './Review';
 import type { Start } from './Add';
 import { useAutoAnimate } from '@formkit/auto-animate/preact';
 import { Pic } from './Dish';
-import { IrbisCard } from './Irbis';
+import { Pal } from './Pal';
 
 export function dayTitle(date: string) {
   const t = dayKey();
@@ -49,7 +49,7 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
             {today ? <span class="icon-btn" /> : <IconBtn n="next" label="Следующий день" onClick={() => setDate(shiftDay(date, 1))} />}</div>
           <IconBtn n="gear" label="Настройки" onClick={() => open('settings')} /></div>
         {people.list.length > 0 && <p class="who">{people.list.find((p) => p.id === people.who)?.name ?? 'Я'}</p>}
-        <Plate parts={parts} goal={goal.kcal} fest={fest} night={today && isNight(settings.remind)} />
+        <div class={today ? 'table with' : 'table'}><Plate parts={parts} goal={goal.kcal} fest={fest} night={today && isNight(settings.remind)} />{today && <Pal onOpen={() => open('irbis')} />}</div>
         <button type="button" class="macros" aria-label="Белки, жиры, углеводы и витамины" onClick={() => open('vitamins')}>{([['Белки', 'p'], ['Жиры', 'f'], ['Углеводы', 'c']] as const).map(([l, k]) => (
           <span key={k}><small>{l}</small><b>{fmt(sum[k])}<small>/{fmt(goal[k])}</small></b><i><u style={{ width: `${Math.min(100, (sum[k] / Math.max(1, goal[k])) * 100)}%` }} /></i></span>))}
           <span class="vit"><Icon n="leaf" /><small>Витамины</small></span></button>
@@ -62,8 +62,6 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
           <b>{cups.toLocaleString('ru-RU')}<small> из {need}</small></b><span>{plural(need, 'бокал', 'бокала', 'бокалов')} воды</span>
           <div><button type="button" aria-label="Убрать бокал воды" disabled={!water} onClick={() => drink(-cup)}><Icon n="minus" /></button><button type="button" class="main" aria-label="Выпить бокал воды" onClick={() => drink(cup)}><Icon n="plus" /></button></div></div>
         <button type="button" class="card moved" onClick={() => open('sport')}><Icon n="run" /><b>{fmt(moved)}<small> ккал</small></b><span>{mins ? `${fmt(mins)} мин движения` : 'Размяться 5 минут'}</span></button></section>
-
-      {today && <IrbisCard onOpen={() => open('irbis')} />}
 
       {!settings.profile && <button type="button" class="card line" onClick={() => open('settings')}><Icon n="user" /><span class="grow"><b>Посчитать вашу норму</b><small>Сейчас стоит 2 000 ккал</small></span><Icon n="next" /></button>}
 
