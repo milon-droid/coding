@@ -141,3 +141,4 @@ main{animation:in .2s ease-out}@keyframes in{from{opacity:0}}
 .player .round{width:60px;height:60px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgb(0 0 0/.24);color:#fff}.player .round .ic{width:28px;height:28px}.player .row{gap:20px}
 .player .round.on{background:#fff;color:#14616a}
 .step+.pieces{margin-top:10px;gap:6px;flex-wrap:nowrap}.step+.pieces button{flex:1 1 0;min-width:0;padding-inline:0;text-align:center;justify-content:center;font-size:18px}.edit .step{margin-top:4px}.ways{margin-bottom:8px}
+.pal img{transform-origin:50% 88%;animation:breath 3.4s ease-in-out infinite}@keyframes breath{50%{transform:scale(1.01,1.03)}}@media(prefers-reduced-motion:reduce){.pal img{animation:none}}

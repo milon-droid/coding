@@ -41,7 +41,7 @@ setInterval(async () => {
     const [a, b, c, d] = n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); sh(`input tap ${(a + c) / 2} ${(b + d) / 2}`); return true; };
   /** В самом конце: случайные касания всего подряд. */
   const wild = () => {
-    step = 'обезьяна'; adb('logcat', '-c'); const out = sh(`monkey -p ${PKG} --pct-syskeys 0 --pct-appswitch 3 --throttle 70 -s 23 900 2>&1 || true`); assert(!/CRASH|NOT RESPONDING|ANR in/.test(out), 'обезьяна уронила: ' + out.slice(0, 600)); assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()), 'падение от случайных нажатий'); note('900 случайных действий: без падений');
+    step = 'обезьяна'; adb('logcat', '-c'); const out = sh(`monkey -p ${PKG} --pct-syskeys 0 --pct-appswitch 3 --throttle 70 -s 23 900 2>&1 || true`); assert(!/CRASH|NOT RESPONDING|ANR in/.test(out), 'обезьяна уронила: ' + out.split('\n').filter((l) => /Reason|CRASH|RESPONDING|ANR|TOTAL|Load:|tarelka|webview/i.test(l)).slice(0, 14).join(' | ').slice(0, 1200)); assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()), 'падение от случайных нажатий'); note('900 случайных действий: без падений');
   };
   /** Виджет, напоминания, шаги, голос и измерение: то, что работает только в приложении. */
   const native = async () => {
