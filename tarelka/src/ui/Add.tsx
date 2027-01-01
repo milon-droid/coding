@@ -4,10 +4,11 @@ import { understand } from '../lib/say';
 import { analyze, hasAi, hasLlm, PROVIDERS, type Photo } from '../lib/ai';
 import { lookup } from '../lib/barcode';
 import { readPhoto, thumb } from '../lib/files';
-import { classify, type Look } from '../lib/offline';
+import { classify, type Look, warm } from '../lib/offline';
 import { SURE } from '../lib/packs';
 import { dayKey, shiftDay, type Entry, type Food } from '../lib/nutrition';
 import { deleteEntry, saveEntry, saveSettings } from '../lib/store';
+import { Pic } from './Dish';
 import { Find } from './Find';
 import { FoodSearch } from './FoodSearch';
 import { errText, fmt, Head, Icon, IconBtn, toast, useBack, useStore } from './kit';
@@ -19,7 +20,7 @@ import { dayTitle } from './Today';
 type View = 'menu' | 'scan' | 'search' | 'say' | 'find';
 export type Start = 'cam' | 'say' | 'again';
 
-export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: string; start?: Start; onDrinks: () => void; onBack: () => void; onDraft: (d: Draft) => void; onDone: () => void }) {
+export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }: { date: string; start?: Start; onDrinks: () => void; onTable: () => void; onBack: () => void; onDraft: (d: Draft) => void; onDone: () => void }) {
   const { settings, entries, products } = useStore();
   const [view, setView] = useState<View>(start === 'say' ? 'say' : 'menu'), [busy, setBusy] = useState<{ t: string; src?: string } | null>(null);
   const [failed, setFailed] = useState<{ msg: string; photo?: Photo } | null>(null);
@@ -31,6 +32,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
   useBack(view !== 'menu', () => setView('menu')); // сначала в это меню, а не сразу в дневник
   useBack(!!busy, () => { run.current++; setBusy(null); });
   const recent = useRef<HTMLElement>(null);
+  useEffect(() => { const id = setTimeout(() => warm(), 300); return () => clearTimeout(id); }, []); // модель просыпается, пока человек снимает
   useEffect(() => { if (start === 'cam') cam.current?.click(); if (start === 'again') recent.current?.scrollIntoView(); }, []);
 
   /** Товар в упаковке: либо узнали точно, либо честно говорим, что его нет, и ищем в интернете. */
@@ -123,8 +125,9 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
         <button type="button" class="way main" onClick={() => cam.current!.click()}><Icon n="camera" /><b>Сфотографировать</b></button>
         {way('image', 'Галерея', () => gal.current!.click())}{way('barcode', 'Штрихкод', () => setView('scan'))}{way('search', 'Найти', () => setView('search'))}
         {way('mic', 'Голос', () => setView('say'))}{way('cup', 'Напиток', onDrinks)}{llm ? way('label', 'Этикетка', () => lab.current!.click()) : way('plus', 'Свой продукт', () => setView('search'))}
+        <button type="button" class="way long" onClick={onTable}><Icon n="table" /><b>Дастархан: общий стол</b></button>
       </section>
-      {quick.length > 0 && <section ref={recent}><h2>Ещё раз</h2><div class="list">{quick.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => again(e)}>{e.photo ? <img src={e.photo} alt="" /> : <span class="ph">{e.title.slice(0, 1).toUpperCase()}</span>}<span class="grow"><b>{e.title}</b>{e.fav && <small>Избранное</small>}</span><strong>{fmt(e.items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0))}</strong></button><IconBtn n="close" label={`Убрать из списка: ${e.title}`} onClick={() => hide(e.title)} /></div>)}</div></section>}
+      {quick.length > 0 && <section ref={recent}><h2>Ещё раз</h2><div class="list">{quick.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => again(e)}><Pic name={e.title} src={e.photo} /><span class="grow"><b>{e.title}</b>{e.fav && <small>Избранное</small>}</span><strong>{fmt(e.items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0))}</strong></button><IconBtn n="close" label={`Убрать из списка: ${e.title}`} onClick={() => hide(e.title)} /></div>)}</div></section>}
       {input(cam, 'cam', 'meal', true)}{input(gal, 'gal', 'meal', false)}{input(lab, 'lab', 'label', true)}
     </main>
   );

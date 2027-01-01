@@ -23,6 +23,17 @@ export async function readPhoto(file: Blob, max = 1280): Promise<Photo> {
 export const toPhoto = (dataUrl: string): Photo => ({ dataUrl, base64: dataUrl.slice(dataUrl.indexOf(',') + 1) });
 export const thumb = (dataUrl: string) => draw(dataUrl, 640, 0.72);
 
+export async function shareImage(name: string, dataUrl: string) {
+  const data = dataUrl.slice(dataUrl.indexOf(',') + 1);
+  if (Capacitor.isNativePlatform()) {
+    const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
+    const { uri } = await Filesystem.writeFile({ path: name, data, directory: Directory.Cache });
+    try { await Share.share({ title: 'Моя неделя', files: [uri] }); } catch (e) { if (!/cancel/i.test(String((e as Error)?.message))) throw e; }
+    return;
+  }
+  const a = document.createElement('a'); a.href = dataUrl; a.download = name; a.click();
+}
+
 export async function shareFile(name: string, text: string, type: string) {
   if (Capacitor.isNativePlatform()) {
     const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);

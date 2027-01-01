@@ -74,8 +74,11 @@ let step = 'установка';
 
   step = 'офлайн-модель'; await btn('Добавить', { exact: true }).click();
   const t = Date.now(); await p.setInputFiles('#gal', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
-  if (old) { // Старый WebView: понятная подсказка, а дневник через справочник работает.
-    await p.getByText(/Android System WebView/).waitFor(); shot('02-old');
+  // Модели считает родной движок: если он не завёлся, приложение молча перейдёт на страницу, поэтому спрашиваем его прямо.
+  const eyes = await p.evaluate(async () => { const t = Date.now(); try { await window.Capacitor.Plugins.Eyes.warm(); return 'готов, ждали ' + (Date.now() - t) + ' мс'; } catch (e) { return 'ОШИБКА ' + (e.message || e); } }); note('родной движок: ' + eyes); assert(!/ОШИБКА/.test(eyes), eyes);
+  if (old) { // Старый WebView сам считать не умеет, но с родным движком фото узнаётся и на нём.
+    await p.waitForSelector('#title', { timeout: 120000 }); const seen = await p.inputValue('#title'); note(`старый WebView, фото: ${seen}, ${Date.now() - t} мс`); assert(/Пицца/.test(seen), seen); shot('02-old');
+    await btn('Записать в дневник').click(); await p.getByText('Пицца').first().waitFor(); await btn('Добавить', { exact: true }).click();
     await btn('Найти', { exact: true }).click(); await p.fill('#q', 'сырн'); await btn(/^(?!Убрать|Не пред).*Сырники/).first().click(); await btn('Записать в дневник').click(); await p.getByText('Сырники').first().waitFor(); shot('03-day');
     await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); p = await start(); await p.getByText('Сырники').first().waitFor(); await native();
     assert.deepEqual(errs, []); note(`OK (старый WebView) ${wv}`); await dev.close(); return;

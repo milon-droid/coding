@@ -14,8 +14,8 @@ android {
         applicationId "app.tarelka.diary"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "2.1"
+        versionCode 6
+        versionName "2.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -49,6 +49,8 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation "androidx.health.connect:connect-client:1.1.0"
+    implementation "com.google.ai.edge.litert:litert:1.4.2"
+    implementation "com.microsoft.onnxruntime:onnxruntime-android:1.32.0"
     implementation "com.google.ar:core:1.58.0"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
     testImplementation "junit:junit:$junitVersion"

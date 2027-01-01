@@ -1,3 +1,4 @@
+import { bytes, Eyes, onPhone, rgb } from './eyes';
 import type { InferenceSession } from 'onnxruntime-web';
 
 // PP-OCRv5 mobile (PaddleOCR, Apache 2.0): поиск строк и чтение кириллицы и латиницы прямо на телефоне.
@@ -5,15 +6,30 @@ export interface Line { text: string; score: number; size: number }
 interface Box { cx: number; cy: number; w: number; h: number; a: number }
 type P = [number, number];
 
-let ready: Promise<{ ort: typeof import('onnxruntime-web'); det: InferenceSession; rec: InferenceSession; chars: string[] }> | undefined;
-function load() {
+let ready: Promise<{ ort: typeof import('onnxruntime-web'); det: InferenceSession; rec: InferenceSession }> | undefined;
+export function load() {
   return (ready ??= (async () => {
     const ort = (await import('onnxruntime-web/wasm')) as unknown as typeof import('onnxruntime-web'), url = (p: string) => new URL(p, document.baseURI).href;
     ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = url('ort/'); ort.env.logLevel = 'error';
     const open = async (p: string) => ort.InferenceSession.create(new Uint8Array(await (await fetch(url(p))).arrayBuffer()), { executionProviders: ['wasm'], logSeverityLevel: 3 });
-    const chars = ['', ...(await (await fetch(url('ocr/chars.txt'))).text()).split('\n'), ' '];
-    return { ort, det: await open('ocr/det.onnx'), rec: await open('ocr/rec.onnx'), chars };
+    return { ort, det: await open('ocr/det.onnx'), rec: await open('ocr/rec.onnx') };
   })().catch((e) => { ready = undefined; throw e; }));
+}
+
+let abc: Promise<string[]> | undefined;
+const letters = () => (abc ??= fetch(new URL('ocr/chars.txt', document.baseURI).href).then((r) => r.text()).then((t) => ['', ...t.split('\n'), ' ']).catch((e) => { abc = undefined; throw e; }));
+
+/** Карта строк и чтение одной строки: сначала родной движок, иначе на странице. */
+async function find(cv: HTMLCanvasElement): Promise<Float32Array> {
+  const own = await onPhone(async () => Float32Array.from(bytes((await Eyes.find({ px: rgb(cv), w: cv.width, h: cv.height })).map), (x) => x / 255)); if (own) return own;
+  const { ort, det } = await load();
+  return (await det.run({ [det.inputNames[0]]: new ort.Tensor('float32', planes(cv, [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]), [1, 3, cv.height, cv.width]) }))[det.outputNames[0]].data as Float32Array;
+}
+async function spell(c: HTMLCanvasElement): Promise<{ id: number[]; p: number[] }> {
+  const own = await onPhone(() => Eyes.read({ px: rgb(c), w: c.width })); if (own) return own;
+  const { ort, rec } = await load(), r = (await rec.run({ [rec.inputNames[0]]: new ort.Tensor('float32', planes(c, [0.5, 0.5, 0.5], [0.5, 0.5, 0.5]), [1, 3, 48, c.width]) }))[rec.outputNames[0]], d = r.data as Float32Array, n = r.dims[2], id: number[] = [], p: number[] = [];
+  for (let t = 0; t < r.dims[1]; t++) { let m = 0; for (let i = 1; i < n; i++) if (d[t * n + i] > d[t * n + m]) m = i; id.push(m); p.push(d[t * n + m]); }
+  return { id, p };
 }
 
 const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -65,18 +81,17 @@ export function boxes(map: Float32Array, w: number, h: number): Box[] {
 }
 
 export async function readText(src: HTMLImageElement | HTMLCanvasElement, limit = 18): Promise<Line[]> {
-  const { ort, det, rec, chars } = await load();
+  const chars = await letters();
   const W = src instanceof HTMLImageElement ? src.naturalWidth : src.width, H = src instanceof HTMLImageElement ? src.naturalHeight : src.height;
   const k = 736 / Math.max(W, H), w = Math.max(32, Math.round((W * k) / 32) * 32), h = Math.max(32, Math.round((H * k) / 32) * 32), cv = canvas(w, h);
   const g = cv.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h);
-  const out = await det.run({ [det.inputNames[0]]: new ort.Tensor('float32', planes(cv, [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]), [1, 3, h, w]) });
-  const found = boxes(out[det.outputNames[0]].data as Float32Array, w, h).slice(0, limit), lines: Line[] = [], sx = W / w, sy = H / h;
+  const found = boxes(await find(cv), w, h).slice(0, limit), lines: Line[] = [], sx = W / w, sy = H / h;
   const read = async (b: Box, turn: number) => {
     const [bw, bh] = turn % 180 ? [b.h, b.w] : [b.w, b.h], tw = Math.min(960, Math.max(48, Math.round((bw / bh) * 48))), c = canvas(tw, 48), q = c.getContext('2d', { willReadFrequently: true })!;
     q.imageSmoothingQuality = 'high'; q.translate(tw / 2, 24); q.scale(tw / bw, 48 / bh); q.rotate(-b.a - (turn * Math.PI) / 180); q.translate(-b.cx, -b.cy); q.scale(1 / sx, 1 / sy); q.drawImage(src, 0, 0);
-    const r = (await rec.run({ [rec.inputNames[0]]: new ort.Tensor('float32', planes(c, [0.5, 0.5, 0.5], [0.5, 0.5, 0.5]), [1, 3, 48, tw]) }))[rec.outputNames[0]], d = r.data as Float32Array, n = r.dims[2];
+    const { id, p } = await spell(c);
     let text = '', score = 0, cnt = 0, prev = 0;
-    for (let t = 0; t < r.dims[1]; t++) { let m = 0; for (let i = 1; i < n; i++) if (d[t * n + i] > d[t * n + m]) m = i; if (m && m !== prev) { text += chars[m]; score += d[t * n + m]; cnt++; } prev = m; }
+    id.forEach((m, t) => { if (m && m !== prev) { text += chars[m]; score += p[t]; cnt++; } prev = m; });
     return { text: text.trim(), score: cnt ? score / cnt : 0, size: Math.min(bw, bh) / Math.max(w, h) };
   };
   for (const b of found) {

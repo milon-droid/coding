@@ -60,7 +60,10 @@ cd android && ./gradlew assembleRelease
 | --- | --- |
 | Open Food Facts | Данные и `public/goods/goods.tsv` — ODbL, нужна ссылка на источник; фото упаковок CC BY-SA, в приложение не входят |
 | PP-OCRv5 (PaddleOCR) | Apache 2.0 |
-| ONNX Runtime | MIT |
+| ONNX Runtime (на странице и родной для Android) | MIT |
+| [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), иконки еды; часть нарисована здесь: `tools/food-icons.mjs` | MIT |
+| AutoAnimate | MIT |
+| Барсик, фоны и шапка | Свои, отрисованы в Blender: `ml/irbis`, сборка `tools/irbis.py` |
 | SigLIP 2 (Google), LiteRT, Claude SDK | Apache 2.0 |
 | [Central Asian Food Scenes Dataset](https://huggingface.co/datasets/issai/Central_Asian_Food_Scenes_Dataset), ISSAI | CC BY 4.0 |
 | [Central Asian Food Dataset](https://huggingface.co/datasets/issai/Central_Asian_Food_Dataset), ISSAI | На сайте института CC BY 4.0, на Hugging Face CC BY-NC 4.0; считаем некоммерческой |

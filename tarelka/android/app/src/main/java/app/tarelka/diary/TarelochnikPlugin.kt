@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
 import android.view.WindowManager
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
@@ -24,6 +25,7 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 import java.time.Instant
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,7 +47,7 @@ class TarelochnikPlugin : Plugin() {
         }
     }
 
-    override fun handleOnDestroy() { if (front === this) front = null; scope.cancel() }
+    override fun handleOnDestroy() { if (front === this) front = null; tts?.shutdown(); tts = null; scope.cancel() }
 
     // Страница не всегда узнаёт, что приложение снова на экране, поэтому сообщаем ей сами.
     override fun handleOnResume() { front = this; notifyListeners("wake", JSObject()) }
@@ -104,6 +106,45 @@ class TarelochnikPlugin : Plugin() {
     private fun heard(call: PluginCall?, r: ActivityResult) {
         val t = if (r.resultCode == Activity.RESULT_OK) r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null
         call?.resolve(JSObject().put("text", t ?: ""))
+    }
+
+    private var tts: TextToSpeech? = null
+    private var voice: Boolean? = null // null — ещё не знаем
+    private val queue = mutableListOf<PluginCall>()
+
+    /** Голос тренера: системный синтез речи, встроенный в телефон. */
+    @PluginMethod
+    fun speak(call: PluginCall) {
+        activity.runOnUiThread {
+            when (voice) {
+                true -> say(call)
+                false -> call.resolve(JSObject().put("ok", false))
+                null -> {
+                    queue.add(call)
+                    if (tts == null) tts = TextToSpeech(context) { st -> activity?.runOnUiThread { ready(st) } }
+                }
+            }
+        }
+    }
+
+    private fun ready(status: Int) {
+        voice = status == TextToSpeech.SUCCESS && (tts?.setLanguage(Locale.forLanguageTag("ru-RU")) ?: -2) >= TextToSpeech.LANG_AVAILABLE
+        // Пока голос просыпался, могло накопиться несколько фраз: нужна только последняя.
+        queue.dropLast(1).forEach { it.resolve(JSObject().put("ok", voice)) }
+        queue.lastOrNull()?.let { if (voice == true) say(it) else it.resolve(JSObject().put("ok", false)) }
+        queue.clear()
+        if (voice == false) { tts?.shutdown(); tts = null; voice = null }
+    }
+
+    private fun say(call: PluginCall) {
+        val r = tts?.speak(call.getString("text") ?: "", TextToSpeech.QUEUE_FLUSH, null, "coach")
+        call.resolve(JSObject().put("ok", r == TextToSpeech.SUCCESS))
+    }
+
+    @PluginMethod
+    fun hush(call: PluginCall) {
+        activity.runOnUiThread { tts?.stop() }
+        call.resolve()
     }
 
     @PluginMethod

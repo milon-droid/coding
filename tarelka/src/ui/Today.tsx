@@ -9,6 +9,9 @@ import { errText, fmt, Icon, IconBtn, toast, useStore } from './kit';
 import { MEAL_COLOR, Plate } from './Plate';
 import { newEntry, type Draft } from './Review';
 import type { Start } from './Add';
+import { useAutoAnimate } from '@formkit/auto-animate/preact';
+import { Pic } from './Dish';
+import { IrbisCard } from './Irbis';
 
 export function dayTitle(date: string) {
   const t = dayKey();
@@ -19,7 +22,7 @@ export function dayTitle(date: string) {
 }
 export const amount = (e: Entry) => { const wet = e.items.some(isDrink) && e.items.every((i) => isDrink(i) || i.name === 'Сахар'); return `${fmt(Math.round(e.items.reduce((s, i) => s + (wet && !isDrink(i) ? 0 : i.grams), 0) * e.eaten))} ${wet ? 'мл' : 'г'}`; };
 
-export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: string; setDate: (d: string) => void; onEdit: (e: Entry) => void; onDraft: (d: Draft) => void; onAdd: (s?: Start) => void; open: (s: 'help' | 'settings' | 'drinks' | 'vitamins' | 'sport') => void }) {
+export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: string; setDate: (d: string) => void; onEdit: (e: Entry) => void; onDraft: (d: Draft) => void; onAdd: (s?: Start) => void; open: (s: 'help' | 'settings' | 'drinks' | 'vitamins' | 'sport' | 'irbis') => void }) {
   const { entries, days, settings } = useStore(), [tip, setTip] = useState(() => localStorage.getItem('tip') !== dayKey());
   const goal = settings.goal, list = entries.filter((e) => e.date === date).sort((a, b) => a.time - b.time), fest = isFest(settings);
   const sum = list.reduce((s, e) => add(s, entryMacro(e)), ZERO), day = days[date], water = day?.water ?? 0, cup = settings.cup;
@@ -35,6 +38,7 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
   };
   const drop = async (e: Entry) => { try { await deleteEntry(e.id); toast(`Убрано: ${e.title}`, () => { saveEntry(e).catch((x) => toast(errText(x))); }); } catch (x) { toast(errText(x)); } };
   const hide = (name: string) => { const was = settings.hidden; saveSettings({ hidden: { ...was, [name]: Date.now() } }).then(() => toast('Больше не предложу', () => { saveSettings({ hidden: was }); })).catch((x) => toast(errText(x))); };
+  const [rows] = useAutoAnimate<HTMLDivElement>();
   const take = (f: Food) => onDraft({ entry: newEntry(date, f.name, [{ name: f.name, grams: f.portion, per100: f.per100 }], 'Справочник') });
 
   return (
@@ -59,18 +63,20 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
           <div><button type="button" aria-label="Убрать бокал воды" disabled={!water} onClick={() => drink(-cup)}><Icon n="minus" /></button><button type="button" class="main" aria-label="Выпить бокал воды" onClick={() => drink(cup)}><Icon n="plus" /></button></div></div>
         <button type="button" class="card moved" onClick={() => open('sport')}><Icon n="run" /><b>{fmt(moved)}<small> ккал</small></b><span>{mins ? `${fmt(mins)} мин движения` : 'Размяться 5 минут'}</span></button></section>
 
+      {today && <IrbisCard onOpen={() => open('irbis')} />}
+
       {!settings.profile && <button type="button" class="card line" onClick={() => open('settings')}><Icon n="user" /><span class="grow"><b>Посчитать вашу норму</b><small>Сейчас стоит 2 000 ккал</small></span><Icon n="next" /></button>}
 
       {!list.length && <section class="empty"><h2>Тарелка пустая</h2>
         {yesterday.length > 0 ? <button type="button" class="btn ghost" onClick={repeat}><Icon n="again" />Повторить вчера</button> : <p class="sub">Добавьте первую еду, и на ней появится цвет.</p>}</section>}
-      {MEAL_KEYS.map((m) => { const es = list.filter((e) => e.meal === m); return es.length > 0 && (
+      <div ref={rows}>{MEAL_KEYS.map((m) => { const es = list.filter((e) => e.meal === m); return es.length > 0 && (
         <section key={m} class="meal"><h2><i style={{ background: MEAL_COLOR[m] }} />{MEALS[m]}<span>{fmt(es.reduce((s, e) => s + entryMacro(e).kcal, 0))}</span></h2>
           {es.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => onEdit(e)}>
-            {e.photo ? <img src={e.photo} alt="" /> : <span class="ph" style={{ background: MEAL_COLOR[m] }}>{e.title.slice(0, 1).toUpperCase()}</span>}
+            <Pic name={e.title} src={e.photo} />
             <span class="grow"><b>{e.title}</b><small>{amount(e)}{e.eaten < 1 ? `, съедено ${Math.round(e.eaten * 100)}%` : ''}</small></span><strong>{fmt(entryMacro(e).kcal)}</strong></button><IconBtn n="close" label={`Убрать: ${e.title}`} onClick={() => drop(e)} /></div>)}
-        </section>); })}
+        </section>); })}</div>
 
-      {tips.length > 0 && <section><h2>Что съесть ещё</h2><div class="slide">{tips.map((f) => { const x = scale(f.per100, f.portion / 100); return <div key={f.name}><button type="button" onClick={() => take(f)}><b>{f.name}</b><small>{fmt(x.kcal)} ккал</small></button><IconBtn n="close" label={`Не предлагать: ${f.name}`} onClick={() => hide(f.name)} /></div>; })}</div></section>}
+      {tips.length > 0 && <section><h2>Что съесть ещё</h2><div class="slide">{tips.map((f) => { const x = scale(f.per100, f.portion / 100); return <div key={f.name}><button type="button" onClick={() => take(f)}><Pic name={f.name} /><b>{f.name}</b><small>{fmt(x.kcal)} ккал</small></button><IconBtn n="close" label={`Не предлагать: ${f.name}`} onClick={() => hide(f.name)} /></div>; })}</div></section>}
       {today && tip && <section class="card tip"><Icon n="lamp" /><p>{tipOf(date)}</p><IconBtn n="close" label="Скрыть совет" onClick={() => { localStorage.setItem('tip', dayKey()); setTip(false); }} /></section>}
     </main>
   );

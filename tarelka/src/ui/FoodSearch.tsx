@@ -3,6 +3,7 @@ import { DISHES } from '../data/dishes';
 import { FOODS, searchFoods } from '../data/foods';
 import { loadGoods, sound, type Goods } from '../lib/goods';
 import type { Food } from '../lib/nutrition';
+import { Pic } from './Dish';
 import { Find } from './Find';
 import { fmt, Head, Icon, Num, toast, useStore } from './kit';
 
@@ -21,7 +22,7 @@ export function FoodSearch({ title, onBack, onPick }: { title: string; onBack: (
   return (
     <main><Head title={title} onBack={onBack} />
       <section><label class="field" for="q"><span>Блюдо, продукт или марка</span><input id="q" type="search" autoFocus autocomplete="off" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
-        <div class="list">{found.map((x, i) => <button type="button" class="entry" key={x.name + i} onClick={() => onPick(x)}><span class="grow"><b>{x.name}</b><small>белки {fmt(x.per100.p)}, жиры {fmt(x.per100.f)}, углеводы {fmt(x.per100.c)}</small></span><strong>{fmt(x.per100.kcal)}<small> на 100 г</small></strong></button>)}</div>
+        <div class="list">{found.map((x, i) => <button type="button" class="entry" key={x.name + i} onClick={() => onPick(x)}><Pic name={x.name} pack={i >= base.length || !!(x as { brand?: string }).brand} /><span class="grow"><b>{x.name}</b><small>белки {fmt(x.per100.p)}, жиры {fmt(x.per100.f)}, углеводы {fmt(x.per100.c)}</small></span><strong>{fmt(x.per100.kcal)}<small> на 100 г</small></strong></button>)}</div>
         {q.trim() && !found.length && <p class="sub">В приложении такого нет. Поищите в интернете или впишите калории с упаковки.</p>}
         {q.trim() && <button type="button" class="btn wide" onClick={() => setNet(true)}><Icon n="search" />Искать «{q.trim()}» в интернете</button>}
         {q.trim() && (own ? <div class="grid"><Num id="ok" label="Ккал на 100 г" min={0} max={900} value={f.kcal} onSet={(v) => setF({ ...f, kcal: v })} />

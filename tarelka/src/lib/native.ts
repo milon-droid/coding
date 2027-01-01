@@ -10,6 +10,8 @@ interface Plugin {
   widget(o: { date: string; left: number; goal: number; eaten: number; water: number; waterGoal: number; cup: number; fest: boolean }): Promise<void>;
   pin(): Promise<{ ok: boolean }>;
   listen(): Promise<{ text: string }>;
+  speak(o: { text: string }): Promise<{ ok: boolean }>;
+  hush(): Promise<void>;
   awake(o: { on: boolean }): Promise<void>;
   measure(o: { title: string }): Promise<{ ml?: number }>;
   healthState(): Promise<{ state: 'ok' | 'update' | 'none'; granted: boolean }>;

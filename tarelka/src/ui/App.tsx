@@ -12,6 +12,9 @@ import { Settings, type Part } from './Settings';
 import { Drinks } from './Drinks';
 import { Cook, Recipe, type Dish } from './Cook';
 import { Player, Sport, Workout } from './Sport';
+import { Irbis } from './Irbis';
+import { Table } from './Table';
+import { Postcard } from './Postcard';
 import { Vitamins } from './Vitamins';
 import { Help } from './Help';
 import { isFest, Snow } from './fest';
@@ -20,7 +23,7 @@ import { connect } from '../lib/native';
 import { state } from '../lib/store';
 
 type Tab = 'today' | 'cook' | 'sport' | 'progress';
-export type Screen = { s: 'add'; start?: Start } | { s: 'review'; draft: Draft } | { s: 'drinks' | 'vitamins' | 'help' } | { s: 'settings'; part?: Part } | { s: 'workout'; id: string } | { s: 'play'; plan: Plan } | { s: 'recipe'; dish: Dish };
+export type Screen = { s: 'add'; start?: Start } | { s: 'review'; draft: Draft } | { s: 'drinks' | 'vitamins' | 'help' | 'irbis' | 'table' | 'postcard' } | { s: 'settings'; part?: Part } | { s: 'workout'; id: string } | { s: 'play'; plan: Plan } | { s: 'recipe'; dish: Dish };
 
 export function App() {
   const [tab, setTab] = useState<Tab>('today');
@@ -62,7 +65,10 @@ export function App() {
   const add = (start?: Start) => push({ s: 'add', start });
   return (
     <>
-      {top?.s === 'add' && <Add date={date} start={top.start} onBack={back} onDraft={(draft) => push({ s: 'review', draft })} onDone={() => home()} onDrinks={() => push({ s: 'drinks' })} />}
+      {top?.s === 'add' && <Add date={date} start={top.start} onBack={back} onDraft={(draft) => push({ s: 'review', draft })} onDone={() => home()} onDrinks={() => push({ s: 'drinks' })} onTable={() => push({ s: 'table' })} />}
+      {top?.s === 'irbis' && <Irbis onBack={back} onMove={() => { setStack([]); setTab('sport'); }} />}
+      {top?.s === 'table' && <Table date={date} onBack={back} onDone={home} />}
+      {top?.s === 'postcard' && <Postcard onBack={back} />}
       {top?.s === 'review' && <Review key={top.draft.entry.id} draft={top.draft} onBack={back} onDone={home} />}
       {top?.s === 'drinks' && <Drinks date={date} onBack={back} onDone={home} />}
       {top?.s === 'vitamins' && <Vitamins date={date} onBack={back} />}
@@ -74,7 +80,7 @@ export function App() {
       {!top && tab === 'today' && <Today date={date} setDate={setDate} onEdit={edit} onDraft={(draft) => push({ s: 'review', draft })} onAdd={add} open={(s) => (s === 'sport' ? setTab('sport') : push({ s }))} />}
       <div hidden={!!top || tab !== 'cook'}>{tab === 'cook' && <Cook active={!top} onOpen={(dish) => push({ s: 'recipe', dish })} onAi={() => push({ s: 'settings', part: 'ai' })} />}</div>
       {!top && tab === 'sport' && <Sport onOpen={(id) => push({ s: 'workout', id })} />}
-      {!top && tab === 'progress' && <Progress />}
+      {!top && tab === 'progress' && <Progress onCard={() => push({ s: 'postcard' })} />}
       {!top && (
         <nav>
           {([['today', 'day', 'Дневник'], ['cook', 'pan', 'Кухня'], null, ['sport', 'run', 'Движение'], ['progress', 'chart', 'Прогресс']] as const).map((x) => x

@@ -29,7 +29,7 @@ export function Plate({ parts, goal, fest, night }: { parts: [Meal, number][]; g
       {mood === 'sleep' && <g class="zzz" fill={fest ? '#fff' : '#fbe3ea'}><text x="246" y="6" font-size="30">z</text><text x="266" y="-14" font-size="22">z</text></g>}
       <text x="150" y="162" text-anchor="middle" class="plate-n">{fmt(Math.abs(left))}</text>
       <text x="150" y="184" text-anchor="middle" class="plate-t">{left >= 0 ? 'ккал осталось' : 'ккал сверх'}</text>
-      {fest && <g class="hat"><path d="M98 34C110 -8 168 -36 214 -10C222 -4 226 8 222 20C212 6 200 4 194 12L204 36Z" fill="#d8343f" /><path d="M150 -22C172 -30 196 -26 214 -10C222 -4 226 8 222 20C214 8 204 2 196 6C186 -8 170 -18 150 -22Z" fill="#b3212d" /><rect x="88" y="24" width="126" height="24" rx="12" fill="#fff" stroke="#cfe3f1" stroke-width="2" /><circle cx="223" cy="24" r="12" fill="#fff" stroke="#cfe3f1" stroke-width="2" /></g>}
+      {fest && <image class="hat" href="irbis/hat.webp" x="84" y="-37" width="162" height="106" />}
     </svg>
   );
 }
