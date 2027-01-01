@@ -25,7 +25,7 @@ export function Pal({ onOpen }: { onOpen: () => void }) {
     const draw = (at: number) => {
       id = requestAnimationFrame(draw); const gap = at - prev; prev = at;
       // Слабому телефону такая картинка тяжела: тогда показываем обычную, она дышит без нагрузки.
-      if (drawn > 8 && gap < 1500) { lag += gap; if (++drawn > 32) { if (lag / 24 > 90) { cancelAnimationFrame(id); setBad(true); return; } drawn = 9; lag = 0; } }
+      if (!seen) { if (drawn > 8) { drawn = 9; lag = 0; } } else if (drawn > 8 && gap < 1500) { lag += gap; if (++drawn > 32) { if (lag / 24 > 90) { cancelAnimationFrame(id); setBad(true); return; } drawn = 9; lag = 0; } }
       if (!seen || document.getElementById('hello') || (last && (still || at - last < 24))) return; const { face, glad } = now.current; if (toy.has(src(face))) shown = src(face); if (!shown || !toy.has(shown)) return; last = at;
       const sec = (at - t0) / 1000, zz = face === 'sleep', blue = /[dlo]/.test(face) && face !== 'joy', joy = zz || still ? 0 : during(at / 1000, glad, glad + 1.3, 0.14), leap = (at / 1000 - glad - 0.08) / 0.6, jump = joy && leap > 0 && leap < 1 ? Math.sin(leap * Math.PI) : 0, wink = sec % 4.6;
       const m = still ? { mixing: 0, lid: 0, head: 0, tail: 0, puff: 0, hop: 0, eye: 0.38 } : {

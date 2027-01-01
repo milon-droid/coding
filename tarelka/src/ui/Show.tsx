@@ -31,18 +31,19 @@ export function Show({ m, live }: { m: Move; live: boolean }) {
   const kept = useRef(m.id); if (kept.current !== m.id) { kept.current = m.id; from.current = last.current; since.current = performance.now(); view.current = start(m); }
   if (now.current.m !== m || now.current.hat !== hat) { now.current = { m, hat }; dirty.current = true; }
   useEffect(() => {
-    let id = 0, toy: Toy | null = null, t0 = performance.now(), sec = 0, prev = t0, slow = 0, gone = false;
+    let id = 0, toy: Toy | null = null, t0 = performance.now(), sec = 0, prev = t0, slow = 0, painted = 0, gone = false;
     const size = () => { if (!box.current) return; const c = cv.current, r = box.current.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); if (c) { c.width = Math.max(2, Math.round(r.width * k)); c.height = Math.max(2, Math.round(r.height * k)); } dirty.current = true; };
     const ro = new ResizeObserver(size); ro.observe(box.current!); size();
     const draw = (at: number) => {
-      id = requestAnimationFrame(draw); const { m, hat } = now.current, dt = at - prev; prev = at; if (on.current) sec += Math.min(0.1, dt / 1000);
+      id = requestAnimationFrame(draw); const { m, hat } = now.current, dt = at - prev; prev = at; slow = slow * 0.92 + Math.min(400, dt) * 0.08; if (on.current) sec += Math.min(0.1, dt / 1000);
       const k = from.current ? Math.max(0, Math.min(1, (at - since.current) / 450)) : 1, aim = between(m, wave(sec, m.pace)), pose = k < 1 ? aim.map((x, i) => from.current![i] + (x - from.current![i]) * k * k * (3 - 2 * k)) : aim; last.current = pose;
       if (!on.current && k === 1 && !dirty.current && !turning.current) return; dirty.current = false;
       if (!isCub) { if (svg.current) man(svg.current, m, pose, view.current); return; }
-      if (!toy) return; const x: Extra = { hat, gear: m.gear, wag: at / 420, breath: Math.sin(at / 700), blink: at % 4200 < 130 };
+      // Совсем медленная графика: рисуем реже, чтобы кнопки отвечали.
+      if (!toy || (slow > 45 && at - painted < 85)) { if (toy) dirty.current = true; return; } painted = at; const x: Extra = { hat, gear: m.gear, wag: at / 420, breath: Math.sin(at / 700), blink: at % 4200 < 130 };
       toy.draw(m.id, pose, view.current, x);
       // Слабый телефон: меньше слоёв шерсти, зато движение ровное.
-      slow = slow * 0.92 + dt * 0.08; if (slow > 30 && at - t0 > 900 && toy.shells > 5) { toy.shells -= 3; slow = 16; t0 = at; }
+      if (slow > 30 && at - t0 > 900 && toy.shells > 5) { toy.shells -= 3; slow = 16; t0 = at; }
     };
     if (isCub) cub().then((c) => { if (gone || !cv.current) return; try { toy = new Toy(cv.current, c); dirty.current = true; cv.current.dataset.ready = '1'; } catch { fails = true; setBad(true); } }, () => { fails = true; setBad(true); });
     id = requestAnimationFrame(draw); return () => { gone = true; cancelAnimationFrame(id); ro.disconnect(); toy?.free(); };

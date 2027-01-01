@@ -31,7 +31,7 @@ export function Snow({ box }: { box?: boolean }) {
       g.globalAlpha = 1;
     };
     const tick = (now: number) => {
-      id = requestAnimationFrame(tick); const dt = Math.min(0.1, (now - last) / 1000); if (dt < 0.03) return; last = now; if (box && !cv.offsetParent) return; // 30 кадров в секунду хватает, батарея целее
+      id = requestAnimationFrame(tick); const dt = Math.min(0.1, (now - last) / 1000); if (dt < 0.03) return; last = now; if (box ? !cv.offsetParent : document.querySelector('.room,.player')) return; // 30 кадров в секунду хватает, батарея целее
       list = list.filter((f) => { f.t += dt; f.y += f.v * dt; f.x += f.vx * dt; if (f.life !== undefined) { f.v += 260 * dt; f.life -= dt; return f.life > 0; } if (f.y > h + 8) Object.assign(f, make()); return true; });
       draw();
     };

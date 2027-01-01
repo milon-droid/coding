@@ -15,9 +15,12 @@ export function Room({ onBack }: { onBack: () => void }) {
     let off = false, id = 0, stream: MediaStream | undefined;
     (async () => {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } }).catch((e) => { throw new Error(e?.name === 'NotAllowedError' ? 'Нет доступа к камере. Разрешите его в настройках телефона' : 'Камера занята или недоступна'); });
-      if (off) return stream.getTracks().forEach((t) => t.stop()); video.current!.srcObject = stream; await video.current!.play(); const c = await cub(); if (off) return; toy.current = new Toy(cv.current!, c); setReady(true);
+      if (off) return stream.getTracks().forEach((t) => t.stop()); video.current!.srcObject = stream; await video.current!.play(); const c = await cub(); if (off) return; const el = cv.current!, px = Math.round(Math.min(900, Math.max(300, el.clientWidth * Math.min(2, devicePixelRatio || 1)))); el.width = el.height = px; const t3 = (toy.current = new Toy(el, c)); t3.shells = 11; setReady(true);
       paint.current = () => { const a = at.current, s = SCENES[ACTS[a.act]], sec = (performance.now() - a.t0) / 1000, t = (1 - Math.cos((sec / s.pace) * 2 * Math.PI)) / 2; toy.current?.draw(ACTS[a.act], s.a.map((v, i) => v + (s.b[i] - v) * t), { yaw: a.yaw, pitch: 0.3, zoom: 0.88, y: 36 }, { hat, wag: sec * 2.4, breath: Math.sin(sec * 1.4), blink: sec % 4.2 < 0.13 }); };
-      const loop = () => { id = requestAnimationFrame(loop); const a = at.current, c = cv.current; if (!c || !box.current) return; c.style.transform = `translate(-50%,-50%) translate(${a.x * box.current!.clientWidth}px,${a.y * box.current!.clientHeight}px) scale(${a.k})`; paint.current(); }; loop();
+      // Камера и шерсть вместе тяжелы: хватает 30 кадров, а слабому телефону шерсть рисуем реже слоями.
+      let last = 0, prev = performance.now(), slow = 16, calm = prev;
+      const loop = (now: number) => { id = requestAnimationFrame(loop); slow = slow * 0.92 + Math.min(400, now - prev) * 0.08; prev = now; if (slow > 30 && now - calm > 700 && t3.shells > 5) { t3.shells -= 3; calm = now; }
+        if (now - last < (slow > 45 ? 90 : 30)) return; last = now; const a = at.current, c = cv.current; if (!c || !box.current) return; c.style.transform = `translate(-50%,-50%) translate(${a.x * box.current!.clientWidth}px,${a.y * box.current!.clientHeight}px) scale(${a.k})`; paint.current(); }; id = requestAnimationFrame(loop);
     })().catch((e) => { if (!off) { toast(errText(e)); onBack(); } });
     return () => { off = true; cancelAnimationFrame(id); toy.current?.free(); stream?.getTracks().forEach((t) => t.stop()); };
   }, []);
