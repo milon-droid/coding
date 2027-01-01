@@ -58,7 +58,9 @@ let step = 'установка';
       sh(`am force-stop ${PKG}`); await sleep(1200); sh(`am start -n ${PKG}/.MainActivity`); for (let i = 0; i < 5; i++) shot(`20-${mode}-${i}`);
       p = await start(); await p.locator('.hero').waitFor(); await p.locator('#hello').waitFor({ state: 'detached' }); assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), rgb, 'вид не сохранился');
     }
-    step = 'поворот и крупный шрифт'; sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await sleep(3000); shot('21-land'); assert(await btn('Добавить', { exact: true }).isVisible(), 'после поворота нет кнопок'); sh('settings put system user_rotation 0; settings put system font_scale 1.3'); await sleep(3000); shot('22-font'); sh('settings put system font_scale 1.0'); await sleep(1500);
+    step = 'поворот и крупный шрифт'; sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await sleep(3000); shot('21-land'); assert(await btn('Добавить', { exact: true }).isVisible(), 'после поворота нет кнопок'); sh('settings put system user_rotation 0; settings put system font_scale 1.3'); await sleep(3000); shot('22-font'); assert(top().includes(PKG), 'крупный шрифт закрыл приложение: ' + top());
+    // Смена шрифта пересоздаёт экран, прежняя страница закрыта: открываем заново и смотрим, что запись на месте.
+    sh('settings put system font_scale 1.0'); await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); p = await start(); await p.locator('#hello').waitFor({ state: 'detached' }); await p.getByText(/Бешбармак/).first().waitFor();
     assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()), 'падение');
     note(`телефонные функции: напоминаний ${alarms}; ${drunk}; шаги: ${hc}; измерение: ${ar.slice(-90)}`);
   };
