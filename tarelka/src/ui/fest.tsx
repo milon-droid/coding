@@ -19,7 +19,7 @@ export function Snow({ box }: { box?: boolean }) {
     const cv = ref.current!, g = cv.getContext('2d')!, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let w = 0, h = 0, id = 0, last = 0, list: Flake[] = [];
     const make = (y = -10): Flake => ({ x: Math.random() * w, y, r: 1.2 + Math.random() * 3, v: 14 + Math.random() * 30, sway: 6 + Math.random() * 16, t: Math.random() * 6, spin: Math.random() - 0.5, star: Math.random() < 0.3, vx: 0 });
-    const size = () => { const k = Math.min(2, devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * k; cv.height = h * k; g.setTransform(k, 0, 0, k, 0, 0); const n = Math.min(40, Math.round((w * h) / (box ? 5500 : 12000))); list = Array.from({ length: n }, () => make(Math.random() * h)); if (calm) draw(); };
+    const size = () => { const k = Math.min(box ? 2 : 1, devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * k; cv.height = h * k; g.setTransform(k, 0, 0, k, 0, 0); const n = Math.min(40, Math.round((w * h) / (box ? 5500 : 12000))); list = Array.from({ length: n }, () => make(Math.random() * h)); if (calm) draw(); };
     const draw = () => {
       g.clearRect(0, 0, w, h); g.lineCap = 'round';
       for (const f of list) {

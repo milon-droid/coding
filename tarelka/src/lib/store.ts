@@ -24,14 +24,43 @@ const emit = () => listeners.forEach((l) => l());
 const req = <T>(r: IDBRequest<T>) => new Promise<T>((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 let db: IDBDatabase;
 
-export async function openStore() {
-  const o = indexedDB.open('tarelka', 1);
+/** Несколько человек на одном телефоне: у каждого своя база. Первый, с пустым id, живёт в исходной. */
+export interface People { who: string; list: { id: string; name: string }[] }
+export let people: People = { who: '', list: [] };
+let main: IDBDatabase;
+const baseName = (id: string) => (id ? `tarelka-${id}` : 'tarelka');
+
+function openBase(id: string) {
+  const o = indexedDB.open(baseName(id), 1);
   o.onupgradeneeded = () => {
     o.result.createObjectStore('entries', { keyPath: 'id' });
     o.result.createObjectStore('days', { keyPath: 'date' });
     o.result.createObjectStore('kv');
   };
-  db = await req(o);
+  return req(o);
+}
+async function put(base: IDBDatabase, key: string, value: unknown) {
+  const tx = base.transaction('kv', 'readwrite'); tx.objectStore('kv').put(value, key);
+  await new Promise<void>((ok, no) => { tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => no(tx.error); });
+}
+export async function switchTo(id: string) { await put(main, 'people', { ...people, who: id }); location.reload(); }
+/** Новому человеку достаются подключённый ИИ, размер бокала и вид, но не норма и не записи. */
+export async function addPerson(name: string) {
+  const id = crypto.randomUUID().slice(0, 8), { provider, keys, models, openaiUrl, cup, fest } = state.settings, b = await openBase(id);
+  await put(b, 'settings', { ...DEFAULTS, provider, keys, models, openaiUrl, cup, fest }); b.close();
+  people = { ...people, list: [...people.list, { id, name }] }; await put(main, 'people', people); emit();
+}
+export async function removePerson(id: string) {
+  if (!id || id === people.who) return;
+  people = { ...people, list: people.list.filter((p) => p.id !== id) }; await put(main, 'people', people);
+  await req(indexedDB.deleteDatabase(baseName(id))); emit();
+}
+
+export async function openStore() {
+  main = await openBase('');
+  people = (await req<People | undefined>(main.transaction('kv').objectStore('kv').get('people'))) ?? people;
+  if (!people.list.some((p) => p.id === people.who)) people.who = '';
+  db = people.who ? await openBase(people.who) : main;
   const tx = db.transaction(['entries', 'days', 'kv']);
   const [entries, days, settings, products] = await Promise.all([
     req<Entry[]>(tx.objectStore('entries').getAll()), req<Day[]>(tx.objectStore('days').getAll()),
@@ -91,7 +120,7 @@ const isEntry = (e: any): e is Entry =>
 
 export function parseBackup(text: string): { entries: Entry[]; days: Day[]; settings?: Partial<Settings>; products: Record<string, Food> } {
   const d = JSON.parse(text);
-  if (d?.app !== 'tarelka' || !Array.isArray(d.entries) || !Array.isArray(d.days)) throw new Error('Это не копия «Тарелки»');
+  if (d?.app !== 'tarelka' || !Array.isArray(d.entries) || !Array.isArray(d.days)) throw new Error('Это не копия «Тарелочника»');
   const g = d.settings;
   return {
     entries: d.entries.filter(isEntry),

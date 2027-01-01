@@ -7,10 +7,10 @@ import { PANTRY, PANTRY_NONE } from '../src/data/pantry';
 import { cook, RECIPES } from '../src/data/recipes';
 import { COMPONENTS, NUTRIENTS, nutrientsOf } from '../src/data/vitamins';
 import table from '../src/data/nutrients.json';
-import { isDrink, plural } from '../src/lib/nutrition';
+import { isDrink, plural, usualGrams } from '../src/lib/nutrition';
 import { plan } from '../src/lib/remind';
 import { Goods } from '../src/lib/goods';
-import { understand } from '../src/lib/say';
+import { pieceOf, understand } from '../src/lib/say';
 import { backup, DEFAULTS, parseBackup, type State } from '../src/lib/store';
 
 const kg = (f: { name: string }) => f.name;
@@ -70,6 +70,12 @@ test('копия: полдник, тренировки и свои товары'
   expect(parseBackup(JSON.stringify({ app: 'tarelka', entries: [], days: [] })).products).toEqual({});
 });
 
+test('вес: штуки и ваша обычная порция', () => {
+  expect(['Манты', 'Баурсаки', 'Яйцо варёное', 'Банан'].map(pieceOf).every(Boolean)).toBe(true);
+  expect(['Салат из огурцов', 'Банановый смузи', 'Сливочное масло', 'Плов', 'Картофельное пюре', 'Сливки 20%'].map(pieceOf)).toEqual(Array(6).fill(undefined));
+  const e = (time: number, grams: number, min?: number) => ({ id: `${time}`, date: '2027-01-01', time, meal: 'lunch' as const, title: 'Плов', eaten: 1, source: '', items: [{ name: 'Плов', grams, min, per100: { kcal: 1, p: 0, f: 0, c: 0 } }] });
+  expect(usualGrams([e(1, 300, 200)], 'Плов')).toBe(undefined); expect(usualGrams([e(1, 300, 200), e(2, 410), e(3, 400), e(4, 900)], 'Плов')).toBe(410);
+});
 test('магазинный товар по словам — только если совпали все слова', () => {
   const g = new Goods(fs.readFileSync('public/goods/goods.tsv', 'utf8')), said = (t: string) => understand(t, 250, [], (q) => g.exact(q));
   for (const q of ['сникерс', 'твикс', 'кит кат', 'чокопай']) expect(g.exact(q), q).toBeTruthy();

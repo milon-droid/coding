@@ -5,12 +5,12 @@ import { shareFile } from '../lib/files';
 import { allowNotes, Phone, phone } from '../lib/native';
 import { dailyGoal, dayKey, waterGoal, type Aim, type Profile as P, type Sex } from '../lib/nutrition';
 import { isTime } from '../lib/remind';
-import { backup, restore, saveSettings, state, toCsv, type Provider, type Remind, type Settings as S } from '../lib/store';
+import { addPerson, backup, people, removePerson, restore, saveSettings, state, switchTo, toCsv, type Provider, type Remind, type Settings as S } from '../lib/store';
 import { isFest } from './fest';
 import { errText, fmt, Head, Icon, Num, toast, Toggle, useStore } from './kit';
 
 const START: P = { sex: 'f', age: 30, height: 168, weight: 65, activity: 1.375, aim: 'keep' };
-export type Part = 'norm' | 'remind' | 'ai' | 'phone' | 'data';
+export type Part = 'norm' | 'remind' | 'ai' | 'phone' | 'people' | 'data';
 
 export function Settings({ start, onBack }: { start?: Part; onBack: () => void }) {
   const { settings: s } = useStore(), [open, setOpen] = useState<Part | null>(start ?? (s.profile ? null : 'norm')), fest = isFest(s);
@@ -24,6 +24,7 @@ export function Settings({ start, onBack }: { start?: Part; onBack: () => void }
       {part('remind', 'bell', 'Напоминания', on || 'Выключены', () => <Reminders r={r} put={put} />)}
       {part('ai', 'spark', s.provider === 'gemini' || !hasLlm(s) ? 'Бесплатный ИИ' : 'ИИ', hasLlm(s) ? `Подключён ${PROVIDERS[s.provider as keyof typeof PROVIDERS].name}` : 'Точнее узнаёт еду и придумывает рецепты', () => <Ai s={s} put={put} />)}
       {part('phone', 'widget', 'Виджет и шаги', s.health ? 'Шаги подключены' : 'Экран телефона и Health Connect', () => <OnPhone s={s} put={put} />)}
+      {part('people', 'heart', 'Ещё один человек', people.list.length ? `Сейчас: ${people.list.find((p) => p.id === people.who)?.name ?? 'я'}` : 'Отдельный дневник на этом телефоне', () => <Persons />)}
       {part('data', 'save', 'Мои данные', 'Копия и восстановление', () => <Data />)}
       <p class="sub pad">Тарелочник {__VERSION__}. Дневник хранится только на этом телефоне.</p>
     </main>
@@ -88,6 +89,17 @@ function OnPhone({ s, put }: { s: S; put: Put }) {
   return <><button type="button" class="btn ghost wide" onClick={() => Phone.pin().then((x) => { if (!x.ok) toast('Зажмите пустое место на экране, выберите «Виджеты» и Тарелочник'); }, (e) => toast(errText(e)))}><Icon n="widget" />Добавить виджет на экран</button>
     {hc === 'ok' ? <Toggle on={s.health} label="Шаги, бета" hint="Из Health Connect" onChange={steps} /> : <p class="sub pad">{hc === 'update' ? 'Чтобы видеть шаги, обновите Health Connect в Google Play.' : 'Шаги появятся, если установить Health Connect из Google Play.'}</p>}
     <p class="sub pad">Объём порции камерой (бета) спрятан в записи: нажмите на продукт и выберите «Измерить камерой».</p></>;
+}
+
+function Persons() {
+  useStore(); const [name, setName] = useState(''), [sure, setSure] = useState('');
+  const go = (f: () => Promise<unknown>) => f().catch((e) => toast(errText(e)));
+  return <><div class="radios" role="radiogroup" aria-label="Чей дневник открыт">{[{ id: '', name: 'Я' }, ...people.list].map((p) => <div class="person" key={p.id}>
+      <button type="button" role="radio" aria-checked={people.who === p.id} onClick={() => people.who !== p.id && go(() => switchTo(p.id))}><i /><span><b>{p.name}</b></span></button>
+      {p.id && p.id !== people.who && <button type="button" class="link" onClick={() => (sure === p.id ? go(() => removePerson(p.id)) : setSure(p.id))}>{sure === p.id ? 'Удалить вместе с дневником' : 'Удалить'}</button>}</div>)}</div>
+    <label class="field" for="pname"><span>Имя</span><input id="pname" maxLength={20} value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>
+    <button type="button" class="btn ghost wide pad" disabled={!name.trim()} onClick={() => go(async () => { await addPerson(name.trim()); setName(''); toast('Добавлено. Нажмите на имя, чтобы открыть дневник'); })}>Добавить</button>
+    <p class="sub pad">У каждого своя норма и записи. Виджет и напоминания идут за открытым дневником. Друзьям с их телефонами это не нужно: у них будет своё приложение.</p></>;
 }
 
 function Data() {

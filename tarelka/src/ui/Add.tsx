@@ -11,7 +11,7 @@ import { deleteEntry, saveEntry } from '../lib/store';
 import { Find } from './Find';
 import { FoodSearch } from './FoodSearch';
 import { errText, fmt, Head, Icon, toast, useBack, useStore } from './kit';
-import { foodItem, newEntry, type Draft } from './Review';
+import { dishItem, foodItem, newEntry, type Draft } from './Review';
 import { Say } from './Say';
 import { Scanner } from './Scanner';
 import { dayTitle } from './Today';
@@ -47,9 +47,9 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
     if (look.empty) throw new Error('На фото не видно еды. Снимите ближе или найдите блюдо по названию.');
     const { guesses, vec, text } = look, g = guesses[0], small = await thumb(photo.dataUrl);
     if (run.current !== id) return;
-    const it = { ...foodItem(g.food), min: Math.round(g.food.portion * 0.65), max: Math.round(g.food.portion * 1.45) };
+    const it = dishItem(g.food);
     onDraft({ entry: newEntry(date, g.food.name, [it], 'Офлайн-модель', small), full: photo.dataUrl, guesses, vec, text,
-      comment: g.mine ? 'Узнал ваше блюдо.' : g.score < 0.35 ? 'Не уверен. Выберите блюдо ниже или найдите своё, и я запомню.' : '' });
+      comment: g.mine ? 'Узнал ваше блюдо.' : it.min === undefined && g.score >= 0.35 ? 'Вес как обычно у вас.' : g.score < 0.35 ? 'Не уверен. Выберите блюдо ниже или найдите своё, и я запомню.' : '' });
   };
   const onPhoto = async (f: File | undefined, mode: 'meal' | 'label') => {
     if (!f) return;

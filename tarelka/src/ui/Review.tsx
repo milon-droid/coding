@@ -3,7 +3,8 @@ import { analyze, eatenShare, hasLlm } from '../lib/ai';
 import { readPhoto, thumb, toPhoto } from '../lib/files';
 import type { Good } from '../lib/goods';
 import type { Guess } from '../lib/offline';
-import { itemMacro, itemsMacro, kcalRange, density, isDrink, mealByHour, scale, unit, suspicious, type Entry, type Food, type Item, type Meal } from '../lib/nutrition';
+import { itemMacro, itemsMacro, kcalRange, density, isDrink, mealByHour, scale, unit, suspicious, usualGrams, type Entry, type Food, type Item, type Meal } from '../lib/nutrition';
+import { pieceOf } from '../lib/say';
 import { deleteEntry, saveEntry, state } from '../lib/store';
 import { Find } from './Find';
 import { FoodSearch } from './FoodSearch';
@@ -17,6 +18,11 @@ export function newEntry(date: string, title: string, items: Item[], source: str
   const now = new Date();
   return { id: crypto.randomUUID(), date, time: now.getTime(), meal: mealByHour(now.getHours()), title, items, eaten: 1, source, photo };
 }
+/** Блюдо с вашей обычной порцией, а если её ещё нет — со средней и честным разбросом. */
+export function dishItem(f: Food): Item {
+  const mine = usualGrams(state.entries, f.name);
+  return mine ? { ...foodItem(f), grams: mine } : { ...foodItem(f), min: Math.round(f.portion * 0.65), max: Math.round(f.portion * 1.45) };
+}
 export const foodItem = (f: Food): Item => ({ name: f.name, grams: f.portion, per100: f.per100 });
 
 export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => void; onDone: (date?: string) => void }) {
@@ -28,6 +34,8 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
   const setItem = (n: number, p: Partial<Item>) => patch({ items: e.items.map((it, i) => (i === n ? { ...it, ...p } : it)) });
   // Вес задан человеком — неопределённости больше нет.
   const setGrams = (n: number, g: number) => setItem(n, { grams: Math.max(1, Math.min(5000, Math.round(g))), min: undefined, max: undefined });
+  // Обычная порция блюда — та, с которой оно попало на экран.
+  const first = useRef<Record<string, number>>({}), base = (it: Item) => (first.current[it.name] ??= it.grams);
   const all = itemsMacro(e.items), m = scale(all, e.eaten), [lo, hi] = kcalRange(e.items).map((x) => x * e.eaten);
   const wide = hi - lo > Math.max(20, m.kcal * 0.08);
 
@@ -75,7 +83,7 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
         <p class="pfc"><span>Белки <b>{fmt(m.p)}</b></span><span>Жиры <b>{fmt(m.f)}</b></span><span>Углеводы <b>{fmt(m.c)}</b></span></p>
         {comment && <p class="note">{comment}</p>}</section>
 
-      {draft.guesses && <section><h2>Что на фото?</h2><div class="chips">{draft.guesses.map((g) => <button type="button" key={g.food.name} aria-pressed={e.title === g.food.name} onClick={() => { patch({ title: g.food.name, items: [{ ...foodItem(g.food), min: Math.round(g.food.portion * 0.65), max: Math.round(g.food.portion * 1.45) }] }); setOpen(0); }}>{g.food.name}</button>)}<button type="button" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Другое</button></div></section>}
+      {draft.guesses && <section><h2>Что на фото?</h2><div class="chips">{draft.guesses.map((g) => <button type="button" key={g.food.name} aria-pressed={e.title === g.food.name} onClick={() => { patch({ title: g.food.name, items: [dishItem(g.food)] }); setOpen(0); }}>{g.food.name}</button>)}<button type="button" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Другое</button></div></section>}
       {draft.goods && <section><h2>Какой это товар?</h2><div class="list pick">{draft.goods.map((g) => <button type="button" class="entry" key={g.name} aria-pressed={(picked || draft.goods![0].name) === g.name} onClick={() => swap(g, 'База товаров', '')}><span class="grow"><b>{g.name}</b><small>белки {fmt(g.per100.p)}, жиры {fmt(g.per100.f)}, углеводы {fmt(g.per100.c)}</small></span><strong>{fmt(g.per100.kcal)}<small> на 100 г</small></strong></button>)}</div>
         <div class="row"><button type="button" class="btn ghost" onClick={() => { patch({ items: [], title: '' }); setAdding(true); }}>Найти по названию</button><button type="button" class="btn ghost" onClick={() => setNet(true)}><Icon n="search" />Искать в интернете</button></div></section>}
       {draft.guesses && !draft.goods && <button type="button" class="btn ghost wide" onClick={() => setNet(true)}><Icon n="search" />Это товар в упаковке</button>}
@@ -89,6 +97,9 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
                 <input type="range" aria-label="Вес" min="5" max={Math.max(500, Math.ceil(it.grams / 100) * 150)} step="5" value={it.grams} onInput={(x) => setGrams(n, +x.currentTarget.value)} />
                 <IconBtn n="plus" label="Больше" onClick={() => setGrams(n, it.grams + (it.grams >= 100 ? 10 : 5))} /></div>
               {isDrink(it) ? <div class="chips">{[0.5, 1, 2, 3].map((k) => <button type="button" key={k} aria-pressed={it.grams === cup * k} onClick={() => setGrams(n, cup * k)}>{k === 0.5 ? '½' : k} {k > 1 ? 'бокала' : k < 1 ? 'бокала' : 'бокал'}</button>)}</div> : (draft.goods || picked) && <div class="chips">{[...new Set([30, 50, 100, ...(e.items.length === 1 ? [whole(it.name) || it.grams] : [])])].sort((a, b) => a - b).map((g) => <button type="button" key={g} aria-pressed={it.grams === g} onClick={() => setGrams(n, g)}>{g} г{g === whole(it.name) ? ', упаковка' : ''}</button>)}</div>}
+              {!isDrink(it) && !draft.goods && !picked && (pieceOf(it.name)
+                ? <div class="chips pieces">{[1, 2, 3, 4, 5, 6].map((k) => <button type="button" key={k} aria-pressed={it.grams === k * pieceOf(it.name)!} onClick={() => setGrams(n, k * pieceOf(it.name)!)}>{k} шт</button>)}</div>
+                : <div class="chips pieces">{([['Маленькая', 0.7], ['Обычная', 1], ['Большая', 1.4]] as const).map(([l, k]) => <button type="button" key={l} aria-pressed={it.grams === Math.round(base(it) * k)} onClick={() => setGrams(n, Math.round(base(it) * k))}>{l}</button>)}</div>)}
               {phone && !isDrink(it) && <button type="button" class="btn ghost wide" onClick={() => measure(n)}><Icon n="cube" />Измерить камерой, бета</button>}
               <div class="grid"><Num id={`g${n}`} label={isDrink(it) ? 'Объём' : 'Вес'} unit={unit(it)} min={1} max={5000} value={it.grams} onSet={(v) => setGrams(n, v)} />
                 <Num id={`k${n}`} label="Ккал на 100 г" min={0} max={900} value={Math.round(it.per100.kcal)} onSet={(v) => setItem(n, { per100: { ...it.per100, kcal: v } })} />

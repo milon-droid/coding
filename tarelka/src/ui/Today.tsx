@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { FOODS } from '../data/foods';
 import { tipOf } from '../data/tips';
 import { add, dayKey, entryMacro, isDrink, MEAL_KEYS, MEALS, plural, scale, shiftDay, suggest, ZERO, type Entry, type Food, type Meal } from '../lib/nutrition';
-import { deleteEntry, saveDay, saveEntry } from '../lib/store';
+import { deleteEntry, people, saveDay, saveEntry } from '../lib/store';
 import { Garland, isFest, Snow } from './fest';
 import { errText, fmt, Icon, IconBtn, toast, useStore } from './kit';
 import { MEAL_COLOR, Plate } from './Plate';
@@ -41,6 +41,7 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
           <div class="days"><IconBtn n="back" label="Предыдущий день" onClick={() => setDate(shiftDay(date, -1))} /><h1>{dayTitle(date)}</h1>
             {today ? <span class="icon-btn" /> : <IconBtn n="next" label="Следующий день" onClick={() => setDate(shiftDay(date, 1))} />}</div>
           <IconBtn n="gear" label="Настройки" onClick={() => open('settings')} /></div>
+        {people.list.length > 0 && <p class="who">{people.list.find((p) => p.id === people.who)?.name ?? 'Я'}</p>}
         <Plate parts={parts} goal={goal.kcal} fest={fest} />
         <button type="button" class="macros" aria-label="Белки, жиры, углеводы и витамины" onClick={() => open('vitamins')}>{([['Белки', 'p'], ['Жиры', 'f'], ['Углеводы', 'c']] as const).map(([l, k]) => (
           <span key={k}><small>{l}</small><b>{fmt(sum[k])}<small>/{fmt(goal[k])}</small></b><i><u style={{ width: `${Math.min(100, (sum[k] / Math.max(1, goal[k])) * 100)}%` }} /></i></span>))}

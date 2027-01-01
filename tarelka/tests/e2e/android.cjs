@@ -27,14 +27,17 @@ let step = 'установка';
   const native = async () => {
     step = 'напоминания'; if (Number(sh('getprop ro.build.version.sdk')) >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
     await btn('Настройки').click(); await btn(/Напоминания/).click(); for (const n of [/Записать еду/, /Выпить воды/, /Размяться/]) await p.getByRole('switch', { name: n }).click(); await sleep(2500); shot('10-remind');
-    const alarms = (sh('dumpsys alarm').match(/app\.tarelka\.diary[^\n]*TimedNotificationPublisher|TimedNotificationPublisher/g) || []).length; assert(alarms > 0, 'напоминания не поставлены');
+    assert(top().includes(PKG), 'напоминания увели из приложения: ' + top()); const alarms = (sh('dumpsys alarm').match(/app\.tarelka\.diary[^\n]*TimedNotificationPublisher|TimedNotificationPublisher/g) || []).length; assert(alarms > 0, 'напоминания не поставлены');
     step = 'шаги'; await btn(/Напоминания/).click(); await btn(/Виджет и шаги/).click(); await sleep(1500); const hc = await p.getByText(/Health Connect/).last().innerText(); shot('11-phone');
     step = 'виджет'; await btn('Добавить виджет на экран').click(); await sleep(4000); shot('12-pin'); let pinned = false;
     for (let i = 0; i < 3 && !pinned; i++) { pinned = tap(/text="(Add to home screen|Add automatically|Add|Добавить)"/i); await sleep(3000); }
-    sh('input keyevent 3'); await sleep(3500); shot('13-widget'); let drunk = 'виджет не закреплён лаунчером';
-    if (pinned && tap(/content-desc="Выпить бокал воды"/)) { await sleep(2500); shot('14-widget-water'); tap(/content-desc="Тарелочник|content-desc="Осталось/); await sleep(1500); }
+    sh('input keyevent 3'); await sleep(3500); shot('13-widget'); let drunk = 'виджет не закреплён лаунчером', hit = false;
+    // Лаунчер мог положить виджет на соседний экран.
+    for (let i = 0; pinned && i < 3 && !(hit = tap(/content-desc="Выпить бокал воды"/)); i++) { sh('input swipe 900 1000 150 1000 250'); await sleep(2000); }
+    if (pinned && !hit) { const ui = (sh('cat /sdcard/u.xml').match(/(?:text|content-desc)="[^"]+"/g) || []).join(' ').slice(0, 350), w = (sh('dumpsys appwidget').match(/app\.tarelka[^\n]*/g) || []).slice(0, 4).join(' ; ').slice(0, 300); note(`виджет не найден на экране: ${top()} // ${ui} // ${w}`); }
+    if (hit) { await sleep(2500); shot('14-widget-water'); tap(/content-desc="Тарелочник|content-desc="Осталось/); await sleep(1500); }
     sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(2500); while (await btn('Назад').count()) await btn('Назад').click();
-    const water = await p.locator('.water b').innerText(); if (pinned) { assert.match(water, /^1/, 'вода с виджета: ' + water); drunk = 'вода с виджета дошла'; }
+    const water = await p.locator('.water b').innerText(); if (hit) { assert.match(water, /^1/, 'вода с виджета: ' + water); drunk = 'вода с виджета дошла'; }
     step = 'ярлык'; sh('input keyevent 3'); await sleep(1500); sh(`am start -n ${PKG}/.MainActivity --es go move`); await p.getByRole('heading', { name: 'Движение' }).waitFor(); shot('15-sport');
     step = 'тренировка'; await btn(/Тихая/).click(); await sleep(7000); await p.getByRole('timer').waitFor(); shot('16-player'); await btn('Закончить тренировку').click(); await btn('Закончить', { exact: true }).click(); await btn('Дневник').click();
     step = 'голос'; await btn('Голос').click(); await sleep(4000); shot('17-voice'); if (!top().includes(`${PKG}/.Main`) && !top().includes(`${PKG}/app.tarelka.diary.Main`)) { sh('input keyevent 4'); await sleep(2000); } await p.fill('#desc', 'на обед бешбармак и бокал чая с молоком'); await btn('Посчитать').click(); await p.waitForSelector('#title');
@@ -108,5 +111,5 @@ let step = 'установка';
   assert.deepEqual(errs, []); assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()));
   note(`OK ${wv}; фото: ${title}, ${kcal}, ${ms} мс; товар: ${good}, ${ms2} мс; второй ${ms3} мс; ${snap}; штрихкод 3017620422003: ${off}; поиск в сети: ${net}; неверный ключ: ${bad}`);
   await dev.close();
-})().catch((e) => { try { shot('99-fail'); } catch {} let l = ''; try { l = adb('logcat', '-d').toString().split('\n').filter((x) => /Capacitor|FATAL|Console|chromium.*(ERROR|FATAL)/.test(x)).slice(-6).join('\n'); } catch {} let why = ''; try { why = adb('logcat', '-d').toString().split('\n').filter((x) => /app\.tarelka|com\.google\.android\.webview|lowmemorykiller|FATAL EXCEPTION|Fatal signal/.test(x) && /Kill|kill|died|FATAL|Fatal|Force stop|force-stop|crash|ANR|replaced|low/i.test(x)).slice(-8).map((x) => x.slice(6, 230)).join('\n'); } catch {}
+})().catch((e) => { try { shot('99-fail'); } catch {} let l = ''; try { l = adb('logcat', '-d').toString().split('\n').filter((x) => /Capacitor|FATAL|Console|chromium.*(ERROR|FATAL)/.test(x)).slice(-6).join('\n'); } catch {} let why = ''; try { why = adb('logcat', '-d').toString().split('\n').filter((x) => /app\.tarelka|com\.google\.android\.webview|lowmemorykiller|libc |DEBUG|cr_|enderProcess|FATAL EXCEPTION|Fatal signal/.test(x) && /Kill|kill|died|FATAL|Fatal|Force stop|force-stop|crash|ANR|replaced|low|gone|signal|abort/i.test(x)).slice(-8).map((x) => x.slice(6, 230)).join('\n'); } catch {}
   note(`${step}: ${e.message}`, 'error'); note(why || 'процесс не убивали', 'error'); note(l, 'error'); process.exit(1); });

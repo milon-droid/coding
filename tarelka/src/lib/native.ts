@@ -47,7 +47,7 @@ function schedule() {
     const old = (await N.getPending()).notifications; if (old.length) await N.cancel({ notifications: old.map((n) => ({ id: n.id })) });
     if (!on || (await N.checkPermissions()).display !== 'granted') return;
     const list = plan(state); if (!list.length) return;
-    await N.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true }, extra: { go: n.kind }, channelId: 'remind', smallIcon: 'ic_note' })) });
+    await N.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true }, /* точный будильник не нужен: за ним Android 14+ уводит в системные настройки */ isExactNotification: false, extra: { go: n.kind }, channelId: 'remind', smallIcon: 'ic_note' })) });
   });
   return busy;
 }

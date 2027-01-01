@@ -102,6 +102,12 @@ export function plural(n: number, one: string, few: string, many: string): strin
   return !Number.isInteger(a) ? few : d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
 }
 
+/** Ваша обычная порция: середина последних пяти записей, где вес указал человек. У догадок модели есть min и max, их не берём. */
+export function usualGrams(entries: Entry[], name: string): number | undefined {
+  const g = entries.flatMap((e) => e.items.filter((i) => i.name === name && i.min === undefined).map((i) => [e.time, i.grams])).sort((a, b) => b[0] - a[0]).slice(0, 5).map((x) => x[1]).sort((a, b) => a - b);
+  return g.length ? g[Math.floor((g.length - 1) / 2)] : undefined;
+}
+
 /** Сколько граммов в миллилитре: для объёма, снятого камерой. Супы и пюре почти как вода, салат и выпечка рыхлые. */
 export function density(name: string): number {
   return /суп|борщ|щи|сорпа|шурпа|окрошк|пюре|соус|йогурт|сметан|мёд|творог/i.test(name) ? 1 : /салат|зелень|капуст|чипс|попкорн|хлопья/i.test(name) ? 0.45 : /хлеб|булоч|баурсак|лепёшк|торт|кекс|круассан|пирог|блин|олад/i.test(name) ? 0.4 : /мяс|котлет|стейк|рыб|лосос|кур|шашлык|печень|сыр|колбас|картоф/i.test(name) ? 0.95 : 0.8;
