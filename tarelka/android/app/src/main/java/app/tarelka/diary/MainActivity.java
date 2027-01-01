@@ -18,9 +18,13 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         shown = false;
         final long start = SystemClock.uptimeMillis();
-        SplashScreen splash = SplashScreen.installSplashScreen(this);
-        splash.setKeepOnScreenCondition(() -> !shown && SystemClock.uptimeMillis() - start < 3000);
-        splash.setOnExitAnimationListener(v -> v.getView().animate().alpha(0f).setDuration(200).withEndAction(v::remove).start());
+        // Системную заставку не держим: она лежит поверх и тает, когда под ней готова наша. Рисовать страницу это не мешает.
+        SplashScreen.installSplashScreen(this).setOnExitAnimationListener(v -> v.getView().post(new Runnable() {
+            @Override public void run() {
+                if (!shown && SystemClock.uptimeMillis() - start < 3000) { v.getView().postDelayed(this, 30); return; }
+                v.getView().animate().alpha(0f).setDuration(200).withEndAction(v::remove).start();
+            }
+        }));
         registerPlugin(TarelochnikPlugin.class);
         registerPlugin(EyesPlugin.class);
         super.onCreate(savedInstanceState);
