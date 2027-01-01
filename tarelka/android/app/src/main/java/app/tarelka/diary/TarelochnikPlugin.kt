@@ -1,12 +1,16 @@
 package app.tarelka.diary
 
+import android.Manifest
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.os.Build
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.util.Base64
 import android.view.WindowManager
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
@@ -24,6 +28,13 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.getcapacitor.annotation.Permission
+import com.getcapacitor.annotation.PermissionCallback
+import com.getcapacitor.PermissionState
+import com.google.ar.core.ArCoreApk
+import androidx.health.connect.client.records.HeartRateRecord
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.time.Instant
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -33,21 +44,25 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /** Всё, чего нет у веб-страницы: виджет, голос, шаги, измерение камерой. */
-@CapacitorPlugin(name = "Tarelochnik")
+@CapacitorPlugin(
+    name = "Tarelochnik",
+    permissions = [Permission(strings = [Manifest.permission.RECORD_AUDIO], alias = "mic"), Permission(strings = [Manifest.permission.ACTIVITY_RECOGNITION], alias = "walk"), Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notes")],
+)
 class TarelochnikPlugin : Plugin() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val wanted = setOf(HealthPermission.getReadPermission(StepsRecord::class), HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class))
+    private val wanted = setOf(HealthPermission.getReadPermission(StepsRecord::class), HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class), HealthPermission.getReadPermission(HeartRateRecord::class))
     private var ask: ActivityResultLauncher<Set<String>>? = null
     private var asking: PluginCall? = null
 
     override fun load() {
+        alive = this
         ask = bridge.registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { got ->
             asking?.resolve(JSObject().put("granted", got.contains(HealthPermission.getReadPermission(StepsRecord::class))))
             asking = null
         }
     }
 
-    override fun handleOnDestroy() { if (front === this) front = null; tts?.shutdown(); tts = null; scope.cancel() }
+    override fun handleOnDestroy() { if (front === this) front = null; if (alive === this) alive = null; ears?.stop(); ears = null; WorkoutService.end(context); tts?.shutdown(); tts = null; scope.cancel() }
 
     // Страница не всегда узнаёт, что приложение снова на экране, поэтому сообщаем ей сами.
     override fun handleOnResume() { front = this; notifyListeners("wake", JSObject()) }
@@ -56,6 +71,10 @@ class TarelochnikPlugin : Plugin() {
 
     companion object {
         @Volatile private var front: TarelochnikPlugin? = null
+        @Volatile private var alive: TarelochnikPlugin? = null // жив и тогда, когда экран погас
+
+        fun tick() { alive?.notifyListeners("tick", JSObject()) }
+        fun act(what: String) { alive?.notifyListeners("act", JSObject().put("do", what)) }
 
         /** На виджете отметили воду, а приложение уже открыто. */
         fun drunk() { front?.notifyListeners("wake", JSObject()) }
@@ -128,6 +147,12 @@ class TarelochnikPlugin : Plugin() {
     }
 
     private fun ready(status: Int) {
+        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String?) { ears?.deafUntil = Long.MAX_VALUE }
+            override fun onDone(id: String?) { ears?.deafUntil = System.currentTimeMillis() + 300 }
+            override fun onStop(id: String?, cut: Boolean) = onDone(id)
+            @Deprecated("Deprecated in Java") override fun onError(id: String?) = onDone(id)
+        })
         voice = status == TextToSpeech.SUCCESS && (tts?.setLanguage(Locale.forLanguageTag("ru-RU")) ?: -2) >= TextToSpeech.LANG_AVAILABLE
         // Пока голос просыпался, могло накопиться несколько фраз: нужна только последняя.
         queue.dropLast(1).forEach { it.resolve(JSObject().put("ok", voice)) }
@@ -139,6 +164,91 @@ class TarelochnikPlugin : Plugin() {
     private fun say(call: PluginCall) {
         val r = tts?.speak(call.getString("text") ?: "", TextToSpeech.QUEUE_FLUSH, null, "coach")
         call.resolve(JSObject().put("ok", r == TextToSpeech.SUCCESS))
+    }
+
+    // ---- тренировка: таймер на блокировке и команды голосом ----
+    @PluginMethod
+    fun work(call: PluginCall) {
+        val d = call.data; val left = d.optLong("left")
+        WorkoutService.show(context, WorkoutService.Now(d.optString("title"), d.optString("next"), WorkoutService.color(d.optString("color")), System.currentTimeMillis() + left, left, d.optLong("full", 1), d.optInt("n"), d.optInt("of"), d.optBoolean("paused"), d.optBoolean("rest")))
+        // Спрашиваем один раз и не мешаем: без разрешения тренировка идёт как обычно, просто без таймера на блокировке.
+        val p = context.getSharedPreferences("asked", 0)
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notes") != PermissionState.GRANTED && !p.getBoolean("work", false)) { p.edit().putBoolean("work", true).apply(); requestPermissionForAlias("notes", call, "noted") } else call.resolve()
+    }
+
+    @PermissionCallback
+    private fun noted(call: PluginCall) { WorkoutService.now?.let { WorkoutService.show(context, it) }; call.resolve() }
+
+    @PluginMethod
+    fun workEnd(call: PluginCall) { WorkoutService.end(context); call.resolve() }
+
+    private var ears: Ears? = null
+
+    @PluginMethod
+    fun ears(call: PluginCall) {
+        if (call.getBoolean("on", false) != true) { ears?.stop(); ears = null; WorkoutService.ears = false; call.resolve(JSObject().put("ok", true)); return }
+        if (getPermissionState("mic") != PermissionState.GRANTED) requestPermissionForAlias("mic", call, "miked") else hear(call)
+    }
+
+    @PermissionCallback
+    private fun miked(call: PluginCall) { if (getPermissionState("mic") == PermissionState.GRANTED) hear(call) else call.resolve(JSObject().put("ok", false).put("why", "Нет доступа к микрофону. Разрешите его в настройках телефона")) }
+
+    private fun hear(call: PluginCall) {
+        ears?.stop(); var answered = false
+        fun answer(o: JSObject) { if (!answered) { answered = true; call.resolve(o) } }
+        ears = Ears(context.applicationContext, { act(it) }, { why -> activity?.runOnUiThread { answer(JSObject().put("ok", false).put("why", why)) } }).also { it.start() }
+        WorkoutService.ears = true; WorkoutService.now?.let { WorkoutService.show(context, it) }
+        bridge.webView.postDelayed({ answer(JSObject().put("ok", true)) }, 15_000)
+    }
+
+    // ---- разминка вовремя ----
+    @PluginMethod
+    fun desk(call: PluginCall) {
+        val on = call.getBoolean("on", false) == true
+        if (on && !Desk.can(context)) { call.resolve(JSObject().put("ok", false).put("why", "Нужны сервисы Google Play")); return }
+        if (on && !Desk.allowed(context)) { requestPermissionForAlias("walk", call, "walked"); return }
+        sit(call)
+    }
+
+    @PermissionCallback
+    private fun walked(call: PluginCall) { if (Desk.allowed(context)) sit(call) else call.resolve(JSObject().put("ok", false).put("why", "Без доступа к физической активности телефон не узнает, что вы засиделись")) }
+
+    private fun sit(call: PluginCall) { Desk.set(context, call.getBoolean("on", false) == true, call.getString("wake") ?: "07:00", call.getString("bed") ?: "23:00", call.data.optLong("moved")); call.resolve(JSObject().put("ok", true)) }
+
+    // ---- Барсик в комнате ----
+    @PluginMethod
+    fun roomCan(call: PluginCall) {
+        fun look(n: Int) {
+            val a = runCatching { ArCoreApk.getInstance().checkAvailability(context) }.getOrNull()
+            if (a?.isTransient == true && n < 10) bridge.webView.postDelayed({ look(n + 1) }, 200) else call.resolve(JSObject().put("ok", a?.isSupported == true))
+        }
+        activity.runOnUiThread { look(0) }
+    }
+
+    @PluginMethod
+    fun room(call: PluginCall) {
+        val d = call.data; val f = d.getJSONArray("frames")
+        val moves = List(f.length()) { i -> Base64.decode(f.getString(i), Base64.DEFAULT).let { b -> FloatArray(b.size / 4).also { ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(it) } } }
+        RoomActivity.kit = RoomActivity.Scene(d.optString("vert"), d.optString("frag"), d.optString("sv"), d.optString("sf"), d.getInt("bones"), d.getInt("fps"), moves)
+        startActivityForResult(call, Intent(context, RoomActivity::class.java), "roomed")
+    }
+
+    @ActivityCallback
+    private fun roomed(call: PluginCall?, r: ActivityResult) {
+        RoomActivity.kit = null; val why = r.data?.getStringExtra("error")
+        if (why != null && why != "simple") call?.reject(why) else call?.resolve(JSObject().put("ok", why == null))
+    }
+
+    @PluginMethod
+    fun heart(call: PluginCall) {
+        scope.launch {
+            try {
+                val c = HealthConnectClient.getOrCreate(context)
+                if (HealthPermission.getReadPermission(HeartRateRecord::class) !in c.permissionController.getGrantedPermissions()) { call.resolve(JSObject().put("avg", 0).put("max", 0)); return@launch }
+                val r = c.aggregate(AggregateRequest(setOf(HeartRateRecord.BPM_AVG, HeartRateRecord.BPM_MAX), TimeRangeFilter.between(Instant.ofEpochMilli(call.data.optLong("from")), Instant.ofEpochMilli(call.data.optLong("to")))))
+                call.resolve(JSObject().put("avg", r[HeartRateRecord.BPM_AVG] ?: 0L).put("max", r[HeartRateRecord.BPM_MAX] ?: 0L))
+            } catch (e: Exception) { call.reject("Не получилось прочитать пульс") }
+        }
     }
 
     @PluginMethod
@@ -176,7 +286,8 @@ class TarelochnikPlugin : Plugin() {
                 else -> "none"
             })
             val granted = s == HealthConnectClient.SDK_AVAILABLE && runCatching { HealthConnectClient.getOrCreate(context).permissionController.getGrantedPermissions().any { it in wanted } }.getOrDefault(false)
-            call.resolve(out.put("granted", granted))
+            val heart = granted && runCatching { HealthPermission.getReadPermission(HeartRateRecord::class) in HealthConnectClient.getOrCreate(context).permissionController.getGrantedPermissions() }.getOrDefault(false)
+            call.resolve(out.put("granted", granted).put("heart", heart))
         }
     }
 

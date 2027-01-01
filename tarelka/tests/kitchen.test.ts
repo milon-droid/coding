@@ -54,7 +54,7 @@ test('тренировки', () => {
   expect(MOVES.every((m) => m.a.length === 22 && m.b.length === 22 && [...m.a, ...m.b].every((x) => x >= 0 && x <= 100))).toBe(true);
   for (const g of GROUPS) expect(new Set(g.sets.map((x) => [...x].sort().join())).size).toBe(g.sets.length);
   expect(new Set(MOVES.map((m) => m.id)).size).toBe(MOVES.length); expect(MOVES.every((m) => GROUPS.some((g) => g.sets.flat().includes(m.id)) || Object.values(FREE).flat().includes(m.id))).toBe(true);
-  for (const p of GROUPS.flatMap((g) => g.sets.map((_, i) => planOf(g, i)))) { expect(p.list.every((x) => MOVES.some((m) => m.id === x))).toBe(true); expect(seconds(p)).toBeGreaterThan(240); const k = planKcal(p, 70) / (seconds(p) / 60); expect(k).toBeGreaterThan(0.8); expect(k).toBeLessThan(8); }
+  for (const p of GROUPS.flatMap((g) => g.sets.map((_, i) => planOf(g, i)))) { expect(p.list.every((x) => MOVES.some((m) => m.id === x))).toBe(true); expect(seconds(p)).toBeGreaterThan(170); const k = planKcal(p, 70) / (seconds(p) / 60); expect(k).toBeGreaterThan(0.8); expect(k).toBeLessThan(8); }
 });
 test('набор меняется каждый день и не повторяет прошлый', () => {
   const abs = GROUPS.find((g) => g.id === 'abs')!; let prev = -1; const days: Record<string, any> = {};

@@ -85,6 +85,7 @@ const g = (id: string, title: string, sub: string, color: string, t: [number, nu
 export const GROUPS: Group[] = [
   g('snow', 'Снежный бой', 'Весело, можно с детьми', '#1d6fa5', [40, 15, 2], 'march snow step punch snow / step snow skater snow punch / march snow squat snow elbow', { fest: true }),
   g('morning', 'Зарядка', 'Легко проснуться', '#b87400', [35, 10, 1], 'march side squat calf punch cat fold / reach twist step sumo circles open fold / neck march bow elbow lateral side child / reach elbow chairup open calf twist cat'),
+  g('desk', 'Разминка у стола', 'Шея и спина, 3 минуты', '#1f7668', [25, 5, 1], 'neck reach open twist hug chairup / reach neck side open hug calf / twist neck open reach fold chairup'),
   g('power', 'Силовая', 'На всё тело', '#35506b', [40, 20, 2], 'squat push row crunch bridge / sumo press plank rdl dips / lunge curl wide bug super / split french row raise onebridge'),
   g('quiet', 'Тихая', 'Без прыжков, соседи не услышат', '#3f7a22', [40, 15, 2], 'march squat step lunge punch bridge / elbow sumo punch sidelunge step plank / step split skater chairup march crunch / punch rdl elbow lunge step dog'),
   g('burn', 'Сжигатель', 'Интенсивно', '#c8321f', [40, 20, 2], 'jacks squat climb punch knees lunge / skater knees push jacks sidelunge plank / climb sumo punch skater jacks bike / knees split jacks elbow climb squat'),
@@ -104,7 +105,9 @@ export function noGear(list: string[]): string[] {
   const used = new Set(list.filter((id) => !heavy(id)));
   return list.map((id) => { if (!heavy(id)) return id; const to = FREE[id].find((x) => !used.has(x)) ?? FREE[id][0]; used.add(to); return to; });
 }
-export const planOf = (x: Group, i: number, gear = true): Plan => ({ id: x.id, title: x.title, color: x.color, work: x.work, rest: x.rest, rounds: x.rounds, list: gear ? x.sets[i] : noGear(x.sets[i]), set: `${x.id}:${i}` });
+const five = (x: number) => Math.round(x / 5) * 5;
+/** level от −3 до 3: легче — меньше работы и больше отдыха, труднее — наоборот. */
+export const planOf = (x: Group, i: number, gear = true, level = 0): Plan => ({ id: x.id, title: x.title, color: x.color, work: five(x.work * (1 + 0.13 * level)), rest: Math.max(5, five(x.rest * (1 - 0.13 * level))), rounds: x.rounds, list: gear ? x.sets[i] : noGear(x.sets[i]), set: `${x.id}:${i}` });
 /** Какой набор сегодня: меняется каждый день и не повторяет тот, что вы делали в прошлый раз. */
 export function setOf(x: Group, date: string, days: Record<string, { date: string; moves?: { set?: string }[] }>): number {
   const [y, m, d] = date.split('-').map(Number), i = Math.floor(Date.UTC(y, m - 1, d) / 864e5) % x.sets.length;
@@ -115,3 +118,9 @@ export const seconds = (p: Plan) => p.rounds * p.list.length * (p.work + p.rest)
 /** Расход: MET × вес × часы, для отдыха между подходами MET 1,5. Вычитаем покой (1 MET): он уже есть в дневной норме. */
 export const burn = (met: number, kg: number, sec: number) => Math.max(0, met - 1) * kg * (sec / 3600);
 export const planKcal = (p: Plan, kg: number) => p.rounds * p.list.reduce((s, id) => s + burn(move(id).met, kg, p.work) + burn(1.5, kg, p.rest), 0);
+
+export type Feel = 'easy' | 'ok' | 'hard';
+/** Следующая тренировка по ощущениям: один шаг за раз. */
+export const nextLevel = (level: number, feel: Feel) => Math.max(-3, Math.min(3, level + (feel === 'easy' ? 1 : feel === 'hard' ? -1 : 0)));
+/** Пульс слишком высокий для возраста: выше 88% от предела (Танака: 208 − 0,7 × возраст). */
+export const tooHard = (avg: number, age: number) => avg > 0.88 * (208 - 0.7 * age);

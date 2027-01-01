@@ -11,3 +11,4 @@ android/capacitor-cordova-android-plugins/
 *.keystore
 __pycache__
 public/ort/
+public/mp/

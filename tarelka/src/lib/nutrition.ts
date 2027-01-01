@@ -8,7 +8,7 @@ export interface Entry {
   /** Отпечаток фото, если человек поправил блюдо: по нему приложение узнаёт похожее в следующий раз. */
   vec?: string;
 }
-export interface Move { title: string; min: number; kcal: number; time: number; set?: string }
+export interface Move { title: string; min: number; kcal: number; time: number; set?: string; hr?: number }
 export interface Day { date: string; water: number; weight?: number; moves?: Move[] }
 export type Sex = 'f' | 'm';
 export type Aim = 'lose' | 'keep' | 'gain';

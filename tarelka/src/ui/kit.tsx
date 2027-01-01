@@ -21,13 +21,14 @@ const P: Record<string, string> = {
   gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', pan: 'M3 10h12v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM15 11.500h6M7 6c0-1 1-1 1-2M11 6c0-1 1-1 1-2', run: 'M14 5.500h.01M7 21l3-5 3 2v4M6 12l4-3.500 4 1.500 1.500 3H19M10 16l1.500-6', leaf: 'M5 19c0-9 5-14 14-14 0 9-4 14-11 14-1 0-2-.3-3-1M5 19c2-4 5-7 9-9',
   snow: 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500', lamp: 'M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0c-.6.5-.9 1.200-.9 2H9.400c0-.8-.3-1.500-.9-2z', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4', heart: 'M12 20s-7.500-4.500-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.500-7.500 10-7.500 10z', widget: 'M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z',
   sound: 'M4 9.500v5h4l5 4v-13l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11', mute: 'M4 9.500v5h4l5 4v-13l-5 4zM17 9.500l4.500 5M21.500 9.500l-4.500 5', table: 'M4 10c0-2 3.600-3.500 8-3.500s8 1.500 8 3.500-3.600 3.500-8 3.500S4 12 4 10zM6 13l-1 7M18 13l1 7M12 13.500V20',
+  man: 'M12 6.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 8.500v6M6 10l6-1 6 1M12 14.500l-3.500 7M12 14.500l3.500 7', video: 'M3 7h11v10H3zM14 10.500l7-3.500v10l-7-3.500', room: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M12 8l4 2.200v4L12 16.400l-4-2.200v-4z', paw: 'M12 20c-3 0-5-1.300-5-3.300C7 14.500 9.500 12 12 12s5 2.500 5 4.700c0 2-2 3.300-5 3.300zM5.500 12.500h.01M9 8h.01M15 8h.01M18.500 12.500h.01',
   cube: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', check: 'M5 12.500l4.500 4.500L19 7', play: 'M8 5l11 7-11 7z', pause: 'M8 5v14M16 5v14', again: 'M20 11a8 8 0 1 0-2.500 6M20 5v6h-6', spark: 'M12 3l1.800 6.200L20 11l-6.200 1.800L12 19l-1.800-6.200L4 11l6.200-1.800zM19 17v4M17 19h4', save: 'M12 4v11M7.500 11L12 15.500 16.500 11M5 20h14',
 };
 export const Icon = ({ n, fill }: { n: string; fill?: boolean }) => (
   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={P[n]} /></svg>
 );
-export const IconBtn = ({ n, label, onClick, fill }: { n: string; label: string; onClick: () => void; fill?: boolean }) => (
-  <button type="button" class="icon-btn" aria-label={label} onClick={onClick}><Icon n={n} fill={fill} /></button>
+export const IconBtn = ({ n, label, onClick, fill, on }: { n: string; label: string; onClick: () => void; fill?: boolean; on?: boolean }) => (
+  <button type="button" class="icon-btn" aria-label={label} aria-pressed={on} onClick={onClick}><Icon n={n} fill={fill} /></button>
 );
 /** Куда ведут «i» и шестерёнка: App подставляет переходы, чтобы не тащить их через каждый экран. */
 export type Topic = 'today' | 'cook' | 'sport' | 'progress' | 'add' | 'irbis' | 'vitamins';

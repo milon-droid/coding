@@ -12,6 +12,7 @@ const copyWasm = {
       for (const x of ['js', 'wasm']) if (!existsSync(`public/litert/${f}.${x}`)) cpSync(`node_modules/@litertjs/core/wasm/${f}.${x}`, `public/litert/${f}.${x}`);
     mkdirSync('public/ort', { recursive: true });
     for (const x of ['mjs', 'wasm']) cpSync(`node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.${x}`, `public/ort/ort-wasm-simd-threaded.${x}`);
+    mkdirSync('public/mp', { recursive: true }); for (const x of ['js', 'wasm']) cpSync(`node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.${x}`, `public/mp/vision_wasm_internal.${x}`);
     cpSync('node_modules/zxing-wasm/dist/reader/zxing_reader.wasm', 'public/zxing/zxing_reader.wasm');
   },
 };

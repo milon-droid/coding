@@ -42,7 +42,7 @@ export function App() {
     const wake = () => { const now = dayKey(); if (now !== last) { setDate((d) => (d === last ? now : d)); last = now; } };
     document.addEventListener('visibilitychange', wake); const minute = setInterval(wake, 30_000);
     // Нажали на виджет, ярлык или напоминание.
-    const off = connect((where) => { setDate(dayKey()); if (where === 'move') { setStack([]); setTab('sport'); } else if (where === 'water') { setStack([]); setTab('today'); } else if (where === 'irbis') { setTab('today'); setStack([{ s: 'irbis' }]); } else if (where === 'table') { setTab('today'); setStack([{ s: 'add' }, { s: 'table' }]); } else { setTab('today'); setStack([{ s: 'add', start: where === 'say' || where === 'cam' ? where : undefined }]); } }, () => isFest(state.settings));
+    const off = connect((where) => { setDate(dayKey()); if (where === 'move') { setStack([]); setTab('sport'); } else if (where === 'water') { setStack([]); setTab('today'); } else if (where === 'desk') { setTab('sport'); setStack([{ s: 'workout', id: 'desk' }]); } else if (where === 'irbis') { setTab('today'); setStack([{ s: 'irbis' }]); } else if (where === 'table') { setTab('today'); setStack([{ s: 'add' }, { s: 'table' }]); } else { setTab('today'); setStack([{ s: 'add', start: where === 'say' || where === 'cam' ? where : undefined }]); } }, () => isFest(state.settings));
     const h = Capacitor.isNativePlatform() ? Native.addListener('backButton', () => {
       if (!document.dispatchEvent(new CustomEvent('inner-back', { cancelable: true }))) return;
       if (live.current.stack.length) back(); else if (live.current.tab !== 'today') setTab('today'); else Native.minimizeApp();

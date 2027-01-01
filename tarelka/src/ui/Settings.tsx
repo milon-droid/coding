@@ -50,6 +50,7 @@ function Norm({ s, put }: { s: S; put: Put }) {
 function Reminders({ r, put }: { r: Remind; put: Put }) {
   const set = (x: Partial<Remind>, ok?: string) => put({ remind: { ...state.settings.remind, ...x } }, ok);
   const flip = async (k: 'meals' | 'water' | 'move', v: boolean) => { if (v && !(await allowNotes().catch(() => false))) return toast('Разрешите уведомления для Тарелочника в настройках телефона'); await set({ [k]: v }); };
+  const sit = async (on: boolean) => { if (on && !(await allowNotes().catch(() => false))) return toast('Разрешите уведомления для Тарелочника в настройках телефона'); const x = await Phone.desk({ on, wake: r.wake, bed: r.bed, moved: 0 }).catch((e) => ({ ok: false, why: errText(e) })); if (!x.ok) return toast(x.why ?? 'Не получилось'); await put({ desk: on }); };
   const field = (id: string, l: string, v: string, on: (v: string) => void) => <label class="field" for={id}><span>{l}</span><input id={id} type="time" value={v} onChange={(e) => { const t = e.currentTarget.value; if (isTime(t)) on(t); else e.currentTarget.value = v; }} /></label>;
   const time = (k: 'breakfast' | 'lunch' | 'dinner' | 'moveAt', l: string) => field('t-' + k, l, r[k], (v) => set({ [k]: v }));
   // Сменили режим — вода и еда переезжают вслед за ним.
@@ -64,6 +65,7 @@ function Reminders({ r, put }: { r: Remind; put: Put }) {
     {r.water && <div class="times">{r.waterAt.map((t, i) => <span key={t}><input type="time" aria-label={`Вода ${i + 1}`} value={t} onChange={(e) => { const v = e.currentTarget.value; if (isTime(v)) water(r.waterAt.map((x) => (x === t ? v : x))); else e.currentTarget.value = t; }} /><IconBtn n="close" label={`Убрать ${t}`} onClick={() => water(r.waterAt.filter((x) => x !== t))} /></span>)}
       {r.waterAt.length < 15 && <button type="button" class="btn ghost" onClick={more}><Icon n="plus" />Время</button>}</div>}
     <Toggle on={r.move} label="Размяться" onChange={(v) => flip('move', v)} />{r.move && <div class="grid">{time('moveAt', 'Когда')}</div>}
+    {phone && <Toggle on={state.settings.desk} label="Засиделся" hint="После двух часов без движения" onChange={sit} />}
     <p class="sub">Что уже сделано, о том не напомним. Если неделю не открывать приложение, напоминания замолчат.</p></>;
 }
 
@@ -91,16 +93,17 @@ function Ai({ s, put }: { s: S; put: Put }) {
         {s.provider === 'openai' && <label class="field" for="url"><span>Адрес сервера</span><input id="url" type="url" defaultValue={s.openaiUrl} onChange={(e) => { const v = e.currentTarget.value.trim(); if (/^https:\/\/\S+$/.test(v)) put({ openaiUrl: v }); else { e.currentTarget.value = s.openaiUrl; toast('Адрес должен начинаться с https://'); } }} /></label>}</div>}</details></>;
 }
 
-const WIDS = [['day', 'Мой день'], ['cub', 'Барсик'], ['plate', 'Тарелка'], ['water', 'Вода'], ['quick', 'Быстрые кнопки']];
+const WIDS: [string, string, number, number][] = [['day', 'Мой день', 720, 376], ['cub', 'Барсик', 480, 510], ['plate', 'Тарелка', 720, 346], ['water', 'Вода', 495, 252], ['quick', 'Быстрые кнопки', 720, 184]];
 function OnPhone({ s, put }: { s: S; put: Put }) {
   const [hc, setHc] = useState<'ok' | 'update' | 'none'>('none');
-  useEffect(() => { if (phone) Phone.healthState().then((x) => setHc(x.state), () => {}); }, []);
+  const [heart, setHeart] = useState(true), look = () => { if (phone) Phone.healthState().then((x) => { setHc(x.state); setHeart(x.heart !== false); }, () => {}); };
+  useEffect(look, []);
   if (!phone) return <p class="sub">Виджеты и шаги работают в приложении для Android.</p>;
   const steps = async (v: boolean) => { try { if (v && !(await Phone.healthAsk()).granted) return toast('Доступ к шагам не дан'); await put({ health: v }, v ? 'Шаги подключены' : ''); } catch (e) { toast(errText(e)); } };
   const pin = (which: string) => Phone.pin({ which }).then((x) => { if (!x.ok) toast('Зажмите пустое место на экране, выберите «Виджеты» и Тарелочник'); }, (e) => toast(errText(e)));
   return <><p class="sub">Нажмите на виджет, и он встанет на экран телефона. Размер можно менять.</p>
-    <div class="wids">{WIDS.map(([id, name]) => <button type="button" key={id} class={id} aria-label={`Добавить виджет: ${name}`} onClick={() => pin(id)}><img src={`widgets/${id}.webp`} alt="" loading="lazy" /><b>{name}</b></button>)}</div>
-    {hc === 'ok' ? <Toggle on={s.health} label="Шаги, бета" hint="Из Health Connect" onChange={steps} /> : <p class="sub pad">{hc === 'update' ? 'Чтобы видеть шаги, обновите Health Connect в Google Play.' : 'Шаги появятся, если установить Health Connect из Google Play.'}</p>}
+    <div class="wids">{WIDS.map(([id, name, w, h]) => <button type="button" key={id} class={id} aria-label={`Добавить виджет: ${name}`} onClick={() => pin(id)}><img src={`widgets/${id}.webp`} width={w} height={h} alt="" loading="lazy" /><b>{name}</b></button>)}</div>
+    {hc === 'ok' ? <><Toggle on={s.health} label="Шаги и пульс" hint="Из Health Connect" onChange={steps} />{s.health && !heart && <button type="button" class="link" onClick={() => steps(true).then(() => look())}>Добавить пульс с часов</button>}</> : <p class="sub pad">{hc === 'update' ? 'Чтобы видеть шаги, обновите Health Connect в Google Play.' : 'Шаги появятся, если установить Health Connect из Google Play.'}</p>}
     <p class="sub pad">Объём порции камерой (бета) спрятан в записи: нажмите на продукт и выберите «Измерить камерой».</p></>;
 }
 

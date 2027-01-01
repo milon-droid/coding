@@ -14,8 +14,8 @@ android {
         applicationId "app.tarelka.diary"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
-        versionName "2.2"
+        versionCode 7
+        versionName "2.3"
         // Телефонам нужны только ARM-библиотеки; эмулятору в CI передаём -Pabis=x86_64.
         ndk { abiFilters(*(project.findProperty("abis") ?: "arm64-v8a,armeabi-v7a").split(",")) }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -36,6 +36,7 @@ android {
             }
         }
     }
+    sourceSets { main.assets.srcDirs += "src/main/voice" } // модель речи: её не трогает cap sync
     packaging { jniLibs { useLegacyPackaging = true } } // сжатые библиотеки: установочный файл заметно меньше
     testOptions { unitTests { includeAndroidResources = true; all { maxHeapSize = '2g'; systemProperty 'robolectric.graphicsMode', 'NATIVE'; if (System.getenv('ROBO_REPO')) systemProperty 'robolectric.dependency.repo.url', System.getenv('ROBO_REPO') } } }
     buildTypes {
@@ -56,6 +57,10 @@ dependencies {
     implementation "com.google.ai.edge.litert:litert:1.4.2"
     implementation "com.microsoft.onnxruntime:onnxruntime-android:1.32.0"
     implementation "com.google.ar:core:1.58.0"
+    implementation "androidx.core:core:$rootProject.ext.androidxCoreVersion"
+    implementation "com.google.android.gms:play-services-location:21.4.0"
+    implementation "com.alphacephei:vosk-android:0.3.75@aar"
+    implementation "net.java.dev.jna:jna:5.18.1@aar"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
     testImplementation "junit:junit:$junitVersion"
     testImplementation "org.robolectric:robolectric:4.16"

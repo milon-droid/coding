@@ -3,9 +3,20 @@ import { dayKey, entryMacro, MEAL_COLOR, MEAL_KEYS } from './nutrition';
 import { plan, wakeOn } from './remind';
 import { saveDay, state, subscribe } from './store';
 
+export type Act = 'next' | 'pause' | 'go' | 'left' | 'again' | 'end';
 export interface Health { steps: number; kcal: number }
 interface Plugin {
-  addListener(e: 'wake', f: () => void): Promise<{ remove(): Promise<void> }>;
+  addListener(e: 'wake' | 'tick', f: () => void): Promise<{ remove(): Promise<void> }>;
+  addListener(e: 'act', f: (x: { do: Act }) => void): Promise<{ remove(): Promise<void> }>;
+  /** Тренировка идёт: таймер в уведомлении и на заблокированном экране. */
+  work(o: { title: string; next: string; color: string; left: number; full: number; n: number; of: number; paused: boolean; rest: boolean }): Promise<void>;
+  workEnd(): Promise<void>;
+  /** Команды голосом. ok: false — почему-то нельзя слушать. */
+  ears(o: { on: boolean }): Promise<{ ok: boolean; why?: string }>;
+  room(o: { vert: string; frag: string; sv: string; sf: string; bones: number; frames: string[]; fps: number }): Promise<{ ok: boolean }>;
+  roomCan(): Promise<{ ok: boolean }>;
+  desk(o: { on: boolean; wake: string; bed: string; moved: number }): Promise<{ ok: boolean; why?: string }>;
+  heart(o: { from: number; to: number }): Promise<{ avg: number; max: number }>;
   start(): Promise<{ go?: string; water?: { date: string; ml: number }[] }>;
   widget(o: Record<string, unknown>): Promise<void>;
   pin(o: { which: string }): Promise<{ ok: boolean }>;
@@ -14,7 +25,7 @@ interface Plugin {
   hush(): Promise<void>;
   awake(o: { on: boolean }): Promise<void>;
   measure(o: { title: string }): Promise<{ ml?: number }>;
-  healthState(): Promise<{ state: 'ok' | 'update' | 'none'; granted: boolean }>;
+  healthState(): Promise<{ state: 'ok' | 'update' | 'none'; granted: boolean; heart?: boolean }>;
   healthAsk(): Promise<{ granted: boolean }>;
   healthRead(o: { from: number; to: number }): Promise<Health>;
 }
@@ -41,6 +52,7 @@ function sync(fest: () => boolean) {
     const parts = MEAL_KEYS.map((m) => ({ c: MEAL_COLOR[m], k: list.filter((e) => e.meal === m).reduce((s, e) => s + entryMacro(e).kcal, 0) })).filter((x) => x.k > 0), eaten = parts.reduce((s, x) => s + x.k, 0);
     await Phone.widget({ date, eaten: Math.round(eaten), left: Math.round(g - eaten), goal: g, water: day?.water ?? 0, waterGoal: state.settings.water, cup: state.settings.cup, fest: fest(), parts, has: list.length > 0, min: (day?.moves ?? []).reduce((s, m) => s + m.min, 0), wake: wakeOn(date, r), bed: r.bed, waterAt: r.waterAt }).catch(() => {});
     await schedule().catch(() => {});
+    if (state.settings.desk) { const all = state.days[date]?.moves ?? []; await Phone.desk({ on: true, wake: wakeOn(date, r), bed: r.bed, moved: all.length ? all[all.length - 1].time : 0 }).catch(() => {}); }
   }, 400);
 }
 let busy: Promise<void> = Promise.resolve();

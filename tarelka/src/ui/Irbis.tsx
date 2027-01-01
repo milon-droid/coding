@@ -1,4 +1,8 @@
 import { useRef, useState } from 'preact/hooks';
+import { Phone, phone } from '../lib/native';
+import { frames, N } from '../lib/rig';
+import { FRAG, SF, SV, VERT } from '../lib/toy';
+import { Room } from './Room';
 import { dayKey, plural } from '../lib/nutrition';
 import { care, joys, look, need, week, type Care } from '../lib/care';
 import { asleep, clock } from '../lib/remind';
@@ -17,11 +21,19 @@ export function Irbis({ onBack, onMove }: { onBack: () => void; onMove: () => vo
   const face = (x: Care, i: number) => look(x, i < 6 ? x.seed : night);
   const pet = () => { const b = cub.current!.getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height * 0.3); navigator.vibrate?.([12, 50, 12]); cub.current!.animate([{ transform: 'none' }, { transform: 'scale(1.06,.93)' }, { transform: 'translateY(-7%) scale(.97,1.05)' }, { transform: 'scale(1.04,.96)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' }); };
   const row = (icon: string, ok: boolean | null, title: string, text: string, act?: [string, () => void]) => <li class={ok === null ? '' : ok ? 'ok' : 'bad'}><i><Icon n={ok ? 'check' : icon} /></i><span class="grow"><b>{title}</b><small>{text}</small></span>{act && <button type="button" class="btn ghost" onClick={act[1]}>{act[0]}</button>}</li>;
+  const [room, setRoom] = useState(false), [busy, setBusy] = useState(false);
+  // Где телефон понимает пол и стол, Барсик стоит на них; на остальных — поверх картинки с камеры.
+  const visit = async () => {
+    if (!phone) return setRoom(true); setBusy(true);
+    try { const can = (await Phone.roomCan()).ok; if (!can || !(await Phone.room({ vert: VERT, frag: FRAG, sv: SV, sf: SF, bones: N, fps: 30, frames: ['hi', 'sit', 'dance'].map((id) => frames(id, 30, hat)) })).ok) setRoom(true); } catch (e) { toast(errText(e)); } finally { setBusy(false); }
+  };
+  if (room) return <Room onBack={() => setRoom(false)} />;
   const drink = () => saveDay(t, { water: Math.min(10000, c.water + cup) }).catch((e) => toast(errText(e)));
   return <main class="irbis"><Head title="Барсик" onBack={onBack} t="irbis" />
     <div class={dark ? 'den dark' : 'den'} style={{ backgroundImage: `url(irbis/${cold ? 'winter' : 'summer'}-${dark ? 'night' : 'day'}.webp)` }}>{cold && <Snow box />}
       <p class="says" role="status">{now ? need(c, cup, s.settings.water, night) : c.seed ? 'Записей нет, Барсик спал' : c.joy ? 'Отличный был день!' : 'Бывает. Сегодня новый день'}</p>
       <button type="button" class="cub" ref={cub} aria-label="Погладить Барсика" onClick={pet}><img key={face(c, sel)} src={pic(face(c, sel), hat)} alt="" /></button></div>
+    <button type="button" class="btn wide toroom" disabled={busy} onClick={visit}><Icon n="room" />Барсик в комнате</button>
     <div class="paws">{list.map((x, i) => <button type="button" key={x.date} aria-pressed={sel === i} aria-label={dayTitle(x.date)} onClick={() => setSel(i)}><i class={x.joy ? 'joy' : ''}><img src={pic(face(x, i), hat)} alt="" loading="lazy" /></i>{i === 6 ? 'сегодня' : short(x.date)}</button>)}</div>
     <section><h2>{dayTitle(c.date)}</h2>
       <ul class="cares">
