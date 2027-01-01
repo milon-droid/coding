@@ -14,10 +14,9 @@ export async function paint(s: State, today: string): Promise<string> {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, fest = isFest(s.settings), days = Array.from({ length: 7 }, (_, i) => shiftDay(today, i - 6)), c = week(s, today);
   const font = (px: number, w = 500) => { g.font = `${w} ${px}px "Golos Text Variable", system-ui, sans-serif`; }, disc = (x: number, y: number, r: number, f: string) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const bg = g.createLinearGradient(0, 0, 0, H); ['#1f777c', '#12555a'].forEach((x, i) => bg.addColorStop(i, x)); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  // Скатерть с орнаментом внизу
+  // Скатерть со строчкой по краю
   g.fillStyle = '#f5b82e'; g.beginPath(); g.moveTo(0, 1085); g.quadraticCurveTo(W / 2, 1015, W, 1085); g.lineTo(W, H); g.lineTo(0, H); g.fill();
-  g.strokeStyle = '#12555a'; g.lineWidth = 7; g.lineCap = 'round';
-  for (let i = 0; i < 12; i++) { const x = 45 + i * 90, y = 1085 - 62 * (1 - ((x - W / 2) / (W / 2)) ** 2) * 0.56 + 36; g.beginPath(); g.moveTo(x - 26, y + 12); g.bezierCurveTo(x - 30, y - 16, x - 4, y - 14, x - 8, y + 2); g.moveTo(x + 26, y + 12); g.bezierCurveTo(x + 30, y - 16, x + 4, y - 14, x + 8, y + 2); g.moveTo(x - 26, y + 12); g.quadraticCurveTo(x, y + 30, x + 26, y + 12); g.stroke(); }
+  g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 7; g.lineCap = 'round'; g.setLineDash([24, 24]); g.beginPath(); g.moveTo(12, 1108); g.quadraticCurveTo(W / 2, 1040, W - 12, 1108); g.stroke(); g.setLineDash([]);
   if (fest) for (let i = 0; i < 70; i++) { g.globalAlpha = 0.25 + ((i * 37) % 60) / 100; disc((i * 211) % W, (i * 157) % 1000, 2 + ((i * 13) % 6), '#fff'); } g.globalAlpha = 1;
   g.textAlign = 'center'; g.fillStyle = '#fff'; font(84, 700); g.fillText('Моя неделя', W / 2, 138);
   const name = (d: string, o: Intl.DateTimeFormatOptions) => { const [y, m, n] = d.split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString('ru-RU', o); };
