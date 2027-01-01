@@ -58,7 +58,9 @@ export function understand(text: string, cup = 250, own: Food[] = [], shop?: (q:
     // «Салат из огурцов и помидоров» — одно блюдо, а не два продукта.
     if (i + 1 < parts.length) { const c = read(parts[i + 1]); if (c.q.length === 1 && c.n === undefined && !c.u) { const both = best([...a.q, ...c.q], list); if (both && both[1] >= 0.98 && both[0].name.length <= a.q.length + 2) { b = both; i++; } } }
     let f = b && b[1] >= 0.62 ? b[0].f : undefined;
-    if (!f || b![1] < 0.9) f = shop?.(a.raw.join(' ')) ?? f;
+    const near = f; if (!f || b![1] < 0.9) f = shop?.(a.raw.join(' ')) ?? f;
+    // «Фалафель с тахини»: фалафель записали, а про тахини честно говорим, что не нашли.
+    if (f && f === near) { const r = b![0], rest = a.raw.filter((w) => w.length > 3 && !r.name.concat(r.alt).some((x) => like(stem(w), x))); if (rest.length) out.miss.push(rest.join(' ')); }
     if (!f) { out.miss.push(a.raw.join(' ')); continue; }
     const drink = isDrink(f), pc = PIECE.find(([re]) => re.test(norm(f.name)))?.[1], { u } = a, k = a.n ?? 1;
     const g = u === 'g' ? k : u === 'kg' ? k * 1000 : u === 'cup' ? k * cup : u === 'glass' ? k * 200 : u === 'spoon' ? k * 15 : u === 'tea' ? k * 5

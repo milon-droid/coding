@@ -73,6 +73,12 @@ export class Goods {
     const ws = words(q); if (!ws.length) return [];
     return this.unique([...this.match(new Map(ws.map((w) => [w, 1])), true)].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([n]) => n), limit);
   }
+  /** Товар, в котором нашлись все сказанные слова. Иначе лучше промолчать, чем записать чужие калории. */
+  exact(q: string): Good | undefined {
+    const ws = words(q);
+    return this.search(q, 20).find((g) => { const own = [...this.main[g.n], ...pairs(words(g.name))];
+      return ws.every((w) => this.post.get(w)?.includes(g.n) || own.some((x) => { const n = Math.min(x.length, w.length); return near(x, w, n >= 7 ? 2 : n >= 4 ? 1 : 0) || (n >= 4 && (x.startsWith(w) || w.startsWith(x))); })); });
+  }
   /** Одинаковые товары с разными штрихкодами показываем один раз. */
   unique(order: number[], limit: number): Good[] {
     const seen = new Set<string>(), out: Good[] = [];

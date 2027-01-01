@@ -9,6 +9,7 @@ import { COMPONENTS, NUTRIENTS, nutrientsOf } from '../src/data/vitamins';
 import table from '../src/data/nutrients.json';
 import { isDrink, plural } from '../src/lib/nutrition';
 import { plan } from '../src/lib/remind';
+import { Goods } from '../src/lib/goods';
 import { understand } from '../src/lib/say';
 import { backup, DEFAULTS, parseBackup, type State } from '../src/lib/store';
 
@@ -67,4 +68,11 @@ test('копия: полдник, тренировки и свои товары'
   const s: State = { entries: [{ id: '1', date: '2026-12-31', time: 1, meal: 'party', title: 'a', eaten: 1, source: '', items: [] }], days: { '2026-12-31': { date: '2026-12-31', water: 1, moves: [{ title: 'x', min: 5, kcal: 20, time: 1 }] } }, products: { x: { name: 'x', portion: 1, per100: { kcal: 1, p: 1, f: 1, c: 1 } } }, settings: DEFAULTS };
   const b = parseBackup(backup(s)); expect(b.entries).toEqual(s.entries); expect(b.days).toEqual(Object.values(s.days)); expect(b.products).toEqual(s.products);
   expect(parseBackup(JSON.stringify({ app: 'tarelka', entries: [], days: [] })).products).toEqual({});
+});
+
+test('магазинный товар по словам — только если совпали все слова', () => {
+  const g = new Goods(fs.readFileSync('public/goods/goods.tsv', 'utf8')), said = (t: string) => understand(t, 250, [], (q) => g.exact(q));
+  for (const q of ['сникерс', 'твикс', 'кит кат', 'чокопай']) expect(g.exact(q), q).toBeTruthy();
+  const x = said('фалафель с тахини'); expect(x.items.map((i) => i.name)).toEqual(['Фалафель']); expect(x.miss).toEqual(['тахини']);
+  expect(said('съел сникерс').items[0].name).toMatch(/snickers|сникерс/i);
 });

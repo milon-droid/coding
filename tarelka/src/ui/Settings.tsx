@@ -19,7 +19,7 @@ export function Settings({ start, onBack }: { start?: Part; onBack: () => void }
   const r = s.remind, on = [r.meals && 'еда', r.water && 'вода', r.move && 'движение'].filter(Boolean).join(', ');
   return (
     <main class="settings"><Head title="Настройки" onBack={onBack} />
-      <section class="fold fest"><Toggle on={fest} label="Новогодний вид" hint={fest ? 'Снег, гирлянда и колпак' : 'Обычный вид'} onChange={(v) => put({ fest: v ? 'on' : 'off' })} /></section>
+      <section class="fold fest"><Toggle on={fest} label="Новогодний вид" hint={fest ? 'Снег, гирлянда и колпак' : 'Обычный вид'} onChange={(v) => put({ fest: isFest({ fest: 'auto' }) === v ? 'auto' : v ? 'on' : 'off' })} /></section>
       {part('norm', 'user', 'Моя норма', `${fmt(s.goal.kcal)} ккал в день`, () => <Norm s={s} put={put} />)}
       {part('remind', 'bell', 'Напоминания', on || 'Выключены', () => <Reminders r={r} put={put} />)}
       {part('ai', 'spark', s.provider === 'gemini' || !hasLlm(s) ? 'Бесплатный ИИ' : 'ИИ', hasLlm(s) ? `Подключён ${PROVIDERS[s.provider as keyof typeof PROVIDERS].name}` : 'Точнее узнаёт еду и придумывает рецепты', () => <Ai s={s} put={put} />)}

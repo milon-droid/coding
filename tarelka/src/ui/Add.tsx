@@ -77,7 +77,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
   /** Сказанное разбираем на телефоне. Чего не поняли, отдаём ИИ, если он подключён. */
   const describe = async (text: string) => {
     const id = ++run.current, goods = await loadGoods().catch(() => null);
-    const said = understand(text, settings.cup, Object.values(products), (q) => goods?.search(q, 1)[0]), day = said.back ? shiftDay(dayKey(), -said.back) : date;
+    const said = understand(text, settings.cup, Object.values(products), (q) => goods?.exact(q)), day = said.back ? shiftDay(dayKey(), -said.back) : date;
     if (llm && (said.miss.length || !said.items.length)) {
       setBusy({ t: 'Считаю калории' });
       try { const r = await analyze(settings, { mode: 'text', photos: [], note: text }); if (run.current === id) { const e = newEntry(day, r.title, r.items, src); onDraft({ entry: { ...e, meal: said.meal ?? e.meal }, comment: r.comment }); } return; }
