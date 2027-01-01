@@ -1,15 +1,19 @@
-import type { Day, Entry, Food, Macro, Profile } from './nutrition';
+import { MEALS, type Day, type Entry, type Food, type Macro, type Profile } from './nutrition';
 
 export type Provider = 'offline' | 'claude' | 'gemini' | 'openai' | 'logmeal';
 export interface Settings {
   profile?: Profile; goal: Macro; water: number;
   provider: Provider; keys: Partial<Record<Provider, string>>; models: Partial<Record<Provider, string>>; openaiUrl: string;
+  cup: number; fest: 'auto' | 'on' | 'off'; remind: Remind; pantry: string[]; health: boolean;
 }
+export interface Remind { meals: boolean; water: boolean; move: boolean; breakfast: string; lunch: string; dinner: string; moveAt: string; from: string; to: string }
 export interface State { entries: Entry[]; days: Record<string, Day>; settings: Settings; products: Record<string, Food> }
 
 export const DEFAULTS: Settings = {
   goal: { kcal: 2000, p: 100, f: 67, c: 249 }, water: 2000,
   provider: 'offline', keys: {}, models: {}, openaiUrl: 'https://api.openai.com/v1',
+  cup: 250, fest: 'auto', pantry: [], health: false,
+  remind: { meals: false, water: false, move: false, breakfast: '08:30', lunch: '13:00', dinner: '19:00', moveAt: '18:00', from: '09:00', to: '21:00' },
 };
 export let state: State = { entries: [], days: {}, settings: DEFAULTS, products: {} };
 
@@ -33,7 +37,7 @@ export async function openStore() {
     req<Entry[]>(tx.objectStore('entries').getAll()), req<Day[]>(tx.objectStore('days').getAll()),
     req<Settings | undefined>(tx.objectStore('kv').get('settings')), req<Record<string, Food> | undefined>(tx.objectStore('kv').get('products')),
   ]);
-  state = { entries, days: Object.fromEntries(days.map((d) => [d.date, d])), settings: { ...DEFAULTS, ...settings }, products: products ?? {} };
+  state = { entries, days: Object.fromEntries(days.map((d) => [d.date, d])), settings: { ...DEFAULTS, ...settings, remind: { ...DEFAULTS.remind, ...settings?.remind } }, products: products ?? {} };
   navigator.storage?.persist?.().catch(() => {});
   emit();
 }
@@ -72,7 +76,7 @@ export async function saveProduct(code: string, food: Food) {
 /** Резервная копия. Ключи API в неё не попадают. */
 export function backup(s: State): string {
   const { keys: _keys, ...settings } = s.settings;
-  return JSON.stringify({ app: 'tarelka', version: 1, entries: s.entries, days: Object.values(s.days), settings });
+  return JSON.stringify({ app: 'tarelka', version: 1, entries: s.entries, days: Object.values(s.days), settings, products: s.products });
 }
 
 const num = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
@@ -80,25 +84,27 @@ const isMacro = (m: any) => !!m && num(m.kcal) && num(m.p) && num(m.f) && num(m.
 const isDate = (d: unknown) => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
 const isEntry = (e: any): e is Entry =>
   !!e && typeof e.id === 'string' && isDate(e.date) && num(e.time) && num(e.eaten) && typeof e.title === 'string' &&
-  ['breakfast', 'lunch', 'dinner', 'snack'].includes(e.meal) && Array.isArray(e.items) &&
+  Object.hasOwn(MEALS, e.meal) && Array.isArray(e.items) &&
   e.items.every((i: any) => typeof i?.name === 'string' && num(i.grams) && isMacro(i.per100)) &&
   (e.vec === undefined || (typeof e.vec === 'string' && e.vec.length < 4000)) &&
   (e.photo === undefined || (typeof e.photo === 'string' && e.photo.startsWith('data:image/')));
 
-export function parseBackup(text: string): { entries: Entry[]; days: Day[]; settings?: Partial<Settings> } {
+export function parseBackup(text: string): { entries: Entry[]; days: Day[]; settings?: Partial<Settings>; products: Record<string, Food> } {
   const d = JSON.parse(text);
   if (d?.app !== 'tarelka' || !Array.isArray(d.entries) || !Array.isArray(d.days)) throw new Error('Это не копия «Тарелки»');
   const g = d.settings;
   return {
     entries: d.entries.filter(isEntry),
-    days: d.days.filter((x: any) => isDate(x?.date) && num(x.water)),
-    settings: g && isMacro(g.goal) && num(g.water) ? { goal: g.goal, water: g.water, profile: g.profile } : undefined,
+    days: d.days.filter((x: any) => isDate(x?.date) && num(x.water)).map((x: any): Day => ({ date: x.date, water: x.water, ...(num(x.weight) ? { weight: x.weight } : {}), ...(Array.isArray(x.moves) ? { moves: x.moves.filter((m: any) => typeof m?.title === 'string' && num(m.min) && num(m.kcal) && num(m.time)) } : {}) })),
+    products: Object.fromEntries(Object.entries(d.products ?? {}).filter(([, f]: [string, any]) => typeof f?.name === 'string' && num(f.portion) && isMacro(f.per100))) as Record<string, Food>,
+    settings: g && isMacro(g.goal) && num(g.water) ? { goal: g.goal, water: g.water, profile: g.profile, ...(num(g.cup) && g.cup >= 50 && g.cup <= 1000 ? { cup: g.cup } : {}) } : undefined,
   };
 }
 export async function restore(text: string): Promise<number> {
   const d = parseBackup(text);
   for (const e of d.entries) await saveEntry(e);
   for (const x of d.days) await saveDay(x.date, x);
+  for (const [k, f] of Object.entries(d.products)) await saveProduct(k, f);
   if (d.settings) await saveSettings(d.settings);
   return d.entries.length;
 }
@@ -111,7 +117,7 @@ export function toCsv(entries: Entry[]): string {
   };
   const rows = [...entries].sort((a, b) => a.time - b.time).flatMap((e) => e.items.map((i) => {
     const k = (i.grams / 100) * e.eaten;
-    return [e.date, e.meal, e.title, i.name, Math.round(i.grams * e.eaten), Math.round(i.per100.kcal * k), +(i.per100.p * k).toFixed(1), +(i.per100.f * k).toFixed(1), +(i.per100.c * k).toFixed(1)].map(q).join(';');
+    return [e.date, MEALS[e.meal], e.title, i.name, Math.round(i.grams * e.eaten), Math.round(i.per100.kcal * k), +(i.per100.p * k).toFixed(1), +(i.per100.f * k).toFixed(1), +(i.per100.c * k).toFixed(1)].map(q).join(';');
   }));
   return '\ufeff' + ['Дата;Приём;Блюдо;Продукт;Граммы;Ккал;Белки;Жиры;Углеводы', ...rows].join('\r\n');
 }

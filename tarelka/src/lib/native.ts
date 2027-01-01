@@ -1,0 +1,76 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { add, dayKey, entryMacro, ZERO } from './nutrition';
+import { plan } from './remind';
+import { saveDay, state, subscribe } from './store';
+
+export interface Health { steps: number; kcal: number }
+interface Plugin {
+  start(): Promise<{ go?: string; water?: { date: string; ml: number }[] }>;
+  widget(o: { date: string; left: number; goal: number; eaten: number; water: number; waterGoal: number; cup: number; fest: boolean }): Promise<void>;
+  pin(): Promise<{ ok: boolean }>;
+  listen(): Promise<{ text: string }>;
+  awake(o: { on: boolean }): Promise<void>;
+  measure(o: { title: string }): Promise<{ ml?: number }>;
+  healthState(): Promise<{ state: 'ok' | 'update' | 'none'; granted: boolean }>;
+  healthAsk(): Promise<{ granted: boolean }>;
+  healthRead(o: { from: number; to: number }): Promise<Health>;
+}
+export const phone = Capacitor.isNativePlatform();
+export const Phone = registerPlugin<Plugin>('Tarelochnik');
+
+/** Голос: системное окно распознавания речи. null — человек закрыл окно или промолчал. */
+export async function listen(): Promise<string | null> {
+  if (phone) return (await Phone.listen()).text.trim() || null;
+  const R = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+  if (!R) throw new Error('На этом устройстве нет распознавания речи. Напишите текстом');
+  return new Promise((ok, no) => {
+    const r = new R(); r.lang = 'ru-RU'; let t: string | null = null;
+    r.onresult = (e: any) => { t = e.results[0][0].transcript; }; r.onend = () => ok(t); r.onerror = (e: any) => (e.error === 'no-speech' ? ok(null) : no(new Error('Не получилось включить микрофон'))); r.start();
+  });
+}
+
+let timer = 0;
+/** Виджет и напоминания следуют за дневником. */
+function sync(fest: () => boolean) {
+  clearTimeout(timer);
+  timer = window.setTimeout(async () => {
+    const date = dayKey(), g = state.settings.goal.kcal, eaten = state.entries.filter((e) => e.date === date).reduce((s, e) => add(s, entryMacro(e)), ZERO).kcal;
+    await Phone.widget({ date, eaten: Math.round(eaten), left: Math.round(g - eaten), goal: g, water: state.days[date]?.water ?? 0, waterGoal: state.settings.water, cup: state.settings.cup, fest: fest() }).catch(() => {});
+    await schedule().catch(() => {});
+  }, 400);
+}
+let busy: Promise<void> = Promise.resolve();
+function schedule() {
+  busy = busy.catch(() => {}).then(async () => {
+    const r = state.settings.remind, on = r.meals || r.water || r.move;
+    const { LocalNotifications: N } = await import('@capacitor/local-notifications');
+    const old = (await N.getPending()).notifications; if (old.length) await N.cancel({ notifications: old.map((n) => ({ id: n.id })) });
+    if (!on || (await N.checkPermissions()).display !== 'granted') return;
+    const list = plan(state); if (!list.length) return;
+    await N.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true }, extra: { go: n.kind }, channelId: 'remind', smallIcon: 'ic_note' })) });
+  });
+  return busy;
+}
+/** Разрешение на уведомления; false — человек отказал. */
+export async function allowNotes(): Promise<boolean> {
+  if (!phone) return true;
+  const { LocalNotifications: N } = await import('@capacitor/local-notifications');
+  if ((await N.checkPermissions()).display !== 'granted' && (await N.requestPermissions()).display !== 'granted') return false;
+  await N.createChannel({ id: 'remind', name: 'Напоминания', importance: 3 });
+  return true;
+}
+
+/** Старт и возврат в приложение: забираем воду, отмеченную на виджете, и куда человек нажал. */
+export function connect(go: (where: string) => void, fest: () => boolean): () => void {
+  if (!phone) return () => {};
+  const wake = async () => {
+    if (document.hidden) return;
+    const s = await Phone.start().catch(() => null); if (!s) return;
+    for (const w of s.water ?? []) await saveDay(w.date, { water: Math.min(10000, (state.days[w.date]?.water ?? 0) + w.ml) }).catch(() => {});
+    sync(fest); if (s.go) go(s.go);
+  };
+  wake(); document.addEventListener('visibilitychange', wake);
+  const off = subscribe(() => sync(fest));
+  const tap = import('@capacitor/local-notifications').then(({ LocalNotifications: N }) => N.addListener('localNotificationActionPerformed', (a) => go(a.notification.extra?.go ?? 'food')));
+  return () => { document.removeEventListener('visibilitychange', wake); off(); tap.then((x) => x.remove()); };
+}

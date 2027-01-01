@@ -20,6 +20,29 @@ let step = 'установка';
     const p = await (await dev.webView({ pkg: PKG })).page(); p.setDefaultTimeout(60000);
     p.on('pageerror', (e) => errs.push(String(e))); return p;
   };
+  const ai = async (name) => { await btn('Настройки').click(); await btn(/ИИ/).click(); if (!(await p.getByRole('radio', { name }).isVisible())) await p.getByText('Кто распознаёт еду').click(); await p.getByRole('radio', { name }).click(); };
+  const tap = (re) => { sh('uiautomator dump /sdcard/u.xml'); const n = (sh('cat /sdcard/u.xml').match(/<node [^>]*>/g) || []).find((x) => re.test(x)); if (!n) return false;
+    const [a, b, c, d] = n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); sh(`input tap ${(a + c) / 2} ${(b + d) / 2}`); return true; };
+  /** Виджет, напоминания, шаги, голос и измерение: то, что работает только в приложении. */
+  const native = async () => {
+    step = 'напоминания'; if (Number(sh('getprop ro.build.version.sdk')) >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
+    await btn('Настройки').click(); await btn(/Напоминания/).click(); for (const n of [/Записать еду/, /Выпить воды/, /Размяться/]) await p.getByRole('switch', { name: n }).click(); await sleep(2500); shot('10-remind');
+    const alarms = (sh('dumpsys alarm').match(/app\.tarelka\.diary[^\n]*TimedNotificationPublisher|TimedNotificationPublisher/g) || []).length; assert(alarms > 0, 'напоминания не поставлены');
+    step = 'шаги'; await btn(/Напоминания/).click(); await btn(/Виджет и шаги/).click(); await sleep(1500); const hc = await p.getByText(/Health Connect/).last().innerText(); shot('11-phone');
+    step = 'виджет'; await btn('Добавить виджет на экран').click(); await sleep(4000); shot('12-pin'); let pinned = false;
+    for (let i = 0; i < 3 && !pinned; i++) { pinned = tap(/text="(Add to home screen|Add automatically|Add|Добавить)"/i); await sleep(3000); }
+    sh('input keyevent 3'); await sleep(3500); shot('13-widget'); let drunk = 'виджет не закреплён лаунчером';
+    if (pinned && tap(/content-desc="Выпить бокал воды"/)) { await sleep(2500); shot('14-widget-water'); tap(/content-desc="Тарелочник|content-desc="Осталось/); await sleep(1500); }
+    sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(2500); while (await btn('Назад').count()) await btn('Назад').click();
+    const water = await p.locator('.water b').innerText(); if (pinned) { assert.match(water, /^1/, 'вода с виджета: ' + water); drunk = 'вода с виджета дошла'; }
+    step = 'ярлык'; sh('input keyevent 3'); await sleep(1500); sh(`am start -n ${PKG}/.MainActivity --es go move`); await p.getByRole('heading', { name: 'Движение' }).waitFor(); shot('15-sport');
+    step = 'тренировка'; await btn(/Тихая/).click(); await sleep(7000); await p.getByRole('timer').waitFor(); shot('16-player'); await btn('Закончить тренировку').click(); await btn('Закончить', { exact: true }).click(); await btn('Дневник').click();
+    step = 'голос'; await btn('Голос').click(); await sleep(4000); shot('17-voice'); if (!top().includes(`${PKG}/.Main`) && !top().includes(`${PKG}/app.tarelka.diary.Main`)) { sh('input keyevent 4'); await sleep(2000); } await p.fill('#desc', 'на обед бешбармак и бокал чая с молоком'); await btn('Посчитать').click(); await p.waitForSelector('#title');
+    step = 'измерение камерой'; sh(`pm grant ${PKG} android.permission.CAMERA`); await btn(/Бешбармак/).first().click(); await btn(/Измерить камерой/).click(); await sleep(5000); const ar = top(); shot('18-ar'); for (let i = 0; i < 3 && !/MainActivity/.test(top()); i++) { sh('input keyevent 4'); await sleep(2000); } assert(/MainActivity/.test(top()), 'после измерения: ' + top());
+    await btn('Записать в дневник').click(); await p.getByText(/Бешбармак/).first().waitFor();
+    assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()), 'падение');
+    note(`телефонные функции: напоминаний ${alarms}; ${drunk}; шаги: ${hc}; измерение: ${ar.slice(-90)}`);
+  };
   const old = Number((sh('dumpsys webviewupdate').match(/Current WebView package[^\n]*?, (\d+)\./) || [])[1]) < 97;
   const wv = sh('dumpsys webviewupdate').match(/Current WebView package[^\n]*/)?.[0];
   step = 'запуск без сети'; sh('svc wifi disable; svc data disable');
@@ -35,8 +58,8 @@ let step = 'установка';
   const t = Date.now(); await p.setInputFiles('#gal', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
   if (old) { // Старый WebView: понятная подсказка, а дневник через справочник работает.
     await p.getByText(/Android System WebView/).waitFor(); shot('02-old');
-    await btn('Поиск по названию').click(); await p.fill('#q', 'сырн'); await btn(/Сырники/).first().click(); await btn('Записать в дневник').click(); await p.getByText('Сырники').first().waitFor(); shot('03-day');
-    await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); p = await start(); await p.getByText('Сырники').first().waitFor();
+    await btn('Найти', { exact: true }).click(); await p.fill('#q', 'сырн'); await btn(/Сырники/).first().click(); await btn('Записать в дневник').click(); await p.getByText('Сырники').first().waitFor(); shot('03-day');
+    await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); p = await start(); await p.getByText('Сырники').first().waitFor(); await native();
     assert.deepEqual(errs, []); note(`OK (старый WebView) ${wv}`); await dev.close(); return;
   }
   await p.waitForSelector('#title', { timeout: 120000 }); const title = await p.inputValue('#title'), ms = Date.now() - t; shot('02-offline');
@@ -45,6 +68,7 @@ let step = 'установка';
   step = 'перезапуск'; await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500);
   p = await start(); await p.getByText(title).first().waitFor();
 
+  await native();
   // Упаковка: узнаётся без сети по надписям; незнакомая — приложение прямо говорит, что её нет.
   step = 'товар без сети'; const t2 = Date.now(); await btn('Добавить', { exact: true }).click(); await p.setInputFiles('#gal', { name: 'k.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(`${__dirname}/karavan.jpg`) });
   await p.getByText('Какой это товар?').waitFor({ timeout: 120000 }); const good = await p.inputValue('#title'), ms2 = Date.now() - t2; shot('03b-pack'); assert(/Караван/.test(good), good);
@@ -56,8 +80,6 @@ let step = 'установка';
   await btn('Добавить', { exact: true }).click(); await btn(/Сфотографировать/).click(); await sleep(9000);
   const cam = top(); shot('04-camera'); assert(/camera/i.test(cam), 'камера не открылась: ' + cam);
   // Настоящий снимок виртуальной камерой: затвор, «Готово», разбор в приложении.
-  const tap = (re) => { sh('uiautomator dump /sdcard/u.xml'); const n = (sh('cat /sdcard/u.xml').match(/<node [^>]*>/g) || []).find((x) => re.test(x)); if (!n) return false;
-    const [a, b, c, d] = n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); sh(`input tap ${(a + c) / 2} ${(b + d) / 2}`); return true; };
   for (let i = 0; i < 4 && tap(/text="(Next|NEXT|Got it|While using the app|OK|Turn on|No thanks)"/i); i++) await sleep(2500);
   let snap = 'снимок не сделан';
   if (tap(/(content-desc="(Shutter|Take photo|Capture)[^"]*"|resource-id="[^"]*shutter_button")/i)) { await sleep(6000); shot('04b-shot');
@@ -71,8 +93,8 @@ let step = 'установка';
 
   step = 'сеть: неверный ключ'; sh('svc wifi enable; svc data enable');
   for (let i = 0; i < 40 && !/1 received/.test((() => { try { return sh('ping -c1 -W2 8.8.8.8 || true; echo; curl -sI -m 5 https://api.anthropic.com >/dev/null 2>&1 && echo 1 received || true'); } catch { return ''; } })()); i++) await sleep(1500);
-  await sleep(8000); sh('input keyevent 4'); await sleep(1000); await btn('Профиль').click(); await p.getByRole('radio', { name: /Claude/ }).click(); await p.getByText('Ключ Claude').waitFor();
-  await p.fill('#key', 'sk-ant-not-a-real-key'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor();
+  await sleep(8000); sh('input keyevent 4'); await sleep(1000); await ai(/Claude/); await p.getByText('Ключ Claude').waitFor();
+  await p.fill('#key', 'sk-ant-not-a-real-key'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor(); await btn('Назад').click();
   await btn('Добавить', { exact: true }).click(); await p.setInputFiles('#gal', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
   await p.locator('.fail').waitFor({ timeout: 90000 }); const bad = await p.locator('.fail p').innerText(); shot('06-key'); assert(/Ключ не подош/.test(bad), bad);
 
@@ -80,7 +102,7 @@ let step = 'установка';
   await p.locator('#title, .fail').first().waitFor({ timeout: 60000 }); const off = (await p.locator('#title').count()) ? await p.inputValue('#title') : 'ОШИБКА: ' + (await p.locator('.fail p').innerText()); shot('07-barcode');
 
   step = 'сеть: поиск товара'; for (let i = 0; i < 3 && await btn('Назад').count(); i++) await btn('Назад').click();
-  await btn('Профиль').click(); await p.getByRole('radio', { name: /Офлайн/ }).click(); await btn('Добавить', { exact: true }).click(); await btn('Поиск по названию').click(); await p.fill('#q', 'milka oreo'); await btn(/Искать .* в интернете/).click();
+  await ai(/Без интернета/); await btn('Назад').click(); await btn('Добавить', { exact: true }).click(); await btn('Найти', { exact: true }).click(); await p.fill('#q', 'milka oreo'); await btn(/Искать .* в интернете/).click();
   await p.locator('.list .entry').first().waitFor({ timeout: 60000 }); const net = (await p.locator('.list .entry b').first().innerText()) + ((await p.locator('.note').count()) ? ' | ' + (await p.locator('.note').innerText()) : ''); shot('08-net');
 
   assert.deepEqual(errs, []); assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()));

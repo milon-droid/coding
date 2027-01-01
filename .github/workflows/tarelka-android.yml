@@ -1,5 +1,5 @@
-# Собирает APK «Тарелки» и проверяет его в настоящем Android (эмулятор с ускорением).
-name: Тарелка на Android
+# Собирает APK «Тарелочника» и проверяет его в настоящем Android (эмулятор с ускорением).
+name: Тарелочник на Android
 on:
   push:
     paths: ['tarelka/**', '.github/workflows/tarelka-android.yml']

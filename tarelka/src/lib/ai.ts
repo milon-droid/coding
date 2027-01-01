@@ -7,10 +7,10 @@ export interface Result { title: string; items: Item[]; comment: string }
 export interface Ask { photos: Photo[]; mode: 'meal' | 'label' | 'text'; note?: string }
 
 export const PROVIDERS: Record<Exclude<Provider, 'offline'>, { name: string; model: string; hint: string; url: string }> = {
-  claude: { name: 'Claude', model: 'claude-opus-5-6', hint: 'Разбирает тарелку по продуктам', url: 'https://platform.claude.com' },
-  gemini: { name: 'Gemini', model: 'gemini-helium', hint: 'Ключ можно получить бесплатно', url: 'https://aistudio.google.com/apikey' },
-  openai: { name: 'OpenAI', model: 'gpt-6.1-terra', hint: 'И любой совместимый сервер, например OpenRouter', url: 'https://platform.openai.com/api-keys' },
-  logmeal: { name: 'LogMeal', model: '', hint: 'Специальный сервис для еды. Только фото', url: 'https://logmeal.com/pricing' },
+  claude: { name: 'Claude', model: 'claude-opus-5-6', hint: 'Платный. Самый внимательный к составу блюда', url: 'https://platform.claude.com' },
+  gemini: { name: 'Gemini', model: 'gemini-helium', hint: 'Нужен только аккаунт Google', url: 'https://aistudio.google.com/apikey' },
+  openai: { name: 'OpenAI', model: 'gpt-6.1-terra', hint: 'Платный. Подойдёт и любой совместимый сервер', url: 'https://platform.openai.com/api-keys' },
+  logmeal: { name: 'LogMeal', model: '', hint: 'Платный сервис только для фото еды', url: 'https://logmeal.com/pricing' },
 };
 
 export class AiError extends Error {}
@@ -83,9 +83,9 @@ export function parseJson(text: unknown): unknown {
 }
 
 function explain(status: number): AiError {
-  if (status === 401 || status === 403) return new AiError('Ключ не подошёл. Проверьте его в профиле');
+  if (status === 401 || status === 403) return new AiError('Ключ не подошёл. Проверьте его в настройках');
   if (status === 402) return new AiError('На счёте сервиса закончились деньги');
-  if (status === 404) return new AiError('Такой модели нет. Проверьте её название в профиле');
+  if (status === 404) return new AiError('Такой модели нет. Проверьте её название в настройках');
   if (status === 429) return new AiError('Превышен лимит запросов сервиса. Попробуйте позже или проверьте баланс');
   if (status >= 500) return new AiError('Сервис сейчас перегружен. Попробуйте через минуту');
   return new AiError(`Сервис отклонил запрос (код ${status})`);
@@ -198,7 +198,7 @@ export function readLogmeal(seg: any, info: any): Result {
 
 async function call(s: Settings, text: string, photos: Photo[], schema: object, system = SYSTEM, web = false): Promise<unknown> {
   const p = s.provider as keyof typeof PROVIDERS, key = s.keys[p]?.trim();
-  if (!key) throw new AiError('Сначала добавьте ключ сервиса в профиле');
+  if (!key) throw new AiError('Сначала добавьте ключ сервиса в настройках');
   const model = s.models[p]?.trim() || PROVIDERS[p].model;
   try {
     if (p === 'claude') return await viaClaude(key, model, system, text, photos, schema, web);
@@ -268,3 +268,28 @@ export async function findProduct(s: Settings, q: { photo?: Photo; text: string 
 }
 /** Умеет ли выбранный сервис искать в сети. У сторонних серверов OpenAI-формата поиска нет. */
 const searches = (s: Settings) => s.provider !== 'openai' || s.openaiUrl.startsWith('https://api.openai.com/');
+
+const COOK_SCHEMA = obj({
+  products: { type: 'array', items: { type: 'string' }, description: 'Продукты, которые видно на фото, по-русски' },
+  recipes: { type: 'array', items: obj({
+    title: { type: 'string' }, minutes: num('Время, мин'), serves: num('Порций'),
+    missing: { type: 'array', items: { type: 'string' }, description: 'Чего не хватает, кроме соли, перца, сахара, растительного масла и воды' },
+    steps: { type: 'array', items: { type: 'string' }, description: '3-6 коротких шагов с количеством продуктов' },
+    grams: num('Вес одной порции, г'), kcal_100g: num('ккал на 100 г'), protein_100g: num('белки на 100 г'), fat_100g: num('жиры на 100 г'), carbs_100g: num('углеводы на 100 г'),
+  }) },
+});
+export interface Idea { title: string; min: number; serves: number; miss: string[]; steps: string[]; food: { name: string; portion: number; per100: Item['per100'] } }
+export function readIdeas(raw: unknown): { products: string[]; ideas: Idea[] } {
+  const d = raw as any; if (!d || !Array.isArray(d.recipes)) throw new AiError('Сервис вернул непонятный ответ. Попробуйте ещё раз');
+  const list = (x: unknown, n: number, len: number) => (Array.isArray(x) ? x : []).map((s) => String(s).trim().slice(0, len)).filter(Boolean).slice(0, n);
+  const ideas = d.recipes.slice(0, 5).map((r: any): Idea => { const title = String(r.title ?? '').trim().slice(0, 80) || 'Блюдо'; return {
+    title, min: Math.round(clamp(r.minutes, 1, 600)), serves: Math.round(clamp(r.serves, 1, 20)), miss: list(r.missing, 8, 40), steps: list(r.steps, 10, 400),
+    food: { name: title, portion: Math.round(clamp(r.grams, 1, 2000)), per100: { kcal: clamp(r.kcal_100g, 0, 900), p: clamp(r.protein_100g, 0, 100), f: clamp(r.fat_100g, 0, 100), c: clamp(r.carbs_100g, 0, 100) } } }; }).filter((i: Idea) => i.steps.length);
+  if (!ideas.length) throw new AiError('Из этого рецепт не вышел. Добавьте ещё продуктов');
+  return { products: list(d.products, 40, 40), ideas };
+}
+/** ИИ смотрит на продукты и придумывает, что из них приготовить. */
+export async function invent(s: Settings, photos: Photo[], have: string[], kcal: number): Promise<{ products: string[]; ideas: Idea[] }> {
+  const text = `${photos.length ? 'На фото продукты, которые есть дома. Назови их. ' : ''}${have.length ? `Есть: ${have.join(', ').slice(0, 800)}. ` : ''}Предложи 3 разных блюда из этого: простые, домашние, привычные в Казахстане. Чем меньше докупать, тем лучше. ${kcal > 150 ? `Порция желательно не больше ${Math.min(700, Math.round(kcal))} ккал.` : 'Порция лёгкая.'} Мясо, птицу, рыбу и яйца доводи до полной готовности.`;
+  return readIdeas(await call(s, text, photos, COOK_SCHEMA));
+}

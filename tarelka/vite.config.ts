@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import preact from '@preact/preset-vite';
 import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -16,6 +16,7 @@ const copyWasm = {
   },
 };
 export default defineConfig({
+  define: { __VERSION__: JSON.stringify(JSON.parse(readFileSync('package.json', 'utf8')).version.replace(/\.0$/, '')) },
   base: './', plugins: [preact(), copyWasm],
   resolve: { conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions] }, // иначе WASM попадёт в сборку дважды
   build: { target: 'chrome83', cssTarget: 'chrome83', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },

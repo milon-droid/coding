@@ -1,0 +1,70 @@
+import fs from 'node:fs';
+import { expect, test } from 'vitest';
+import { DISHES } from '../src/data/dishes';
+import { FOODS } from '../src/data/foods';
+import { MOVES, PLANS, planKcal, seconds } from '../src/data/moves';
+import { PANTRY, PANTRY_NONE } from '../src/data/pantry';
+import { cook, RECIPES } from '../src/data/recipes';
+import { COMPONENTS, NUTRIENTS, nutrientsOf } from '../src/data/vitamins';
+import table from '../src/data/nutrients.json';
+import { isDrink, plural } from '../src/lib/nutrition';
+import { plan } from '../src/lib/remind';
+import { understand } from '../src/lib/say';
+import { backup, DEFAULTS, parseBackup, type State } from '../src/lib/store';
+
+const kg = (f: { name: string }) => f.name;
+test('рецепты: продукты из списка, калории сходятся с БЖУ', () => {
+  const names = new Set(PANTRY.map((p) => p.name));
+  expect(RECIPES.flatMap((r) => [...r.need, ...r.extra]).filter((x) => !names.has(x))).toEqual([]);
+  expect(RECIPES.filter(({ food: { per100: m } }) => Math.abs(4 * m.p + 9 * m.f + 4 * m.c - m.kcal) > 0.1 * m.kcal + 3).map((r) => `${r.title}: ${Math.round(4 * r.food.per100.p + 9 * r.food.per100.f + 4 * r.food.per100.c)} ≠ ${Math.round(r.food.per100.kcal)}`)).toEqual([]);
+  expect(RECIPES.every((r) => r.steps.length >= 3 && r.min >= 5 && r.need.length)).toBe(true);
+  expect(new Set(RECIPES.map((r) => r.title)).size).toBe(RECIPES.length);
+});
+test('подбор рецептов', () => {
+  const m = cook(['Яйца', 'Помидоры', 'Лук']); expect(m[0].miss).toEqual([]); expect(m.map((x) => x.r.title)).toContain('Шакшука');
+  expect(cook([])).toEqual([]);
+  // Для каждого продукта из списка есть хотя бы один рецепт, где он пригодится.
+  expect(PANTRY.filter((p) => !RECIPES.some((r) => r.need.includes(p.name) || r.extra.includes(p.name))).map(kg)).toEqual([]);
+  expect(fs.statSync('public/model/pantry.bin').size).toBe((PANTRY.length + PANTRY_NONE.length) * 768 * 4);
+});
+test('витамины', () => {
+  expect([...COMPONENTS].filter((c) => !(c in table))).toEqual([]);
+  expect([...FOODS, ...DISHES].filter((f) => f.name !== 'Не еда' && !nutrientsOf(f.name)).map(kg)).toEqual([]);
+  const v = (n: string, k: string) => nutrientsOf(n)![NUTRIENTS.findIndex((x) => x.k === k)];
+  expect(v('Печень говяжья', 'a')).toBeGreaterThan(5000); expect(v('Печенье', 'a')).toBeLessThan(50); expect(v('Кукуруза варёная', 'b12')).toBe(0); expect(v('Курт', 'ca')).toBeGreaterThan(400);
+  expect(v('Курица с картофелем', 'b12')).toBeGreaterThan(0.2); expect(v('Перец болгарский', 'c')).toBeGreaterThan(100); expect(v('Лосось запечённый', 'd')).toBeGreaterThan(10); expect(v('Чай с молоком', 'ca')).toBeGreaterThan(40);
+  expect(v('Рис отварной', 'na')).toBeGreaterThan(100); expect(v('Конфеты барбарис', 'k') ?? 0).toBeLessThan(500);
+});
+test('напитки', () => {
+  const yes = FOODS.filter(isDrink).map(kg); for (const n of ['Чай с молоком', 'Кумыс', 'Кола', 'Капучино', 'Компот', 'Молоко 2,5%', 'Сок апельсиновый']) expect(yes).toContain(n);
+  for (const n of ['Овсянка на молоке', 'Шоколад молочный', 'Печенье', 'Сырники', 'Рисовая каша на молоке', 'Сок', 'Окрошка на кефире'].filter((x) => x !== 'Сок')) expect(yes).not.toContain(n);
+  expect([1, 2, 5, 11, 21, 1.5].map((n) => plural(n, 'бокал', 'бокала', 'бокалов'))).toEqual(['бокал', 'бокала', 'бокалов', 'бокалов', 'бокал', 'бокала']);
+});
+test('разбор речи', () => {
+  const u = (t: string) => { const r = understand(t); return r.items.map((i) => `${i.name} ${i.grams}`).join('; ') + (r.miss.length ? ' ?' + r.miss : '') + (r.meal ? ' @' + r.meal : '') + (r.back ? ' -' + r.back : ''); };
+  expect(u('на обед лагман, два баурсака и бокал чая с молоком')).toBe('Лагман 400; Баурсаки 50; Чай с молоком 250 @lunch');
+  expect(u('Я съел 200 грамм гречки и куриную грудку')).toMatch(/^Гречка отварная 200; Куриная грудка/);
+  expect(u('вчера на ужин плов и салат из огурцов и помидоров')).toMatch(/^Плов.*; Салат из огурцов и помидоров \d+ @dinner -1$/);
+  expect(u('полтора бокала кофе')).toBe('Кофе чёрный 375'); expect(u('три яйца варёных')).toBe('Яйцо варёное 165'); expect(u('2 банана и яблоко')).toMatch(/^Банан.? 240; Яблок. \d+$/);
+  expect(u('борщ со сметаной')).toMatch(/^Борщ/); expect(u('стакан айрана')).toMatch(/200$/); expect(u('пол литра колы')).toBe('Кола 500'); expect(u('двести пятьдесят миллилитров молока')).toMatch(/^Молоко.* 250$/);
+  expect(u('бешбармак 300')).toBe('Бешбармак 300'); expect(u('мёд ложка')).toBe('Мёд 15'); expect(u('абракадабра')).toBe(' ?абракадабра'); expect(u('')).toBe('');
+});
+test('тренировки', () => {
+  expect(MOVES.every((m) => m.a.length === 22 && m.b.length === 22 && [...m.a, ...m.b].every((x) => x >= 0 && x <= 100))).toBe(true);
+  for (const p of PLANS) { expect(p.list.every((x) => MOVES.some((m) => m.id === x))).toBe(true); expect(seconds(p)).toBeGreaterThan(240); const k = planKcal(p, 70) / (seconds(p) / 60); expect(k).toBeGreaterThan(1); expect(k).toBeLessThan(8); }
+});
+test('напоминания', () => {
+  const s = (over: object): State => ({ entries: [], days: {}, products: {}, settings: { ...DEFAULTS, remind: { ...DEFAULTS.remind, ...over } } }), now = new Date(2026, 11, 31, 12, 0);
+  expect(plan(s({}), now)).toEqual([]);
+  const m = plan(s({ meals: true }), now); expect(m.length).toBe(20); expect(m[0].at.getHours()).toBe(13); expect(m.at(-1)!.at.getMonth()).toBe(0);
+  const w = s({ water: true }); const all = plan(w, now).filter((n) => n.at.getDate() === 31).length;
+  w.days = { '2026-12-31': { date: '2026-12-31', water: 2000 } }; expect(all).toBeGreaterThan(2); expect(plan(w, now).filter((n) => n.at.getDate() === 31)).toEqual([]);
+  const v = s({ move: true }); v.days = { '2026-12-31': { date: '2026-12-31', water: 0, moves: [{ title: 'x', min: 5, kcal: 20, time: 1 }] } }; expect(plan(v, now).length).toBe(6);
+  const ids = plan(s({ move: true, water: true, meals: true }), now).map((x) => x.id); expect(new Set(ids).size).toBe(ids.length);
+  expect(plan(s({ water: true, from: '22:00', to: '08:00' }), now).length).toBeLessThan(10);
+});
+test('копия: полдник, тренировки и свои товары', () => {
+  const s: State = { entries: [{ id: '1', date: '2026-12-31', time: 1, meal: 'party', title: 'a', eaten: 1, source: '', items: [] }], days: { '2026-12-31': { date: '2026-12-31', water: 1, moves: [{ title: 'x', min: 5, kcal: 20, time: 1 }] } }, products: { x: { name: 'x', portion: 1, per100: { kcal: 1, p: 1, f: 1, c: 1 } } }, settings: DEFAULTS };
+  const b = parseBackup(backup(s)); expect(b.entries).toEqual(s.entries); expect(b.days).toEqual(Object.values(s.days)); expect(b.products).toEqual(s.products);
+  expect(parseBackup(JSON.stringify({ app: 'tarelka', entries: [], days: [] })).products).toEqual({});
+});

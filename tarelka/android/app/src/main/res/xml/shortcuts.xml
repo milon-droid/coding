@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="food" android:enabled="true" android:icon="@drawable/ic_s_plus" android:shortcutShortLabel="@string/s_food">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.tarelka.diary" android:targetClass="app.tarelka.diary.MainActivity"><extra android:name="go" android:value="food" /></intent>
+    </shortcut>
+    <shortcut android:shortcutId="say" android:enabled="true" android:icon="@drawable/ic_s_mic" android:shortcutShortLabel="@string/s_say">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.tarelka.diary" android:targetClass="app.tarelka.diary.MainActivity"><extra android:name="go" android:value="say" /></intent>
+    </shortcut>
+    <shortcut android:shortcutId="move" android:enabled="true" android:icon="@drawable/ic_s_run" android:shortcutShortLabel="@string/s_move">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.tarelka.diary" android:targetClass="app.tarelka.diary.MainActivity"><extra android:name="go" android:value="move" /></intent>
+    </shortcut>
+</shortcuts>

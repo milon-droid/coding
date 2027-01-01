@@ -3,15 +3,24 @@ import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacito
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Entry } from '../lib/nutrition';
 import { dayKey } from '../lib/nutrition';
-import { Icon, Toast } from './kit';
+import { Icon, Toast, useStore } from './kit';
 import { Today } from './Today';
-import { Add } from './Add';
+import { Add, type Start } from './Add';
 import { Review, type Draft } from './Review';
 import { Progress } from './Progress';
-import { Profile } from './Profile';
+import { Settings, type Part } from './Settings';
+import { Drinks } from './Drinks';
+import { Cook, Recipe, type Dish } from './Cook';
+import { Player, Sport } from './Sport';
+import { Vitamins } from './Vitamins';
+import { Help } from './Help';
+import { isFest, Snow } from './fest';
+import type { Plan } from '../data/moves';
+import { connect } from '../lib/native';
+import { state } from '../lib/store';
 
-type Tab = 'today' | 'progress' | 'profile';
-export type Screen = { s: 'add' } | { s: 'review'; draft: Draft } ;
+type Tab = 'today' | 'cook' | 'sport' | 'progress';
+export type Screen = { s: 'add'; start?: Start } | { s: 'review'; draft: Draft } | { s: 'drinks' | 'vitamins' | 'help' } | { s: 'settings'; part?: Part } | { s: 'play'; plan: Plan } | { s: 'recipe'; dish: Dish };
 
 export function App() {
   const [tab, setTab] = useState<Tab>('today');
@@ -20,22 +29,26 @@ export function App() {
   const live = useRef({ tab, stack }); live.current = { tab, stack };
   const back = () => setStack((s) => s.slice(0, -1));
   const push = (x: Screen) => setStack((s) => [...s, x]);
-  const home = () => { setStack([]); setTab('today'); };
+  const home = (d?: string) => { setStack([]); setTab('today'); if (d) setDate(d); };
+  const { settings } = useStore(), fest = isFest(settings);
 
   useEffect(() => {
     // Приложение могло пролежать открытым до следующего дня.
     let last = dayKey();
     const wake = () => { const now = dayKey(); if (now !== last) { setDate((d) => (d === last ? now : d)); last = now; } };
-    document.addEventListener('visibilitychange', wake);
+    document.addEventListener('visibilitychange', wake); const minute = setInterval(wake, 30_000);
+    // Нажали на виджет, ярлык или напоминание.
+    const off = connect((where) => { setDate(dayKey()); if (where === 'move') { setStack([]); setTab('sport'); } else if (where === 'water') { setStack([]); setTab('today'); } else { setTab('today'); setStack([{ s: 'add', start: where === 'say' || where === 'cam' ? where : undefined }]); } }, () => isFest(state.settings));
     const h = Capacitor.isNativePlatform() ? Native.addListener('backButton', () => {
       if (!document.dispatchEvent(new CustomEvent('inner-back', { cancelable: true }))) return;
       if (live.current.stack.length) back(); else if (live.current.tab !== 'today') setTab('today'); else Native.minimizeApp();
     }) : undefined;
-    return () => { document.removeEventListener('visibilitychange', wake); h?.then((x) => x.remove()); };
+    return () => { clearInterval(minute); off(); document.removeEventListener('visibilitychange', wake); h?.then((x) => x.remove()); };
   }, []);
   useEffect(() => window.scrollTo(0, 0), [tab, stack.length]);
 
-  const top = stack[stack.length - 1], hero = !top && tab === 'today';
+  const top = stack[stack.length - 1], hero = !top && tab === 'today' || top?.s === 'play';
+  useEffect(() => { document.documentElement.toggleAttribute('data-fest', fest); }, [fest]);
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     // Старый WebView не рисует под системными панелями — там полоса всегда свекольная.
@@ -46,20 +59,29 @@ export function App() {
     SystemBars.setStyle({ bar: SystemBarType.NavigationBar, style: cover ? Default : Dark }).catch(() => {});
   }, [hero]);
   const edit = (e: Entry) => push({ s: 'review', draft: { entry: e, saved: true } });
+  const add = (start?: Start) => push({ s: 'add', start });
   return (
     <>
-      {top?.s === 'add' && <Add date={date} onBack={back} onDraft={(draft) => push({ s: 'review', draft })} onDone={home} />}
+      {top?.s === 'add' && <Add date={date} start={top.start} onBack={back} onDraft={(draft) => push({ s: 'review', draft })} onDone={() => home()} onDrinks={() => push({ s: 'drinks' })} />}
       {top?.s === 'review' && <Review key={top.draft.entry.id} draft={top.draft} onBack={back} onDone={home} />}
-      {!top && tab === 'today' && <Today date={date} setDate={setDate} onEdit={edit} onDraft={(draft) => push({ s: 'review', draft })} onAdd={() => push({ s: 'add' })} />}
+      {top?.s === 'drinks' && <Drinks date={date} onBack={back} onDone={home} />}
+      {top?.s === 'vitamins' && <Vitamins date={date} onBack={back} />}
+      {top?.s === 'help' && <Help onBack={back} onSettings={() => push({ s: 'settings' })} />}
+      {top?.s === 'settings' && <Settings start={top.part} onBack={back} />}
+      {top?.s === 'recipe' && <Recipe d={top.dish} onBack={back} onEat={(draft) => push({ s: 'review', draft })} />}
+      {top?.s === 'play' && <Player plan={top.plan} kg={settings.profile?.weight ?? 65} onEnd={back} />}
+      {!top && tab === 'today' && <Today date={date} setDate={setDate} onEdit={edit} onDraft={(draft) => push({ s: 'review', draft })} onAdd={add} open={(s) => (s === 'sport' ? setTab('sport') : push({ s }))} />}
+      <div hidden={!!top || tab !== 'cook'}>{tab === 'cook' && <Cook active={!top} onOpen={(dish) => push({ s: 'recipe', dish })} onAi={() => push({ s: 'settings', part: 'ai' })} />}</div>
+      {!top && tab === 'sport' && <Sport onPlay={(plan) => push({ s: 'play', plan })} />}
       {!top && tab === 'progress' && <Progress />}
-      {!top && tab === 'profile' && <Profile />}
       {!top && (
         <nav>
-          {([['today', 'day', 'Дневник'], ['progress', 'chart', 'Прогресс']] as const).map(([t, i, l]) => <button type="button" key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}><Icon n={i} />{l}</button>)}
-          <button type="button" class="shoot" onClick={() => { if (tab !== 'today') setTab('today'); push({ s: 'add' }); }}><Icon n="camera" />Добавить</button>
-          <button type="button" aria-current={tab === 'profile' ? 'page' : undefined} onClick={() => setTab('profile')}><Icon n="user" />Профиль</button>
+          {([['today', 'day', 'Дневник'], ['cook', 'pan', 'Кухня'], null, ['sport', 'run', 'Движение'], ['progress', 'chart', 'Прогресс']] as const).map((x) => x
+            ? <button type="button" key={x[0]} aria-current={tab === x[0] ? 'page' : undefined} onClick={() => setTab(x[0])}><Icon n={x[1]} />{x[2]}</button>
+            : <button type="button" key="add" class="shoot" aria-label="Добавить" onClick={() => { if (tab !== 'today') { setTab('today'); setDate(dayKey()); } add(); }}><Icon n="plus" /></button>)}
         </nav>
       )}
+      {fest && <Snow />}
       <Toast />
     </>
   );

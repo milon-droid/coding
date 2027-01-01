@@ -1,0 +1,79 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { burn, move, planKcal, PLANS, seconds, type Move, type Plan } from '../data/moves';
+import { Phone, phone, type Health } from '../lib/native';
+import { dayKey } from '../lib/nutrition';
+import { saveDay, state } from '../lib/store';
+import { burst, isFest, Snow } from './fest';
+import { errText, fmt, Icon, IconBtn, Num, toast, useBack, useStore } from './kit';
+
+/** Фигурка: плавно ходит между двумя позами упражнения. */
+export function Figure({ m, live }: { m: Move; live: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const pose = (t: number) => m.a.map((v, i) => v + (m.b[i] - v) * t);
+  const path = (p: number[]) => { const q = (i: number) => `${p[i * 2].toFixed(1)} ${p[i * 2 + 1].toFixed(1)}`; return [`M${q(1)}L${q(2)}`, `M${q(1)}L${q(3)}L${q(4)}M${q(2)}L${q(7)}L${q(8)}`, `M${q(1)}L${q(5)}L${q(6)}M${q(2)}L${q(9)}L${q(10)}`]; };
+  useEffect(() => {
+    if (!live) return; let id = 0; const t0 = performance.now(), el = ref.current!, l = el.querySelectorAll('path'), h = el.querySelector('circle')!;
+    const tick = (n: number) => { const p = pose((1 - Math.cos(((n - t0) / 1000 / m.pace) * 2 * Math.PI)) / 2), d = path(p); l[1].setAttribute('d', d[1]); l[2].setAttribute('d', d[0]); l[3].setAttribute('d', d[2]); h.setAttribute('cx', String(p[0])); h.setAttribute('cy', String(p[1])); id = requestAnimationFrame(tick); };
+    id = requestAnimationFrame(tick); return () => cancelAnimationFrame(id);
+  }, [m, live]);
+  const p = pose(0.8), d = path(p);
+  return <svg ref={ref} class="figure" viewBox="-4 -4 108 104" aria-hidden="true"><path d="M4 96H96" class="ground" /><path d={d[1]} class="far" /><path d={d[0]} class="body" /><path d={d[2]} class="near" /><circle cx={p[0]} cy={p[1]} r="7.500" /></svg>;
+}
+
+let audio: AudioContext | undefined;
+const beep = (hz: number, sec = 0.12) => { try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(0.15, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + sec); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + sec); } catch { /* без звука */ } };
+
+export async function record(title: string, min: number, kcal: number) {
+  const date = dayKey(); await saveDay(date, { moves: [...(state.days[date]?.moves ?? []), { title, min: Math.max(1, Math.round(min)), kcal: Math.round(kcal), time: Date.now() }] });
+}
+
+export function Player({ plan, kg, onEnd }: { plan: Plan; kg: number; onEnd: () => void }) {
+  const steps = useRef(Array.from({ length: plan.rounds }).flatMap(() => plan.list).flatMap((id, i, l) => [{ m: move(id), rest: false, sec: plan.work }, ...(i < l.length - 1 ? [{ m: move(l[i + 1]), rest: true, sec: plan.rest }] : [])])).current;
+  const [n, setN] = useState(-1), [left, setLeft] = useState(5), [paused, setPaused] = useState(false), [end, setEnd] = useState<{ min: number; kcal: number } | null>(null);
+  const fest = isFest(state.settings), done = useRef({ sec: 0, kcal: 0 }), at = useRef({ n: -1, left: 5, last: performance.now(), beep: 6 }), total = steps.length;
+  const cur = steps[Math.max(0, n)], rest = n < 0 || cur.rest;
+  const finish = async (save = true) => {
+    const { sec, kcal } = done.current; if (sec < 45 || !save) return onEnd();
+    setEnd({ min: sec / 60, kcal }); beep(880, 0.5); navigator.vibrate?.([80, 60, 160]); setTimeout(() => burst(innerWidth / 2, innerHeight / 3), 150);
+    await record(plan.title, sec / 60, kcal).catch((e) => toast(errText(e)));
+  };
+  const go = (to: number) => { const a = at.current; if (to >= total) { a.n = total; finish(); return; } a.n = to; a.left = steps[to].sec; a.beep = 4; setN(to); setLeft(a.left); if (!steps[to].rest) { beep(990, 0.25); navigator.vibrate?.(60); } };
+  useEffect(() => { if (phone) Phone.awake({ on: true }).catch(() => {}); else (navigator as any).wakeLock?.request('screen').catch(() => {}); return () => { if (phone) Phone.awake({ on: false }).catch(() => {}); }; }, []);
+  useEffect(() => {
+    if (paused || end) return; at.current.last = performance.now();
+    const id = setInterval(() => {
+      const a = at.current, now = performance.now(), dt = Math.min(1.5, (now - a.last) / 1000); a.last = now; if (a.n >= total) return; // свернули приложение — тренировка подождёт
+      a.left -= dt; if (a.n >= 0) { const s = steps[a.n]; done.current.sec += dt; done.current.kcal += burn(s.rest ? 1.5 : s.m.met, kg, dt); }
+      const c = Math.ceil(a.left); if (c < a.beep && c > 0) { a.beep = c; if (c <= 3) beep(660); }
+      if (a.left <= 0) go(a.n + 1); else setLeft(a.left);
+    }, 100);
+    return () => clearInterval(id);
+  }, [paused, end]);
+  useBack(true, () => (end ? onEnd() : setPaused(true)));
+  if (end) return <main class="player done" style={{ '--c': plan.color }}>{fest && <Snow box />}<Figure m={move('jacks')} live /><h1>Готово!</h1><p class="big">{fmt(end.kcal)}<small> ккал за {fmt(Math.max(1, end.min))} мин</small></p><button type="button" class="btn" onClick={onEnd}>Отлично</button></main>;
+  const full = n < 0 ? 5 : cur.sec, C = 2 * Math.PI * 47;
+  return <main class={rest ? 'player rest' : 'player'} style={{ '--c': plan.color }}>{fest && <Snow box />}
+    <header class="head"><IconBtn n="close" label="Закончить тренировку" onClick={() => setPaused(true)} /><h1>{plan.title}</h1><span class="count">{Math.min(plan.list.length * plan.rounds, Math.floor(Math.max(0, n) / 2) + 1)}/{plan.list.length * plan.rounds}</span></header>
+    <div class="stage"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" class="track" /><circle cx="50" cy="50" r="47" class="ring" stroke-dasharray={C} stroke-dashoffset={C * (1 - left / full)} /></svg><Figure m={cur.m} live={!paused} /></div>
+    <p class="clock" role="timer">{Math.ceil(left)}</p><h2>{rest ? `Дальше: ${cur.m.name.toLowerCase()}` : cur.m.name}</h2><p class="sub">{cur.m.hint}</p>
+    {paused ? <div class="row"><button type="button" class="btn ghost" onClick={() => finish()}>Закончить</button><button type="button" class="btn" onClick={() => setPaused(false)}><Icon n="play" />Продолжить</button></div>
+      : <div class="row"><button type="button" class="btn ghost" onClick={() => setPaused(true)}><Icon n="pause" />Пауза</button><button type="button" class="btn ghost" onClick={() => go(n + 1)}>Пропустить<Icon n="next" /></button></div>}</main>;
+}
+
+const OTHER: [string, number][] = [['Ходьба', 3.5], ['Бег', 8.3], ['Велосипед', 6.8], ['Танцы', 5], ['Уборка', 3.3], ['Футбол', 7]];
+export function Sport({ onPlay }: { onPlay: (p: Plan) => void }) {
+  const { settings: s, days } = useStore(), kg = s.profile?.weight ?? 65, day = days[dayKey()], moves = day?.moves ?? [], fest = isFest(s);
+  const [h, setH] = useState<Health | null>(null), [what, setWhat] = useState(0), [min, setMin] = useState(30);
+  useEffect(() => { if (!phone || !s.health) return; const d = new Date(); d.setHours(0, 0, 0, 0); Phone.healthRead({ from: +d, to: Date.now() }).then(setH, () => setH(null)); }, [s.health]);
+  const all = PLANS.filter((p) => !p.fest || fest);
+  return (
+    <main class="sport"><h1 class="page">Движение</h1>
+      {(moves.length > 0 || h) && <section class="facts">{h && <div><b>{fmt(h.steps)}</b><span>шагов</span></div>}{h && h.kcal > 0 && <div><b>{fmt(h.kcal)}</b><span>ккал по шагомеру</span></div>}<div><b>{fmt(moves.reduce((a, m) => a + m.kcal, 0))}</b><span>ккал на тренировках</span></div><div><b>{fmt(moves.reduce((a, m) => a + m.min, 0))}</b><span>минут</span></div></section>}
+      <section class="plans">{all.map((p) => <button type="button" key={p.id} style={{ '--c': p.color }} onClick={() => onPlay(p)}><span class="grow"><b>{p.title}</b><small>{p.sub}</small><em>{Math.round(seconds(p) / 60)} мин · {fmt(planKcal(p, kg))} ккал</em></span><Figure m={move(p.fest ? 'snow' : p.list[p.id === 'morning' ? 5 : p.id === 'stretch' ? 0 : p.id === 'burn' ? 0 : 1])} live={false} /></button>)}</section>
+      <section><details><summary>Записать своё</summary><div class="chips">{OTHER.map(([l], i) => <button type="button" key={l} aria-pressed={what === i} onClick={() => setWhat(i)}>{l}</button>)}</div>
+        <Num id="mv" label="Сколько минут" min={1} max={600} value={min} onSet={setMin} /><button type="button" class="btn wide" onClick={() => record(OTHER[what][0], min, burn(OTHER[what][1], kg, min * 60)).then(() => toast('Записано')).catch((e) => toast(errText(e)))}>Записать · {fmt(burn(OTHER[what][1], kg, min * 60))} ккал</button></details></section>
+      {moves.length > 0 && <section><h2>Сегодня</h2>{moves.map((m, i) => <div class="entry" key={m.time}><span class="ph" style={{ background: 'var(--leaf)' }}><Icon n="run" /></span><span class="grow"><b>{m.title}</b><small>{fmt(m.min)} мин</small></span><strong>{fmt(m.kcal)}</strong><IconBtn n="close" label={`Убрать: ${m.title}`} onClick={() => saveDay(dayKey(), { moves: moves.filter((_, j) => j !== i) }).catch((e) => toast(errText(e)))} /></div>)}</section>}
+      <p class="sub pad">Больно или кружится голова? Остановитесь. При болезнях сердца и суставов и при беременности сначала спросите врача.</p>
+    </main>
+  );
+}

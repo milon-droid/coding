@@ -1,7 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Тарелка</string>
-    <string name="title_activity_main">Тарелка</string>
+    <string name="app_name">Тарелочник</string>
+    <string name="title_activity_main">Тарелочник</string>
     <string name="package_name">app.tarelka.diary</string>
     <string name="custom_url_scheme">app.tarelka.diary</string>
+    <string name="widget_about">Калории и вода за сегодня</string>
+    <string name="s_food">Добавить еду</string>
+    <string name="s_say">Сказать, что съели</string>
+    <string name="s_move">Размяться</string>
+    <string name="health_why">Тарелочник читает из Health Connect только шаги и активные калории за сегодня, чтобы показать их на вкладке «Движение». Эти данные остаются на телефоне, никуда не отправляются и не записываются в Health Connect. Отключить доступ можно в настройках приложения или в Health Connect.</string>
 </resources>

@@ -1,19 +1,21 @@
 export interface Macro { kcal: number; p: number; f: number; c: number }
 export interface Food { name: string; per100: Macro; portion: number; alt?: string }
 export interface Item { name: string; grams: number; min?: number; max?: number; per100: Macro }
-export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'noon' | 'party';
 export interface Entry {
   id: string; date: string; time: number; meal: Meal; title: string;
   items: Item[]; eaten: number; photo?: string; source: string; fav?: boolean;
   /** Отпечаток фото, если человек поправил блюдо: по нему приложение узнаёт похожее в следующий раз. */
   vec?: string;
 }
-export interface Day { date: string; water: number; weight?: number }
+export interface Move { title: string; min: number; kcal: number; time: number }
+export interface Day { date: string; water: number; weight?: number; moves?: Move[] }
 export type Sex = 'f' | 'm';
 export type Aim = 'lose' | 'keep' | 'gain';
 export interface Profile { sex: Sex; age: number; height: number; weight: number; activity: number; aim: Aim }
 
-export const MEALS: Record<Meal, string> = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' };
+export const MEALS: Record<Meal, string> = { breakfast: 'Завтрак', lunch: 'Обед', noon: 'Полдник', dinner: 'Ужин', snack: 'Перекус', party: 'Праздник' };
+export const MEAL_KEYS = Object.keys(MEALS) as Meal[];
 export const ZERO: Macro = { kcal: 0, p: 0, f: 0, c: 0 };
 
 const map = (fn: (k: keyof Macro) => number): Macro => ({ kcal: fn('kcal'), p: fn('p'), f: fn('f'), c: fn('c') });
@@ -61,7 +63,7 @@ export function shiftDay(key: string, n: number): string {
   return dayKey(new Date(y, m - 1, d + n, 12));
 }
 export function mealByHour(h: number): Meal {
-  return h >= 5 && h < 11 ? 'breakfast' : h >= 11 && h < 16 ? 'lunch' : h >= 18 && h < 23 ? 'dinner' : 'snack';
+  return h >= 5 && h < 11 ? 'breakfast' : h >= 11 && h < 16 ? 'lunch' : h >= 18 && h < 23 ? 'dinner' : h === 16 || h === 17 ? 'noon' : 'snack';
 }
 
 /** Дней подряд с записями; сегодняшний пустой день серию не рвёт. */
@@ -87,4 +89,20 @@ export function suggest(left: Macro, foods: Food[], n = 4): Food[] {
     if (out.length === n) break;
   }
   return out;
+}
+
+const DRINK = /(?<![а-яёa-z])(чай|кофе|капучино|латте|какао|кола|сок|компот|морс|квас|кефир|айран|кумыс|шубат|ряженка|молоко|вода|лимонад|смузи|молочный коктейль|напиток|шай|сүт|pepsi|пепси|coca|cola|fanta|фанта|sprite|спрайт|juice|ice tea|fuse|lipton|боржоми|энергетик)(?![а-яё])/i;
+const SOLID = /каша|суп|хлопья|печень|шоколад|морож|творо|желе|сух|сгущ|батончик|конфет|вафл|растворим|зерн|молот|капсул|листов|пакетик/i;
+/** Напиток меряем миллилитрами и бокалами. Калорийные «напитки» — это порошки и конфеты. */
+export const isDrink = (f: { name: string; per100: Macro }) => DRINK.test(f.name) && !SOLID.test(f.name) && f.per100.kcal <= 110;
+export const unit = (f: { name: string; per100: Macro }) => (isDrink(f) ? 'мл' : 'г');
+/** «1 бокал», «2 бокала», «5 бокалов»; дробное — «1,5 бокала». */
+export function plural(n: number, one: string, few: string, many: string): string {
+  const a = Math.abs(n), d = a % 10, h = a % 100;
+  return !Number.isInteger(a) ? few : d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+}
+
+/** Сколько граммов в миллилитре: для объёма, снятого камерой. Супы и пюре почти как вода, салат и выпечка рыхлые. */
+export function density(name: string): number {
+  return /суп|борщ|щи|сорпа|шурпа|окрошк|пюре|соус|йогурт|сметан|мёд|творог/i.test(name) ? 1 : /салат|зелень|капуст|чипс|попкорн|хлопья/i.test(name) ? 0.45 : /хлеб|булоч|баурсак|лепёшк|торт|кекс|круассан|пирог|блин|олад/i.test(name) ? 0.4 : /мяс|котлет|стейк|рыб|лосос|кур|шашлык|печень|сыр|колбас|картоф/i.test(name) ? 0.95 : 0.8;
 }

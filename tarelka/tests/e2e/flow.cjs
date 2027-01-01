@@ -24,13 +24,15 @@ const MEAL = { is_food: true, title: 'Плов с салатом', comment: 'Т�
   const shot = async (n) => { await p.waitForTimeout(150); await p.screenshot({ path: `${out}/${n}.png` });
     const w = await p.evaluate(() => document.documentElement.scrollWidth); assert(w <= 390, `${n}: ширина ${w}`); };
   const btn = (n, o) => p.getByRole('button', { name: n, ...o });
+  /** Настройки → ИИ → выбранный сервис. */
+  const ai = async (name) => { await btn('Настройки').click(); await btn(/ИИ/).click(); if (!(await p.getByRole('radio', { name }).isVisible())) await p.getByText('Кто распознаёт еду').click(); await p.getByRole('radio', { name }).click(); };
 
   await p.goto(url); await p.getByText('Тарелка пустая').waitFor(); await shot('01-empty');
   // Норма и ключ
-  await btn('Профиль').click(); await shot('02-profile');
-  await btn('Применить').click(); await p.getByText('Норма обновлена').waitFor();
-  await p.getByRole('radio', { name: /Claude/ }).click(); await p.getByText('Ключ Claude').waitFor(); await p.fill('#key', 'sk-test'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor();
-  await p.locator('.radios').scrollIntoViewIfNeeded(); await shot('03-ai');
+  await btn('Настройки').click(); await shot('02-settings');
+  await btn('Применить').click(); await p.getByText('Норма обновлена').waitFor(); await btn('Назад').click();
+  await ai(/Claude/); await p.getByText('Ключ Claude').waitFor(); await p.fill('#key', 'sk-test'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor();
+  await p.locator('.radios').scrollIntoViewIfNeeded(); await shot('03-ai'); await btn('Назад').click();
   // Фото через ИИ
   await btn('Добавить', { exact: true }).click(); await shot('04-add');
   await p.setInputFiles('#cam', photo); await p.getByText('Проверьте').waitFor(); await shot('05-review');
@@ -40,15 +42,21 @@ const MEAL = { is_food: true, title: 'Плов с салатом', comment: 'Т�
   await p.setInputFiles('#after', photo); await p.getByText('Съедено примерно 72%').waitFor(); assert.equal(sent.at(-1).body.messages[0].content.filter((x) => x.type === 'image').length, 2);
   await btn('Всё', { exact: true }).click(); await btn('Обед', { exact: true }).click(); await btn('Записать в дневник').click(); await p.getByText('Плов с салатом').waitFor();
   // Справочник
-  await btn('Добавить', { exact: true }).click(); await btn('Поиск по названию').click(); await p.fill('#q', 'сырн'); await shot('07-search'); await btn(/Сырники/).first().click();
+  await btn('Добавить', { exact: true }).click(); await btn('Найти', { exact: true }).click(); await p.fill('#q', 'сырн'); await shot('07-search'); await btn(/Сырники/).first().click();
   await btn('Завтрак', { exact: true }).click(); await btn('В избранное').click(); await btn('Записать в дневник').click();
   // Штрихкод вручную
   await btn('Добавить', { exact: true }).click(); await btn('Штрихкод').click(); await p.locator('video').waitFor(); await p.fill('#code', '4006381333932'); await p.getByText('Проверьте цифры').waitFor();
   await p.fill('#code', '4006381333931'); await shot('08-scan'); await btn('Найти').click(); await p.waitForSelector('#title'); assert.equal(await p.inputValue('#title'), 'Йогурт, Тест'); await btn('Записать в дневник').click();
-  await btn('750 мл', { exact: true }).click(); await p.waitForTimeout(3800); await shot('09-day');
+  for (let i = 0; i < 3; i++) { await btn('Выпить бокал воды').click(); await p.waitForTimeout(120); }
+  // Чай бокалами сразу на обед и ужин, потом отмена одной кнопкой
+  await btn('Напиток').click(); await btn('Чай с молоком').click(); for (const m of ['Обед', 'Ужин', 'Праздник']) await btn(m, { exact: true }).click(); if (await p.locator('.meals [aria-pressed=true]').count() !== 3) { await btn('Обед', { exact: true }).click(); } assert.equal(await p.locator('.meals [aria-pressed=true]').count(), 3); await shot('08b-drinks'); await btn(/^Записать/).click(); await p.getByText(/Записано в 3 приём/).waitFor();
+  const tea = await p.locator('.entry', { hasText: 'Чай с молоком' }).count(); assert.equal(tea, 3); assert(await p.getByText('250 мл').count() >= 3); await btn('Вернуть').click(); await p.waitForFunction(() => !document.body.innerText.includes('Чай с молоком'));
+  // Фраза без сети: несколько продуктов, приём пищи и день из слов
+  await btn('Голос').click(); await p.fill('#desc', 'вчера на ужин лагман и два бокала чая с молоком'); await btn('Посчитать').click(); await p.waitForSelector('#title'); assert.equal(await btn('Вчера', { exact: true }).getAttribute('aria-pressed'), 'true'); assert.equal(await btn('Ужин', { exact: true }).getAttribute('aria-pressed'), 'true'); await p.getByText('500 мл').waitFor(); await btn('Записать в дневник').click(); await p.getByRole('heading', { name: 'Вчера' }).waitFor(); await btn('Следующий день').click();
+  await p.waitForTimeout(3800); await shot('09-day');
   await p.evaluate(() => scrollTo(0, 1e5)); await shot('10-day-end');
   // Перезапуск: всё на месте
-  await p.reload(); await p.getByText('Плов с салатом').waitFor(); assert.equal(await p.locator('.glasses .on').count(), 3);
+  await p.reload(); await p.getByText('Плов с салатом').waitFor(); assert.match(await p.locator('.water b').innerText(), /^3 из/);
   // Удаление и отмена
   await btn(/Плов с салатом/).click(); await btn('Удалить запись').click(); await p.getByText('Запись удалена').waitFor(); await btn('Вернуть').click(); await btn(/Плов с салатом/).waitFor();
   await btn('Прогресс').click(); await p.fill('#w', '64,8'); await p.locator('#w').blur(); await p.getByText('Вес записан').waitFor();
@@ -61,7 +69,13 @@ const MEAL = { is_food: true, title: 'Плов с салатом', comment: 'Т�
   // Ошибка ключа, затем офлайн-модель
   assert.deepEqual(errs, []); mode = '401'; await btn('Добавить', { exact: true }).click(); await p.setInputFiles('#cam', photo); await p.getByText('Ключ не подошёл').waitFor(); await shot('13-error'); errs.length = 0;
   if (!process.env.NO_MODEL) { await btn('Узнать блюдо без интернета').click(); await p.getByText('Что на фото?').waitFor({ timeout: 60000 }); console.log('офлайн:', await p.locator('.chips').first().innerText()); await shot('14-offline'); }
-  await p.emulateMedia({ colorScheme: 'dark' }); await p.reload(); await p.getByText('Плов с салатом').waitFor(); await shot('15-dark'); await btn('Профиль').click(); await shot('16-dark-profile');
-  await p.emulateMedia({ colorScheme: 'light' }); await p.setViewportSize({ width: 340, height: 700 }); await btn('Дневник').click(); assert(await p.evaluate(() => document.documentElement.scrollWidth) <= 340); await p.screenshot({ path: `${out}/17-small.png` });
+  await p.emulateMedia({ colorScheme: 'dark' }); await p.reload(); await p.getByText('Плов с салатом').waitFor(); await shot('15-dark'); await btn('Настройки').click(); await shot('16-dark-settings');
+  // Новогодний вид выключается и включается
+  const snow = () => p.locator('.snow').count(), was = await snow(); await p.getByRole('switch', { name: /Новогодний вид/ }).click(); await p.waitForTimeout(200); assert.notEqual(await snow() > 0, was > 0); await shot('16b-plain'); await btn('Назад').click(); await shot('16c-plain-day'); await btn('Настройки').click(); await p.getByRole('switch', { name: /Новогодний вид/ }).click(); await p.waitForTimeout(200); assert.equal(await snow() > 0, was > 0); await btn('Назад').click();
+  // Кухня, тренировка, витамины, справка
+  await btn('Кухня').click(); await btn('Отметить').click(); for (const n of ['Картофель', 'Лук', 'Морковь', 'Говядина']) await btn(n, { exact: true }).click(); await btn('Готово').click(); await btn(/Картошка с мясом/).click(); await p.getByText('Как готовить').waitFor(); await shot('18-recipe'); await btn('Съел порцию').click(); await btn('Записать в дневник').click(); await p.getByText('Картошка с мясом').first().waitFor();
+  await btn('Движение').click(); await btn(/Зарядка/).click(); await p.waitForTimeout(6000); await p.getByRole('timer').waitFor(); await btn('Закончить тренировку').click(); await btn('Продолжить').click(); await btn(/Пропустить/).click(); await btn('Закончить тренировку').click(); await btn('Закончить', { exact: true }).click(); await p.getByText('Записать своё').click(); await btn(/^Записать ·/).click(); await p.getByText('30 мин').waitFor(); await shot('19-sport'); await btn('Дневник').click(); await p.getByText('30 мин движения').waitFor();
+  await btn(/витамины/).click(); await p.getByText('Железо').first().waitFor(); await btn('Назад').click(); await btn('Как пользоваться').click(); await p.getByText('Полезные советы').waitFor(); await btn('Назад').click();
+  await p.emulateMedia({ colorScheme: 'light' }); await p.setViewportSize({ width: 340, height: 700 }); await p.waitForTimeout(200); assert(await p.evaluate(() => document.documentElement.scrollWidth) <= 340); await p.screenshot({ path: `${out}/17-small.png` });
   assert.deepEqual(errs, []); console.log('OK'); await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });

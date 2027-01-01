@@ -39,9 +39,9 @@ const FOUND = { found: true, name: 'Мороженое пломбир Алёнк
   assert(gem.length === 2 && gem[0].tools && !gem[1].tools && gem[1].contents[0].parts[0].inlineData); assert.equal(await p.locator('.note a').count(), 0);
 
   // 4. Claude ищет в интернете, показываем источник
-  await btn('Профиль').or(btn('Назад')).first().click(); if (await btn('Назад').count()) await btn('Назад').click();
-  await btn('Профиль').click(); await p.getByRole('radio', { name: /Claude/ }).click(); await p.getByText('Ключ Claude').waitFor(); await p.fill('#key', 'sk-test'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor();
-  await add('alenka.jpg'); await p.getByText('Цифры найдены в интернете.').waitFor(); await shot('s4-claude');
+  for (let i = 0; i < 3 && await btn('Назад').count(); i++) await btn('Назад').click();
+  await btn('Настройки').click(); await btn(/ИИ/).click(); if (!(await p.getByRole('radio', { name: /Claude/ }).isVisible())) await p.getByText('Кто распознаёт еду').click(); await p.getByRole('radio', { name: /Claude/ }).click(); await p.getByText('Ключ Claude').waitFor(); await p.fill('#key', 'sk-test'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor();
+  await btn('Назад').click(); await add('alenka.jpg'); await p.getByText('Цифры найдены в интернете.').waitFor(); await shot('s4-claude');
   assert.equal(cla[0].tools[0].type, 'web_search_20260318'); assert.equal(cla[1].messages.at(-1).content[0].type, 'server_tool_use'); assert.equal(await p.locator('.note a').innerText(), 'example.com');
   await btn(/Мороженое пломбир Алёнка/).click(); assert.equal(await p.locator('.big').innerText(), '186 ккал'); await btn('Записать в дневник').click(); await p.getByText('Мороженое пломбир Алёнка').first().waitFor();
 
@@ -49,6 +49,6 @@ const FOUND = { found: true, name: 'Мороженое пломбир Алёнк
   const n = cla.length; await add('alenka.jpg'); await p.locator('#title').waitFor(); assert.match(await p.inputValue('#title'), /Алёнка/); assert.equal(cla.length, n); await shot('s5-again');
   await btn('Искать в интернете').click(); await p.getByText('Цифры найдены в интернете.').waitFor(); await btn('Назад').click(); await btn('Назад').click();
   // 6. По названию: товар из базы и поиск в сети
-  await btn('Добавить', { exact: true }).click().catch(() => {}); await btn('Поиск по названию').click(); await p.fill('#q', 'твикс'); await btn(/Twix/).first().waitFor(); await btn(/Искать «твикс» в интернете/).waitFor(); await shot('s6-search');
+  await btn('Добавить', { exact: true }).click().catch(() => {}); await btn('Найти', { exact: true }).click(); await p.fill('#q', 'твикс'); await btn(/Twix/).first().waitFor(); await btn(/Искать «твикс» в интернете/).waitFor(); await shot('s6-search');
   assert.deepEqual(errs, []); console.log('OK shop'); await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });
