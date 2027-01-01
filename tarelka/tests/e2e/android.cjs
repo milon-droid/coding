@@ -4,12 +4,23 @@ const { _android } = require('playwright');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs'), assert = require('node:assert');
 const [apk, photo, out] = process.argv.slice(2), PKG = 'app.tarelka.diary';
-const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1e8 }), sh = (c) => adb('shell', c).toString();
+const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1e8, timeout: /monkey/.test(a.join(' ')) ? 400000 : 90000 }), sh = (c) => adb('shell', c).toString();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const note = (m, k = 'notice') => console.log(`::${k}::${String(m).replace(/\n/g, ' | ').slice(0, 900)}`);
 const shot = (n) => fs.writeFileSync(`${out}/${n}.png`, adb('exec-out', 'screencap', '-p'));
 const top = () => (sh('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity|ResumedActivity)\S*[^\n]*/) || [''])[0];
-let step = 'установка';
+let step = 'установка', page = null;
+// Сторож: шаг дольше четырёх минут значит зависание. Показываем, жива ли страница и чем занят телефон, и выходим.
+let was = '', since = Date.now();
+setInterval(async () => {
+  if (step !== was) { was = step; since = Date.now(); return; } if (Date.now() - since < 240000 || step === 'обезьяна') return; since = Infinity;
+  const ask = (f) => Promise.race([f().then(String, (e) => 'ошибка ' + e.message), sleep(15000).then(() => 'НЕ ОТВЕЧАЕТ')]), safe = (f) => { try { return f(); } catch (e) { return 'ошибка ' + String(e.message).slice(0, 200); } };
+  note(`завис шаг «${step}»: страница: ${await ask(() => page.evaluate(() => JSON.stringify({ h: document.querySelector('h1')?.textContent, back: document.querySelectorAll('[aria-label="Назад"]').length, t: document.body.innerText.slice(0, 220), vis: document.visibilityState, hist: history.length })))}`, 'error');
+  note('экран: ' + safe(top) + ' // ' + safe(() => (sh('dumpsys window').match(/mCurrentFocus[^\n]*/) || [''])[0]), 'error');
+  note('процессор: ' + safe(() => sh('top -b -n 1 -m 8').split('\n').slice(3, 16).join(' ~ ')), 'error');
+  note('журнал: ' + safe(() => adb('logcat', '-d', '-t', '400').toString().split('\n').filter((x) => /tarelka|chromium|Capacitor|ANR|camera|webview|gralloc|EGL/i.test(x)).slice(-7).map((x) => x.slice(6, 200)).join('\n')), 'error');
+  try { shot('99-hang'); } catch {} process.exit(1);
+}, 5000).unref();
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   adb('install', '-r', apk); sh('settings put global hide_error_dialogs 1');
@@ -18,7 +29,7 @@ let step = 'установка';
   const start = async () => {
     sh(`am start -W -n ${PKG}/.MainActivity`);
     const p = await (await dev.webView({ pkg: PKG })).page(); p.setDefaultTimeout(60000);
-    p.on('pageerror', (e) => errs.push(String(e))); return p;
+    p.on('pageerror', (e) => errs.push(String(e))); page = p; return p;
   };
   const ai = async (name) => { await btn('Настройки').click(); await btn(/ИИ/).click(); if (!(await p.getByRole('radio', { name }).isVisible())) await p.getByText('Кто распознаёт еду').click(); await p.getByRole('radio', { name }).click(); };
   const tap = (re) => { sh('uiautomator dump /sdcard/u.xml'); const n = (sh('cat /sdcard/u.xml').match(/<node [^>]*>/g) || []).find((x) => re.test(x)); if (!n) return false;
