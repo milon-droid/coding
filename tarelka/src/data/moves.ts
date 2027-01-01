@@ -129,5 +129,9 @@ export const tooHard = (avg: number, age: number) => avg > 0.88 * (208 - 0.7 * a
 export const OTHER: [name: string, met: number, within: number][] = [['Ходьба', 3.5, 1.375], ['Снег лопатой', 5.3, 0], ['Уборка', 3.3, 0], ['Огород', 3.8, 0], ['Таскал тяжёлое', 5.8, 0], ['Бег', 8.3, 1.55], ['Велосипед', 6.8, 1.55], ['Танцы', 5, 1.55], ['Футбол', 7, 1.55]];
 /** То же для тренировок, которые присылают часы. */
 export const WORN: [name: string, met: number, within: number][] = [...OTHER, ['Другая активность', 4, 0], ['Поход', 5.3, 1.55], ['Плавание', 5.8, 1.55], ['Силовая', 3.5, 1.55], ['Растяжка и йога', 2.5, 1.55], ['Лыжи и сноуборд', 6.3, 1.55], ['Коньки', 7, 1.55], ['Лестница', 6, 1.55], ['Игра с мячом', 5.5, 1.55], ['Тренировка', 4, 1.55]];
+/** Что предлагаем записать руками. */
+export const HAND = [...OTHER, ...WORN.filter((o) => ['Плавание', 'Силовая', 'Лыжи и сноуборд', 'Коньки'].includes(o[0]))];
+/** Темп: во сколько раз меняется нагрузка. Снег по Compendium: обычно 5,3, изо всех сил 7,5. */
+export const PACE: [string, number][] = [['Спокойно', 0.75], ['Обычно', 1], ['Тяжело', 1.415]];
 /** Сколько ккал движение прибавляет к норме дня. Спорт, который уже учтён в норме, второй раз не считаем. */
-export const earned = (moves: { title: string; kcal: number }[] = [], activity = 0) => moves.reduce((s, m) => { const w = WORN.find((o) => o[0] === m.title)?.[2] ?? 1.55; return s + (w && activity >= w ? 0 : m.kcal); }, 0);
+export const earned = (moves: { title: string; kcal: number; own?: boolean }[] = [], activity = 0) => moves.reduce((s, m) => { const w = m.own ? 0 : WORN.find((o) => o[0] === m.title)?.[2] ?? 1.55; return s + (w && activity >= w ? 0 : m.kcal); }, 0);

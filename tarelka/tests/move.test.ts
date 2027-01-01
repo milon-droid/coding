@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { burn, earned, OTHER } from '../src/data/moves';
+import { burn, earned, HAND, OTHER, PACE } from '../src/data/moves';
 import { merge } from '../src/lib/health';
 import { addsOf, drinkTitle } from '../src/lib/mix';
 import { FOODS } from '../src/data/foods';
@@ -8,7 +8,9 @@ test('сожжённое прибавляется к норме, но учтён
   const snow = { title: 'Снег лопатой', kcal: 140 }, run = { title: 'Бег', kcal: 200 }, walk = { title: 'Ходьба', kcal: 80 }, own = { title: 'Зарядка', kcal: 50 };
   expect(Math.round(burn(OTHER.find((o) => o[0] === snow.title)![1], 65, 1800))).toBe(140);
   expect([undefined, 1.2, 1.375, 1.55, 1.725].map((a) => earned([snow, run, walk, own], a))).toEqual([470, 470, 390, 140, 140]);
-  expect(earned()).toBe(0);
+  expect(earned()).toBe(0); expect(earned([{ title: 'Мыл машину', kcal: 90, own: true }], 1.725)).toBe(90); expect(HAND).toHaveLength(13);
+  // 75 кг: полчаса изо всех сил и двадцать минут обычно.
+  expect(PACE.map(([, k]) => Math.round(burn(5.3 * k, 75, 1800)))).toEqual([112, 161, 244]); expect(Math.round(burn(5.3, 75, 1200))).toBe(108);
 });
 test('тренировки с часов: калории без покоя, без повторов и без убранных', () => {
   const h = 3_600_000, fit = { id: 'a', name: 'Другая активность', from: 10 * h, to: 11 * h, total: 400, active: 0 }, kg = 70;
