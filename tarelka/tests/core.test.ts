@@ -6,7 +6,7 @@ import { readProduct, validCode } from '../src/lib/barcode';
 import { backup, DEFAULTS, parseBackup, toCsv } from '../src/lib/store';
 
 test('справочник: калории сходятся с БЖУ', () => {
-  const bad = FOODS.filter(({ per100: m }) => {
+  const bad = FOODS.filter((f) => !N.isAlco(f.name)).filter(({ per100: m }) => {
     const x = 4 * m.p + 9 * m.f + 4 * m.c;
     return !(m.kcal >= 0) || !(m.p + m.f + m.c <= 101) || Math.abs(x - m.kcal) > Math.max(22, 0.17 * m.kcal);
   }).map((f) => `${f.name}: ${f.per100.kcal} / ${Math.round(4 * f.per100.p + 9 * f.per100.f + 4 * f.per100.c)}`);

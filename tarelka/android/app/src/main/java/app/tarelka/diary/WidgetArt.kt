@@ -86,7 +86,7 @@ class Art(private val c: Context, private val g: Canvas) {
 
     fun card(w: Float, h: Float, fest: Boolean) {
         val path = Path().apply { addRoundRect(0f, 0f, w, h, 24f, 24f, Path.Direction.CW) }
-        fill(Color.WHITE); p.shader = if (fest) LinearGradient(0f, 0f, 0f, h, intArrayOf(0xFF0A2238.toInt(), 0xFF124A6B.toInt(), 0xFF1D6A8A.toInt()), floatArrayOf(0f, .7f, 1f), Shader.TileMode.CLAMP) else LinearGradient(0f, 0f, w * .3f, h, 0xFFC2264F.toInt(), 0xFF7D1138.toInt(), Shader.TileMode.CLAMP)
+        fill(Color.WHITE); p.shader = LinearGradient(0f, 0f, w * .3f, h, 0xFF1F777C.toInt(), 0xFF12555A.toInt(), Shader.TileMode.CLAMP)
         g.drawPath(path, p)
         if (!fest) return
         // Редкий снег: места постоянные, чтобы при обновлении он не прыгал.
@@ -101,16 +101,16 @@ class Art(private val c: Context, private val g: Canvas) {
         val parts = d.parts.ifEmpty { if (d.eaten > 0) listOf(CARROT to d.eaten.toFloat()) else emptyList() }
         for ((col, k) in parts) { val a = 360f * k / whole; g.drawArc(box, from, max(1f, a - if (parts.size > 1) 2.5f else 0f), true, fill(col)); from += a }
         dot(x, y, r * .53f, Color.WHITE)
-        val ink = 0xFF2A0B17.toInt(); val e = r * .034f; line(ink, r * .035f)
+        val ink = 0xFF14292C.toInt(); val e = r * .034f; line(ink, r * .035f)
         if (d.night) { g.drawArc(x - r * .2f, y - r * .34f, x - r * .07f, y - r * .25f, 0f, 180f, false, p); g.drawArc(x + r * .07f, y - r * .34f, x + r * .2f, y - r * .25f, 0f, 180f, false, p) }
         else { dot(x - r * .13f, y - r * .3f, e, ink); dot(x + r * .13f, y - r * .3f, e, ink) }
         line(ink, r * .035f); g.drawArc(x - r * .07f, y - r * .3f, x + r * .07f, y - r * .18f, 20f, 140f, false, p)
         text(num(abs(d.left)), x, y + r * .14f, r * .34f, if (d.left < 0) 0xFFC42836.toInt() else ink, bold = true, mid = true, fit = r * .9f)
-        text(if (d.left >= 0) "осталось" else "сверх", x, y + r * .32f, r * .155f, 0xFF6F4A58.toInt(), mid = true)
+        text(if (d.left >= 0) "осталось" else "сверх", x, y + r * .32f, r * .155f, 0xFF4D6468.toInt(), mid = true)
         if (d.fest) asset("hat.webp")?.let { val w = r * 1.12f; val h = w * it.height / it.width; g.drawBitmap(it, null, RectF(x - w * .46f, y - r * 1.02f - h * .62f, x + w * .54f, y - r * 1.02f + h * .38f), fill(Color.WHITE)) }
     }
 
-    /** Домик Барсика: горы, юрта и он сам. */
+    /** Домик Барсика: горы, дом и он сам. */
     fun den(l: Float, t: Float, r: Float, b: Float, round: Float, d: Day) {
         val w = r - l; val h = b - t
         g.save(); g.clipPath(Path().apply { addRoundRect(l, t, r, b, round, round, Path.Direction.CW) })

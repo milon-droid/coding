@@ -85,7 +85,7 @@ class RoomActivity : Activity(), GLSurfaceView.Renderer {
         gl.setOnTouchListener { v, e -> touch(e); if (e.action == MotionEvent.ACTION_UP) v.performClick(); true }
         hint = TextView(this).apply { text = "Медленно поводите телефоном над полом или столом"; setTextColor(Color.WHITE); textSize = 17f; gravity = Gravity.CENTER; setPadding(dp(18), dp(12), dp(18), dp(12)); background = round(0xB0101010.toInt(), 20) }
         fun button(t: String, c: Int, on: () -> Unit) = Button(this).apply { text = t; isAllCaps = false; textSize = 17f; setTextColor(Color.WHITE); background = round(c, 26); stateListAnimator = null; setOnClickListener { on() } }
-        shoot = button("Снять", 0xFFC42836.toInt()) { photo = true }.apply { visibility = View.GONE }
+        shoot = button("Снять", 0xFF146A70.toInt()) { photo = true }.apply { visibility = View.GONE }
         val row = LinearLayout(this).apply {
             addView(button("Закрыть", 0x90101010.toInt()) { finish() }, LinearLayout.LayoutParams(0, dp(54), 1f).apply { marginEnd = dp(10) })
             addView(shoot, LinearLayout.LayoutParams(0, dp(54), 2f))

@@ -77,4 +77,7 @@ export const Step = ({ value, label, unit, onMinus, onPlus, min = 0 }: { value: 
   <div class="step" role="group" aria-label={label}><button type="button" aria-label={`${label}: меньше`} disabled={value <= min} onClick={onMinus}><Icon n="minus" /></button><b>{value.toLocaleString('ru-RU')} <small>{unit}</small></b><button type="button" aria-label={`${label}: больше`} onClick={onPlus}><Icon n="plus" /></button></div>);
 export const Toggle = ({ on, label, hint, onChange }: { on: boolean; label: string; hint?: string; onChange: (v: boolean) => void }) => (
   <button type="button" role="switch" aria-checked={on} class="toggle" onClick={() => onChange(!on)}><span><b>{label}</b>{hint && <small>{hint}</small>}</span><i /></button>);
-export const errText = (e: unknown) => (e instanceof Error && /[а-я]/i.test(e.message) ? e.message : 'Что-то пошло не так. Попробуйте ещё раз');
+/** Два быстрых нажатия на одну кнопку — одно действие. */
+let hold = false;
+export const once = <A extends unknown[]>(f: (...a: A) => Promise<unknown>) => async (...a: A) => { if (hold) return; hold = true; try { await f(...a); } finally { setTimeout(() => { hold = false; }, 350); } };
+export const errText = (e: unknown) => ((e as Error)?.name === 'QuotaExceededError' ? 'На телефоне кончилось место. Освободите немного и повторите' : e instanceof Error && /[а-я]/i.test(e.message) ? e.message : 'Что-то пошло не так. Попробуйте ещё раз');

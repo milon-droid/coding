@@ -96,7 +96,7 @@ class MeasureActivity : Activity(), GLSurfaceView.Renderer {
             }
         }
         fun button(t: String, c: Int, on: () -> Unit) = Button(this).apply { text = t; isAllCaps = false; textSize = 17f; setTextColor(Color.WHITE); background = round(c, 24); stateListAnimator = null; setOnClickListener { on() } }
-        main = button("Поставить рамку", 0xFFC42836.toInt()) { if (state == PLACED) done() else place = true }
+        main = button("Поставить рамку", 0xFF146A70.toInt()) { if (state == PLACED) done() else place = true }
         main.isEnabled = false
         val row = LinearLayout(this).apply {
             addView(button("Закрыть", 0x60FFFFFF) { finish() }, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(10) })

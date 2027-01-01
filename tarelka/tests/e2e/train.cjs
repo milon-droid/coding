@@ -13,7 +13,7 @@ const { chromium } = require('playwright'), assert = require('node:assert'); con
   await B('Начать', { exact: true }).click(); await p.locator('.show canvas').waitFor(); await p.waitForTimeout(2500); await p.screenshot({ path: `${out}/t4-cub.png` });
   // Поворот пальцем
   const box = await p.locator('.show').boundingBox(); await p.mouse.move(box.x + 60, box.y + 150); await p.mouse.down(); await p.mouse.move(box.x + 250, box.y + 150, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/t5-turn.png` });
-  await B('Показывать человечка').click(); await p.locator('.show svg').waitFor(); await p.waitForTimeout(300); await p.screenshot({ path: `${out}/t6-man.png` }); await p.mouse.down(); await p.mouse.move(box.x + 60, box.y + 190, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(200); await p.screenshot({ path: `${out}/t7-man-turn.png` }); await B('Показывать Барсика').click();
+  await p.getByRole('switch', { name: 'Упражнения показывает Барсик' }).click(); await p.locator('.show svg').waitFor(); await p.waitForTimeout(300); await p.screenshot({ path: `${out}/t6-man.png` }); await p.mouse.down(); await p.mouse.move(box.x + 60, box.y + 190, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(200); await p.screenshot({ path: `${out}/t7-man-turn.png` }); await p.getByRole('switch', { name: 'Упражнения показывает Барсик' }).click();
   // Ведём к приседаниям и считаем с камеры
   while (!/^Присед/.test(await p.locator('.player h2').innerText())) { await B(/Пропустить/).click(); await p.waitForTimeout(80); }
   await B('Считать повторы камерой').click(); await p.locator('.watch video').waitFor(); await p.locator('.watch .spin').waitFor({ state: 'detached', timeout: 40000 });

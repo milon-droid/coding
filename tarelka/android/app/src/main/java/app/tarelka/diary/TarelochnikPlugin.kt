@@ -258,6 +258,21 @@ class TarelochnikPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun shown(call: PluginCall) { MainActivity.shown = true; call.resolve() }
+
+    /** Светлый, тёмный или как в телефоне. С Android 12 система сама рисует заставку в выбранном виде. */
+    @PluginMethod
+    fun theme(call: PluginCall) {
+        val mode = call.getString("mode") ?: "auto"; val kept = context.getSharedPreferences("look", 0)
+        if (kept.getString("theme", "auto") != mode) {
+            kept.edit().putString("theme", mode).apply()
+            if (Build.VERSION.SDK_INT >= 31) (context.getSystemService(android.content.Context.UI_MODE_SERVICE) as android.app.UiModeManager).setApplicationNightMode(when (mode) { "dark" -> android.app.UiModeManager.MODE_NIGHT_YES; "light" -> android.app.UiModeManager.MODE_NIGHT_NO; else -> android.app.UiModeManager.MODE_NIGHT_AUTO })
+            activity.runOnUiThread { (activity as? MainActivity)?.tint() }
+        }
+        call.resolve()
+    }
+
+    @PluginMethod
     fun awake(call: PluginCall) {
         val on = call.getBoolean("on", false) == true
         activity.runOnUiThread { if (on) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }

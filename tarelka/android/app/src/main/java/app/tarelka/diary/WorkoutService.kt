@@ -100,6 +100,6 @@ class WorkoutService : Service() {
             return b.build()
         }
 
-        fun color(s: String?) = runCatching { Color.parseColor(s) }.getOrDefault(0xFFC42836.toInt())
+        fun color(s: String?) = runCatching { Color.parseColor(s) }.getOrDefault(0xFF146A70.toInt())
     }
 }

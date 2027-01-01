@@ -17,14 +17,14 @@ export function Table({ date: start, onBack, onDone }: { date: string; onBack: (
   const items: Item[] = mine.map((t) => ({ name: t.food, grams: (t.g || cup) * took[t.food], per100: food(t.food).per100 })), kcal = items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0);
   const save = async () => {
     if (busy) return; setBusy(true);
-    const e = { ...newEntry(date, 'Дастархан', items, 'Дастархан'), meal: meals[0] };
+    const e = { ...newEntry(date, 'Общий стол', items, 'Общий стол'), meal: meals[0] };
     try { await saveEntry(e); toast('Записано в дневник', () => { deleteEntry(e.id).catch((x) => toast(errText(x))); }); onDone(date); } catch (x) { toast(errText(x)); setBusy(false); }
   };
-  return <main class="review dast"><Head title="Дастархан" onBack={onBack} />
+  return <main class="review dast"><Head title="Общий стол" onBack={onBack} />
     <p class="sub">Касайтесь того, что взяли.</p>
     <div class="chips">{TABLE.map(([n], i) => <button type="button" key={n} aria-pressed={tab === i} onClick={() => setTab(i)}>{n}</button>)}</div>
     <div class="cloth"><div>{TABLE[tab][1].map((t) => <button type="button" key={t.food} aria-label={`${t.label}, ${t.unit}`} onClick={() => { put(t.food, 1); navigator.vibrate?.(15); }}><Dish t={t} />{took[t.food] > 0 && <em key={took[t.food]}>{took[t.food]}</em>}<b>{t.label}</b><small>{t.unit}</small></button>)}</div></div>
     {mine.length > 0 && <section><h2>Вы взяли<span>{fmt(items.reduce((s, i) => s + (isDrink(i) ? 0 : i.grams), 0))} г</span></h2><div class="chips took">{mine.map((t) => <button type="button" key={t.food} aria-label={`Меньше: ${t.label}`} onClick={() => put(t.food, -1)}>{t.label} × {took[t.food]}<Icon n="minus" /></button>)}</div></section>}
     <When date={date} meals={meals} can={false} onDate={setDate} onMeals={setMeals} />
-    <div class="bar"><button type="button" class="btn wide" disabled={!mine.length || busy} onClick={save}>{mine.length ? `Записать · ${fmt(kcal)} ккал` : 'Выберите угощение'}</button></div></main>;
+    <div class="bar"><button type="button" class="btn wide" disabled={!mine.length || busy} onClick={save}>{mine.length ? `Записать · ${fmt(kcal)} ккал` : 'Выберите, что взяли'}</button></div></main>;
 }

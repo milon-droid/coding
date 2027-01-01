@@ -1,3 +1,4 @@
+import { near } from '../lib/goods';
 import type { Food } from '../lib/nutrition';
 
 // Усреднённые справочные значения на 100 г готового продукта (как едят).
@@ -249,7 +250,15 @@ const RAW = `
 Чай с молоком|22|0.8|0.8|2.9|250|
 Чай с сахаром|16|0|0|4|250|
 Какао на молоке|78|3.2|2.8|10.5|250|
-Кола|42|0|0|10.6|330|газировка лимонад
+Кофе с молоком|20|1|1|1.6|250|
+Вода|0|0|0|0|250|минералка
+Пиво|43|0.5|0|3.6|500|
+Вино красное|85|0.1|0|2.6|150|
+Вино белое|82|0.1|0|2.6|150|
+Шампанское|80|0.1|0|3|150|игристое
+Водка|231|0|0|0|50|
+Коньяк, виски|240|0|0|0|50|бренди
+Кола|42|0|0|10.6|330|кока пепси газировка лимонад
 Сок апельсиновый|45|0.7|0.2|10.4|250|
 Сок яблочный|46|0.1|0.1|11.3|250|
 Компот|45|0.1|0|11.2|250|
@@ -268,6 +277,17 @@ export const FOODS: Food[] = RAW.trim().split('\n').map((line) => {
 });
 
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim();
+
+const LAT = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`", RUS = 'йцукенгшщзхъфывапролджэячсмитьбюё';
+/** «,jho» — это «борщ», набранный в английской раскладке. */
+const relay = (s: string) => [...s.toLowerCase()].map((c) => RUS[LAT.indexOf(c)] ?? c).join('');
+/** Сначала точно, потом в другой раскладке, потом с опечаткой: «барщ», «гречька». */
+export function findFoods(query: string, list: Food[], limit = 30, typos = true): Food[] {
+  const a = searchFoods(query, list, limit); if (a.length || !query.trim()) return a;
+  const other = /[a-z]/i.test(query) ? searchFoods(relay(query), list, limit) : []; if (other.length || !typos) return other;
+  const ws = norm(query).slice(0, 60).split(/\s+/).filter(Boolean); if (ws.some((w) => w.length < 4)) return [];
+  return list.filter((f) => { const own = norm(`${f.name} ${f.alt ?? ''}`).split(/[\s\-,]+/); return ws.every((w) => own.some((x) => near(w, x, w.length > 7 ? 2 : 1))); }).sort((x, y) => x.name.length - y.name.length).slice(0, limit);
+}
 
 /** Поиск по началу слов; все слова запроса должны найтись. */
 export function searchFoods(query: string, list: Food[] = FOODS, limit = 30): Food[] {

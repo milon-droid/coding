@@ -1,4 +1,4 @@
-// Барсик, дастархан, голос тренера и открытка: node tests/e2e/irbis.cjs <url> <папка>
+// Барсик, общий стол, голос тренера и открытка: node tests/e2e/irbis.cjs <url> <папка>
 const { chromium } = require('playwright'), fs = require('fs');
 const [url, out] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 const ok = (x, m) => { if (!x) throw new Error(m); console.log('ок:', m); };
@@ -25,12 +25,12 @@ const ok = (x, m) => { if (!x) throw new Error(m); console.log('ок:', m); };
   await day(5, 'joy', /12 мин/); await day(4, 'ol', /объелся[^]*засиделся/); await day(3, 'd', /Миска пустая/); await day(2, 'odl', /объелся[^]*Миска пустая[^]*засиделся/); await day(1, 'sleep', /Записей нет/);
   await p.getByRole('button', { name: 'Погладить Барсика' }).click();
   await p.getByRole('button', { name: 'Назад' }).click();
-  // Дастархан
-  await p.getByRole('button', { name: 'Добавить', exact: true }).click(); await p.getByRole('button', { name: /Дастархан/ }).click();
+  // Общий стол
+  await p.getByRole('button', { name: 'Добавить', exact: true }).click(); await p.getByRole('button', { name: /Общий стол/ }).click();
   await p.getByRole('button', { name: 'Бешбармак, полтарелки' }).click(); await shot('t1', { fullPage: true });
   await p.getByRole('button', { name: 'Закуски', exact: true }).click(); for (let i = 0; i < 3; i++) await p.getByRole('button', { name: 'Баурсак, штука' }).click(); await shot('t2', { fullPage: true });
   await p.getByRole('button', { name: 'Меньше: Баурсак' }).click(); for (const n of ['Сладкое', 'Напитки']) { await p.getByRole('button', { name: n, exact: true }).click(); await shot('t_' + n, { fullPage: true }); } await p.getByRole('button', { name: 'Чай с молоком, бокал' }).click();
-  await p.getByRole('button', { name: /^Записать/ }).click(); await p.getByText('Записано в дневник').waitFor(); ok(await p.getByRole('button', { name: /^(?!Убрать).*Дастархан/ }).count() > 0, 'дастархан записан одной записью');
+  await p.getByRole('button', { name: /^Записать/ }).click(); await p.getByText('Записано в дневник').waitFor(); ok(await p.getByRole('button', { name: /^(?!Убрать).*Общий стол/ }).count() > 0, 'общий стол записан одной записью');
   // Открытка
   await p.getByRole('button', { name: 'Прогресс', exact: true }).click(); await p.getByRole('button', { name: /Открытка недели/ }).click(); await p.locator('.card-page img').waitFor();
   const src = await p.locator('.card-page img').getAttribute('src'); fs.writeFileSync(`${out}/card.png`, Buffer.from(src.split(',')[1], 'base64')); ok(src.length > 50000, 'открытка нарисована');

@@ -7,11 +7,11 @@ import { readPhoto, thumb } from '../lib/files';
 import { classify, type Look, warm } from '../lib/offline';
 import { SURE } from '../lib/packs';
 import { dayKey, shiftDay, type Entry, type Food } from '../lib/nutrition';
-import { deleteEntry, saveEntry, saveSettings } from '../lib/store';
+import { addWater, deleteEntry, saveEntry, saveSettings } from '../lib/store';
 import { Pic } from './Dish';
 import { Find } from './Find';
 import { FoodSearch } from './FoodSearch';
-import { errText, fmt, Head, Icon, IconBtn, toast, useBack, useStore } from './kit';
+import { errText, fmt, Head, Icon, IconBtn, once, toast, useBack, useStore } from './kit';
 import { dishItem, foodItem, newEntry, type Draft } from './Review';
 import { Say } from './Say';
 import { Scanner } from './Scanner';
@@ -31,6 +31,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
 
   useBack(view !== 'menu', () => setView('menu')); // сначала в это меню, а не сразу в дневник
   useBack(!!busy, () => { run.current++; setBusy(null); });
+  useEffect(() => () => { run.current++; }, []); // ушли с экрана — поздний ответ уже не нужен
   const recent = useRef<HTMLElement>(null);
   useEffect(() => { const id = setTimeout(() => warm(), 300); return () => clearTimeout(id); }, []); // модель просыпается, пока человек снимает
   useEffect(() => { if (start === 'cam') cam.current?.click(); if (start === 'again') recent.current?.scrollIntoView(); }, []);
@@ -76,6 +77,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
     const id = ++run.current; setFailed(null);
     try { await offline(p, id); } catch (e) { setFailed({ msg: errText(e) }); } finally { if (run.current === id) setBusy(null); }
   };
+  const sip = (d: string, ml: number) => addWater(d, ml).then(() => toast(`Вода: +${fmt(ml)} мл`, () => { addWater(d, -ml); }), (e) => toast(errText(e)));
   /** Сказанное разбираем на телефоне. Чего не поняли, отдаём ИИ, если он подключён. */
   const describe = async (text: string) => {
     const id = ++run.current, goods = await loadGoods().catch(() => null);
@@ -85,6 +87,9 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
       try { const r = await analyze(settings, { mode: 'text', photos: [], note: text }); if (run.current === id) { const e = newEntry(day, r.title, r.items, src); onDraft({ entry: { ...e, meal: said.meal ?? e.meal }, comment: r.comment }); } return; }
       catch (e) { if (!said.items.length) { if (run.current === id) toast(errText(e)); return; } } finally { if (run.current === id) setBusy(null); }
     }
+    // Воду считаем бокалами воды, а не едой.
+    const ml = said.items.filter((i) => i.name === 'Вода').reduce((s, i) => s + i.grams, 0); said.items = said.items.filter((i) => i.name !== 'Вода');
+    if (ml) { await sip(day, ml); if (!said.items.length && !said.miss.length) return onDone(); }
     if (!said.items.length) return toast('Не узнал еду. Скажите проще: «два банана»');
     const e = newEntry(day, said.items.map((i) => i.name).slice(0, 2).join(', '), said.items, 'Голос');
     onDraft({ entry: { ...e, meal: said.meal ?? e.meal }, comment: said.miss.length ? `Не нашёл: ${said.miss.join(', ')}. Добавьте вручную.` : '' });
@@ -97,10 +102,10 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
       else setFailed({ msg: `Товара ${code} нет в базе. Снимите лицевую сторону упаковки или найдите его по названию.` });
     } catch (e) { if (run.current === id) setFailed({ msg: errText(e) }); } finally { if (run.current === id) setBusy(null); }
   };
-  const again = async (e: Entry) => {
+  const again = once(async (e: Entry) => {
     const n = newEntry(date, e.title, e.items, e.source, e.photo);
     try { await saveEntry(n); toast('Записано в дневник', () => { deleteEntry(n.id).catch((x) => toast(errText(x))); }); onDone(); } catch (x) { toast(errText(x)); }
-  };
+  });
   const input = (ref: typeof cam, id: string, mode: 'meal' | 'label', capture: boolean) => (
     <input ref={ref} id={id} type="file" accept="image/*" {...(capture ? { capture: 'environment' as const } : {})} hidden onChange={(x) => { onPhoto(x.currentTarget.files?.[0], mode); x.currentTarget.value = ''; }} />);
 
@@ -111,7 +116,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
     const small = ask.photo ? await thumb(ask.photo.dataUrl).catch(() => undefined) : undefined;
     onDraft({ entry: newEntry(date, f.name, [foodItem(f)], source, small), full: ask.photo?.dataUrl, comment, text: ask.text, vec: ask.vec, learn: true, goods: [f] });
   }} />;
-  if (view === 'search') return <FoodSearch title="Поиск еды" onBack={() => setView('menu')} onPick={(f) => onDraft({ entry: newEntry(date, f.name, [foodItem(f)], 'Справочник') })} />;
+  if (view === 'search') return <FoodSearch title="Поиск еды" onBack={() => setView('menu')} onPick={(f) => (f.name === 'Вода' ? sip(date, settings.cup).then(onDone) : onDraft({ entry: newEntry(date, f.name, [foodItem(f)], 'Справочник') }))} />;
 
   // Избранное, затем недавнее без повторов.
   const seen = new Set<string>(), quick = entries.filter((e) => e.time > (settings.hidden[e.title] ?? 0)).sort((a, b) => Number(!!b.fav) - Number(!!a.fav) || b.time - a.time).filter((e) => !seen.has(e.title) && seen.add(e.title)).slice(0, start === 'again' ? 24 : 8);
@@ -125,7 +130,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
         <button type="button" class="way main" onClick={() => cam.current!.click()}><Icon n="camera" /><b>Сфотографировать</b></button>
         {way('image', 'Галерея', () => gal.current!.click())}{way('barcode', 'Штрихкод', () => setView('scan'))}{way('search', 'Найти', () => setView('search'))}
         {way('mic', 'Голос', () => setView('say'))}{way('cup', 'Напиток', onDrinks)}{llm ? way('label', 'Этикетка', () => lab.current!.click()) : way('plus', 'Свой продукт', () => setView('search'))}
-        <button type="button" class="way long" onClick={onTable}><Icon n="table" /><b>Дастархан: общий стол</b></button>
+        <button type="button" class="way long" onClick={onTable}><Icon n="table" /><b>Общий стол</b></button>
       </section>
       {quick.length > 0 && <section ref={recent}><h2>Ещё раз</h2><div class="list">{quick.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => again(e)}><Pic name={e.title} src={e.photo} /><span class="grow"><b>{e.title}</b>{e.fav && <small>Избранное</small>}</span><strong>{fmt(e.items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0))}</strong></button><IconBtn n="close" label={`Убрать из списка: ${e.title}`} onClick={() => hide(e.title)} /></div>)}</div></section>}
       {input(cam, 'cam', 'meal', true)}{input(gal, 'gal', 'meal', false)}{input(lab, 'lab', 'label', true)}

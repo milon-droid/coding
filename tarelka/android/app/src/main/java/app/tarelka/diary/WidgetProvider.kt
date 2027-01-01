@@ -114,7 +114,7 @@ class WidgetProvider : Board(R.layout.w_plate, 250, 120) {
         a.text("Вода", x, top * .42f, min(15f, h * .13f), Art.SOFT)
         a.text("${d.cupsText} из ${d.need}", x, top * .42f + min(24f, h * .2f), min(21f, h * .18f), Art.WHITE, bold = true)
         val m = (x + right) / 2
-        a.button(x, top, m - 4f, top + bh, if (d.fest) Art.RED else Art.CARROT, Art.WHITE, Art.PLUS); a.button(m + 4f, top, right, top + bh, Art.WHITE, Art.SEA, Art.CUP)
+        a.button(x, top, m - 4f, top + bh, Art.CARROT, Art.WHITE, Art.PLUS); a.button(m + 4f, top, right, top + bh, Art.WHITE, Art.SEA, Art.CUP)
     }
     override fun wire(c: Context, v: RemoteViews, d: Day) {
         v.setContentDescription(R.id.open, if (d.left >= 0) "Осталось ${d.left} ккал" else "Сверх нормы ${-d.left} ккал")
@@ -138,7 +138,7 @@ class DayWidget : Board(R.layout.w_day, 330, 170) {
         a.row(x, right, 10f + step, step, Art.AQUA, "Вода", "${d.cupsText} из ${d.need}", d.water / d.waterGoal.toFloat(), false)
         a.row(x, right, 10f + step * 2, step, Art.LEAF, "Движение", if (d.min > 0) "${d.min} мин" else "ждёт вас", d.min / 10f, false)
         val b = (right - x + 8f) / 3
-        listOf(Triple(if (d.fest) Art.RED else Art.CARROT, Art.WHITE, Art.PLUS), Triple(Art.WHITE, Art.SEA, Art.CUP), Triple(Art.WHITE, Art.SEA, Art.RUN)).forEachIndexed { i, (bg, ink, ic) -> a.button(x + b * i, top, x + b * (i + 1) - 8f, top + bh, bg, ink, ic) }
+        listOf(Triple(Art.CARROT, Art.WHITE, Art.PLUS), Triple(Art.WHITE, Art.SEA, Art.CUP), Triple(Art.WHITE, Art.SEA, Art.RUN)).forEachIndexed { i, (bg, ink, ic) -> a.button(x + b * i, top, x + b * (i + 1) - 8f, top + bh, bg, ink, ic) }
     }
     override fun wire(c: Context, v: RemoteViews, d: Day) {
         v.setContentDescription(R.id.cub, "Барсик. ${d.says(true)}"); v.setContentDescription(R.id.open, "Еда ${d.eaten} из ${d.goal} ккал, вода ${d.cupsText} из ${d.need}, движение ${d.min} мин")
@@ -156,7 +156,7 @@ class WaterWidget : Board(R.layout.w_water, 160, 90) {
 class QuickWidget : Board(R.layout.w_quick, 330, 80) {
     override fun paint(a: Art, d: Day, w: Float, h: Float) {
         a.card(w, h, d.fest); val s = (w - 12f) / 5; val label = h > 66f; val r = min(s * .36f, h * (if (label) .29f else .38f)); val y = if (label) h * .42f else h / 2
-        listOf(Triple(if (d.fest) Art.RED else Art.SEA, Art.CAM, "Фото"), Triple(Art.VIOLET, Art.MIC, "Голос"), Triple(Art.CARROT, Art.TABLE, "Дастархан"), Triple(Art.AQUA, Art.CUP, "+ вода"), Triple(Art.LEAF, Art.RUN, "Зарядка")).forEachIndexed { i, (col, ic, t) ->
+        listOf(Triple(Art.SEA, Art.CAM, "Фото"), Triple(Art.VIOLET, Art.MIC, "Голос"), Triple(Art.CARROT, Art.TABLE, "Стол"), Triple(Art.AQUA, Art.CUP, "+ вода"), Triple(Art.LEAF, Art.RUN, "Зарядка")).forEachIndexed { i, (col, ic, t) ->
             val x = 6f + s * (i + .5f); a.dot(x, y, r, col); a.icon(ic, x, y, r * 1.15f, Art.WHITE); if (label) a.text(t, x, y + r + h * .17f, min(12.5f, s * .18f), Art.WHITE, mid = true)
         }
     }

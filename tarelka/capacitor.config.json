@@ -1,4 +1,4 @@
 {
-  "appId": "app.tarelka.diary", "appName": "Тарелочник", "webDir": "dist", "backgroundColor": "#7d1138",
+  "appId": "app.tarelka.diary", "appName": "Тарелочник", "webDir": "dist", "backgroundColor": "#F6FAFB",
   "plugins": { "SystemBars": { "style": "DARK" } }
 }

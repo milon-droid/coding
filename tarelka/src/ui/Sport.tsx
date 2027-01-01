@@ -7,7 +7,7 @@ import { SCENES } from '../lib/rig';
 import { cheer, hush, tell } from '../lib/coach';
 import { saveDay, saveSettings, state } from '../lib/store';
 import { burst, isFest, Snow } from './fest';
-import { errText, fmt, Head, Icon, IconBtn, Num, toast, useBack, useStore, Page } from './kit';
+import { errText, fmt, Head, Icon, IconBtn, Num, once, toast, useBack, useStore, Page } from './kit';
 import { LookBtn, Pic, Show } from './Show';
 import { Watch } from './Watch';
 
@@ -17,19 +17,20 @@ let audio: AudioContext | undefined;
 const beep = (hz: number, sec = 0.12) => { try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(0.15, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + sec); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + sec); } catch { /* без звука */ } };
 
 export async function record(title: string, min: number, kcal: number, set?: string) {
-  const date = dayKey(); await saveDay(date, { moves: [...(state.days[date]?.moves ?? []), { title, min: Math.max(1, Math.round(min)), kcal: Math.round(kcal), time: Date.now(), ...(set ? { set } : {}) }] });
+  await saveDay(dayKey(), (d) => ({ moves: [...(d.moves ?? []), { title, min: Math.max(1, Math.round(min)), kcal: Math.round(kcal), time: Date.now(), ...(set ? { set } : {}) }] }));
 }
 
 const WARN = { low: 'Чуть глубже', back: 'Держите спину прямо', away: 'Отойдите, чтобы вас было видно целиком' };
 export function Player({ plan, kg, onEnd }: { plan: Plan; kg: number; onEnd: () => void }) {
   const steps = useRef(Array.from({ length: plan.rounds }).flatMap(() => plan.list).flatMap((id, i, l) => [{ m: move(id), rest: false, sec: plan.work }, ...(i < l.length - 1 ? [{ m: move(l[i + 1]), rest: true, sec: plan.rest }] : [])])).current;
   const [n, setN] = useState(-1), [left, setLeft] = useState(5), [paused, setPaused] = useState(false), [end, setEnd] = useState<{ min: number; kcal: number; reps: number } | null>(null), [cam, setCam] = useState(false), [reps, setReps] = useState(0);
-  const fest = isFest(state.settings), done = useRef({ sec: 0, kcal: 0, reps: 0 }), at = useRef({ n: -1, left: 5, last: performance.now(), beep: 6 }), total = steps.length, warned = useRef(new Set<string>());
+  const fest = isFest(state.settings), done = useRef({ sec: 0, kcal: 0, reps: 0 }), at = useRef({ n: -1, left: 5, last: performance.now(), beep: 6 }), total = steps.length, warned = useRef(new Set<string>()), over = useRef(false);
   const cur = steps[Math.max(0, n)], rest = n < 0 || cur.rest, of = plan.list.length * plan.rounds, no = Math.min(of, Math.floor(Math.max(0, n) / 2) + 1);
   const { coach, ears } = useStore().settings, mute = useRef(false), on = useRef(coach); on.current = coach;
   const say = (t: string) => { if (on.current && !mute.current) tell(t).then((ok) => { if (!ok) { mute.current = true; toast('На телефоне нет русского голоса. Включите его в настройках синтеза речи'); } }); };
   useEffect(() => { say(`${plan.title}. Начинаем с упражнения: ${steps[0].m.name}. ${steps[0].m.hint}`); return hush; }, []);
   const finish = async (save = true) => {
+    if (over.current) return; over.current = true;
     const { sec, kcal, reps } = done.current; if (sec < 45 || !save) return onEnd(); setCam(false);
     say(`Готово! ${cheer(new Date().getDate())}`); setEnd({ min: sec / 60, kcal, reps }); beep(880, 0.5); navigator.vibrate?.([80, 60, 160]); setTimeout(() => burst(innerWidth / 2, innerHeight / 3), 150);
     await record(plan.title, sec / 60, kcal, plan.set).catch((e) => toast(errText(e)));
@@ -51,8 +52,8 @@ export function Player({ plan, kg, onEnd }: { plan: Plan; kg: number; onEnd: () 
   useEffect(() => { if (!phone) return; const off = [Phone.addListener('tick', () => step.current()), Phone.addListener('act', (x) => act.current(x.do))]; return () => { off.forEach((p) => p.then((x) => x.remove())); Phone.workEnd().catch(() => {}); }; }, []);
   useEffect(() => { if (!phone) return; if (end) { Phone.workEnd().catch(() => {}); return; } const next = steps[n + 1]; Phone.work({ title: rest ? `Отдых, дальше ${cur.m.name.toLowerCase()}` : cur.m.name, next: !rest && next ? `Дальше: ${next.m.name.toLowerCase()}` : plan.title, color: plan.color, left: Math.round(at.current.left * 1000), full: (n < 0 ? 5 : cur.sec) * 1000, n: no, of, paused, rest }).catch(() => {}); }, [n, paused, end]);
   useEffect(() => { if (!phone || !ears) return; Phone.ears({ on: true }).then((x) => { if (!x.ok) { toast(x.why ?? 'Голос не включился'); saveSettings({ ears: false }); } }, (e) => toast(errText(e))); return () => { Phone.ears({ on: false }).catch(() => {}); }; }, [ears]);
-  useBack(true, () => (end ? onEnd() : (hush(), setPaused(true))));
-  const felt = (f: Feel) => saveSettings({ level: { ...state.settings.level, [plan.id]: nextLevel(state.settings.level[plan.id] ?? 0, f) } }).then(onEnd, onEnd);
+  useBack(true, () => (end ? onEnd() : paused ? finish() : (hush(), setPaused(true))));
+  const felt = once((f: Feel) => saveSettings({ level: { ...state.settings.level, [plan.id]: nextLevel(state.settings.level[plan.id] ?? 0, f) } }).then(onEnd, onEnd));
   if (end) return <main class="player done" style={{ '--c': plan.color }}>{fest && <Snow box />}<div class="stage"><Show m={DANCE} live /></div><h1>Готово!</h1><p class="big">{fmt(end.kcal)}<small> ккал за {fmt(Math.max(1, end.min))} мин</small></p>{end.reps > 0 && <p class="sub">{fmt(end.reps)} {plural(end.reps, 'повтор', 'повтора', 'повторов')} на камере</p>}
     <h2>Как было?</h2><div class="row feel">{([['easy', 'Легко'], ['ok', 'В самый раз'], ['hard', 'Тяжело']] as const).map(([k, l]) => <button type="button" class="btn" key={k} onClick={() => felt(k)}>{l}</button>)}</div></main>;
   const full = n < 0 ? 5 : cur.sec, C = 2 * Math.PI * 47, counted = cam && !rest && counts(cur.m.id);
@@ -77,6 +78,7 @@ export function Workout({ id, onBack, onPlay }: { id: string; onBack: () => void
   return <main class="workout" style={{ '--c': g.color }}><Head title={g.title} onBack={onBack} t="sport" />
     <p class="sub">{Math.round(seconds(p) / 60)} мин, {fmt(planKcal(p, s.profile?.weight ?? 65))} ккал{p.rounds > 1 ? `, ${p.rounds} круга` : ''}{level ? `, ${level > 0 ? 'труднее' : 'легче'} обычного` : ''}{need.length ? `. Понадобится: ${need.join(', ')}` : ''}</p>
     {g.sets[n].some(heavy) && <div class="chips seg">{([[false, 'Без груза'], [true, 'С грузом']] as const).map(([v, l]) => <button type="button" key={l} aria-pressed={s.gear === v} onClick={() => saveSettings({ gear: v }).catch((e) => toast(errText(e)))}>{l}</button>)}</div>}
+    <LookBtn row />
     <ol class="moves">{list.map((m, i) => <li key={i + m.id}><Pic m={m} /><span><b>{m.name}</b><small>{m.hint}</small></span></li>)}</ol>
     <button type="button" class="btn ghost wide" onClick={() => setN((n + 1) % g.sets.length)}><Icon n="again" />Другой набор<small> {n + 1} из {g.sets.length}</small></button>
     <div class="bar"><button type="button" class="btn wide" onClick={() => onPlay(p)}><Icon n="play" />Начать</button></div></main>;
@@ -104,8 +106,8 @@ export function Sport({ onOpen }: { onOpen: (id: string) => void }) {
       <div class="chips seg">{([[false, 'Всё тело'], [true, 'По частям']] as const).map(([v, l]) => <button type="button" key={l} aria-pressed={part === v} onClick={() => { parts = v; setPart(v); }}>{l}</button>)}</div>
       <section class={part ? 'plans parts' : 'plans'}>{all.map((g) => { const p = planOf(g, setOf(g, dayKey(), days), s.gear, s.level[g.id]); return <button type="button" key={g.id} style={{ '--c': g.color }} onClick={() => onOpen(g.id)}><span class="grow"><b>{g.title}</b><small>{g.sub}</small><em>{did.has(g.id) ? 'Сделано' : `${Math.round(seconds(p) / 60)} мин`}</em></span><Pic m={move(g.fest ? 'snow' : p.list[1])} /></button>; })}</section>
       <section><details><summary>Записать своё</summary><div class="chips">{OTHER.map(([l], i) => <button type="button" key={l} aria-pressed={what === i} onClick={() => setWhat(i)}>{l}</button>)}</div>
-        <Num id="mv" label="Сколько минут" min={1} max={600} value={min} onSet={setMin} /><button type="button" class="btn wide" onClick={() => record(OTHER[what][0], min, burn(OTHER[what][1], kg, min * 60)).then(() => toast('Записано')).catch((e) => toast(errText(e)))}>Записать · {fmt(burn(OTHER[what][1], kg, min * 60))} ккал</button></details></section>
-      {moves.length > 0 && <section><h2>Сегодня</h2>{moves.map((m, i) => <div class="entry" key={m.time}><span class="ph" style={{ background: 'var(--leaf)' }}><Icon n="run" /></span><span class="grow"><b>{m.title}</b><small>{fmt(m.min)} мин</small></span><strong>{fmt(m.kcal)}</strong><IconBtn n="close" label={`Убрать: ${m.title}`} onClick={() => saveDay(dayKey(), { moves: moves.filter((_, j) => j !== i) }).catch((e) => toast(errText(e)))} /></div>)}</section>}
+        <Num id="mv" label="Сколько минут" min={1} max={600} value={min} onSet={setMin} /><button type="button" class="btn wide" onClick={once(() => record(OTHER[what][0], min, burn(OTHER[what][1], kg, min * 60)).then(() => toast('Записано')).catch((e) => toast(errText(e))))}>Записать · {fmt(burn(OTHER[what][1], kg, min * 60))} ккал</button></details></section>
+      {moves.length > 0 && <section><h2>Сегодня</h2>{moves.map((m, i) => <div class="entry" key={m.time}><span class="ph" style={{ background: 'var(--leaf)' }}><Icon n="run" /></span><span class="grow"><b>{m.title}</b><small>{fmt(m.min)} мин</small></span><strong>{fmt(m.kcal)}</strong><IconBtn n="close" label={`Убрать: ${m.title}`} onClick={() => saveDay(dayKey(), (d) => ({ moves: d.moves?.filter((x) => x.time !== m.time) })).catch((e) => toast(errText(e)))} /></div>)}</section>}
     </main>
   );
 }

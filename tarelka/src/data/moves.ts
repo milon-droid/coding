@@ -83,20 +83,20 @@ export interface Plan { id: string; title: string; color: string; work: number; 
 export interface Group { id: string; title: string; sub: string; color: string; work: number; rest: number; rounds: number; sets: string[][]; part?: boolean; fest?: boolean }
 const g = (id: string, title: string, sub: string, color: string, t: [number, number, number], sets: string, more: Partial<Group> = {}): Group => ({ id, title, sub, color, work: t[0], rest: t[1], rounds: t[2], sets: sets.split('/').map((x) => x.trim().split(' ')), ...more });
 export const GROUPS: Group[] = [
-  g('snow', 'Снежный бой', 'Весело, можно с детьми', '#1d6fa5', [40, 15, 2], 'march snow step punch snow / step snow skater snow punch / march snow squat snow elbow', { fest: true }),
-  g('morning', 'Зарядка', 'Легко проснуться', '#b87400', [35, 10, 1], 'march side squat calf punch cat fold / reach twist step sumo circles open fold / neck march bow elbow lateral side child / reach elbow chairup open calf twist cat'),
+  g('snow', 'Снежный бой', 'Весело, можно с детьми', '#2f6f9a', [40, 15, 2], 'march snow step punch snow / step snow skater snow punch / march snow squat snow elbow', { fest: true }),
+  g('morning', 'Зарядка', 'Легко проснуться', '#a25d3f', [35, 10, 1], 'march side squat calf punch cat fold / reach twist step sumo circles open fold / neck march bow elbow lateral side child / reach elbow chairup open calf twist cat'),
   g('desk', 'Разминка у стола', 'Шея и спина, 3 минуты', '#1f7668', [25, 5, 1], 'neck reach open twist hug chairup / reach neck side open hug calf / twist neck open reach fold chairup'),
-  g('power', 'Силовая', 'На всё тело', '#35506b', [40, 20, 2], 'squat push row crunch bridge / sumo press plank rdl dips / lunge curl wide bug super / split french row raise onebridge'),
-  g('quiet', 'Тихая', 'Без прыжков, соседи не услышат', '#3f7a22', [40, 15, 2], 'march squat step lunge punch bridge / elbow sumo punch sidelunge step plank / step split skater chairup march crunch / punch rdl elbow lunge step dog'),
-  g('burn', 'Сжигатель', 'Интенсивно', '#c8321f', [40, 20, 2], 'jacks squat climb punch knees lunge / skater knees push jacks sidelunge plank / climb sumo punch skater jacks bike / knees split jacks elbow climb squat'),
-  g('abs', 'Пресс', 'Живот и бока', '#a3184a', [40, 15, 2], 'crunch bridge plank bike / raise bug sideplank scissors / reverse elbow plank crunch / bike raise climb bug', { part: true }),
-  g('spine', 'Позвоночник', 'Спина и осанка', '#1f7668', [40, 10, 2], 'cat dog super child / angel row bow cobra / twist bridge dog hug / neck row cat super', { part: true }),
-  g('arms', 'Руки', 'Бицепс и трицепс', '#b04a00', [35, 20, 2], 'curl dips hammer french / curlsit narrow curlhold kick / hammer french curl narrow / curl kick curlsit dips', { part: true }),
-  g('chest', 'Грудь, плечи', 'И верх спины', '#1d5fa5', [35, 20, 2], 'push press circles floor / wallpush lateral wide open / floor pike lateral push / press wide circles wallpush', { part: true }),
-  g('legs', 'Ноги', 'Бёдра и икры', '#3f7a22', [40, 20, 2], 'squat lunge calf wallsit / sumo sidelunge chairup calf / split rdl squat calf / wallsit lunge sumo sidelunge', { part: true }),
-  g('glutes', 'Ягодицы', 'И задняя часть бёдер', '#9a2f86', [40, 15, 2], 'bridge kickback sumo back / onebridge sideleg rdl kickback / back split bridge sideleg / kickback sumo onebridge rdl', { part: true }),
-  g('cardio', 'Кардио', 'Сердце и выносливость', '#c8321f', [40, 20, 2], 'jacks punch knees step / skater elbow climb march / knees snow skater punch / step jacks elbow climb', { part: true }),
-  g('stretch', 'Растяжка', 'Перед сном', '#6a4bb0', [45, 5, 2], 'side cat fold bridge / neck open child cobra / reach twist fold hug / side child cat hug', { part: true }),
+  g('power', 'Силовая', 'На всё тело', '#465c78', [40, 20, 2], 'squat push row crunch bridge / sumo press plank rdl dips / lunge curl wide bug super / split french row raise onebridge'),
+  g('quiet', 'Тихая', 'Без прыжков, соседи не услышат', '#4c7238', [40, 15, 2], 'march squat step lunge punch bridge / elbow sumo punch sidelunge step plank / step split skater chairup march crunch / punch rdl elbow lunge step dog'),
+  g('burn', 'Сжигатель', 'Интенсивно', '#a8523f', [40, 20, 2], 'jacks squat climb punch knees lunge / skater knees push jacks sidelunge plank / climb sumo punch skater jacks bike / knees split jacks elbow climb squat'),
+  g('abs', 'Пресс', 'Живот и бока', '#8f4a6b', [40, 15, 2], 'crunch bridge plank bike / raise bug sideplank scissors / reverse elbow plank crunch / bike raise climb bug', { part: true }),
+  g('spine', 'Позвоночник', 'Спина и осанка', '#2c6c78', [40, 10, 2], 'cat dog super child / angel row bow cobra / twist bridge dog hug / neck row cat super', { part: true }),
+  g('arms', 'Руки', 'Бицепс и трицепс', '#8f5f4a', [35, 20, 2], 'curl dips hammer french / curlsit narrow curlhold kick / hammer french curl narrow / curl kick curlsit dips', { part: true }),
+  g('chest', 'Грудь, плечи', 'И верх спины', '#3a659a', [35, 20, 2], 'push press circles floor / wallpush lateral wide open / floor pike lateral push / press wide circles wallpush', { part: true }),
+  g('legs', 'Ноги', 'Бёдра и икры', '#4c7238', [40, 20, 2], 'squat lunge calf wallsit / sumo sidelunge chairup calf / split rdl squat calf / wallsit lunge sumo sidelunge', { part: true }),
+  g('glutes', 'Ягодицы', 'И задняя часть бёдер', '#82508c', [40, 15, 2], 'bridge kickback sumo back / onebridge sideleg rdl kickback / back split bridge sideleg / kickback sumo onebridge rdl', { part: true }),
+  g('cardio', 'Кардио', 'Сердце и выносливость', '#a34f58', [40, 20, 2], 'jacks punch knees step / skater elbow climb march / knees snow skater punch / step jacks elbow climb', { part: true }),
+  g('stretch', 'Растяжка', 'Перед сном', '#66589c', [45, 5, 2], 'side cat fold bridge / neck open child cobra / reach twist fold hug / side child cat hug', { part: true }),
 ];
 /** Чем заменить упражнение с грузом, если груза нет. Берём первое, которого ещё нет в наборе. */
 export const FREE: Record<string, string[]> = { curl: ['palm', 'towel'], hammer: ['towel', 'palm'], curlsit: ['legcurl', 'hook'], curlhold: ['hook', 'palm'], french: ['narrow', 'updown', 'dips'], kick: ['dips', 'updown', 'narrow'], press: ['pike', 'updown'], lateral: ['circles', 'angel'], floor: ['push', 'wide'], row: ['swim', 'super'], rdl: ['bow', 'bridge'] };

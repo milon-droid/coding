@@ -30,4 +30,4 @@ test('иконки: файл есть, слова не путаются', () => 
   for (const i of ICONS) if (i !== 'pack') expect(existsSync(`public/food/${i}.svg`), i).toBe(true);
   for (const [a, b] of [['Банан', 'banana'], ['Яблоко', 'apple'], ['Шоколад Mars', 'chocolate-bar'], ['Конфеты Марсианка', 'candy'], ['Виноград', 'grapes']]) expect(iconOf(a), a).toContain(b);
 });
-test('всё на дастархане есть в справочнике', () => { for (const [, l] of TABLE) for (const t of l) expect([...FOODS, ...DISHES].some((f) => f.name === t.food), t.food).toBe(true); });
+test('всё на общем столе есть в справочнике', () => { for (const [, l] of TABLE) for (const t of l) expect([...FOODS, ...DISHES].some((f) => f.name === t.food), t.food).toBe(true); });

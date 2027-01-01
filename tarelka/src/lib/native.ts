@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { dayKey, entryMacro, MEAL_COLOR, MEAL_KEYS } from './nutrition';
 import { plan, wakeOn } from './remind';
-import { saveDay, state, subscribe } from './store';
+import { addWater, state, subscribe } from './store';
 
 export type Act = 'next' | 'pause' | 'go' | 'left' | 'again' | 'end';
 export interface Health { steps: number; kcal: number }
@@ -23,6 +23,9 @@ interface Plugin {
   listen(): Promise<{ text: string }>;
   speak(o: { text: string }): Promise<{ ok: boolean }>;
   hush(): Promise<void>;
+  /** Страница нарисовалась: заставку можно убирать. */
+  shown(): Promise<void>;
+  theme(o: { mode: string }): Promise<void>;
   awake(o: { on: boolean }): Promise<void>;
   measure(o: { title: string }): Promise<{ ml?: number }>;
   healthState(): Promise<{ state: 'ok' | 'update' | 'none'; granted: boolean; heart?: boolean }>;
@@ -81,7 +84,7 @@ export function connect(go: (where: string) => void, fest: () => boolean): () =>
   if (!phone) return () => {};
   const pull = async () => {
     const s = await Phone.start().catch(() => null); if (!s) return;
-    for (const w of s.water ?? []) await saveDay(w.date, { water: Math.min(10000, (state.days[w.date]?.water ?? 0) + w.ml) }).catch(() => {});
+    for (const w of s.water ?? []) await addWater(w.date, w.ml).catch(() => {});
     sync(fest); if (s.go) go(s.go);
   };
   // По одному: иначе два нажатия подряд прочтут одно и то же старое число.

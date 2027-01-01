@@ -13,7 +13,7 @@ const TINT: Record<string, string> = { Помидоры: '#e0412f', Морков
 /** Блюдо из кружочков своих продуктов. */
 export function Bowl({ parts }: { parts: string[] }) {
   const p = parts.slice(0, 6);
-  return <svg class="bowl" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#fff" /><circle cx="40" cy="40" r="30" fill="#f6e9ee" />{Array.from({ length: 13 }, (_, i) => { const a = i * 2.4, r = 6.2 * Math.sqrt(i); return <circle key={i} cx={40 + r * Math.cos(a)} cy={40 + r * Math.sin(a)} r="7.500" fill={TINT[p[i % p.length]] ?? '#d8b26a'} stroke="#fff" stroke-width="1.200" />; })}</svg>;
+  return <svg class="bowl" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#fff" /><circle cx="40" cy="40" r="30" fill="#e6f1f0" />{Array.from({ length: 13 }, (_, i) => { const a = i * 2.4, r = 6.2 * Math.sqrt(i); return <circle key={i} cx={40 + r * Math.cos(a)} cy={40 + r * Math.sin(a)} r="7.500" fill={TINT[p[i % p.length]] ?? '#d8b26a'} stroke="#fff" stroke-width="1.200" />; })}</svg>;
 }
 export interface Dish extends Idea { parts: string[] }
 

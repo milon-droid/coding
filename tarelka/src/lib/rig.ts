@@ -43,6 +43,12 @@ const centre = (id: string, q: number[]) => (mids[id] ??= (() => { const s = MOV
 /** Малыш: шаги, руки и туловище короче, чем у человечка, а голова большая. */
 const WALL = 24, BACK = -27; // где стоит поверхность стены
 const K = 0.63, LOW = 0.48, BODY = 17;
+/** Лёжа голова с колпаком длиннее ног: середину берём по самому малышу в обеих крайних позах. */
+const lays: Record<string, number> = {};
+const middle = (id: string, q: number[]) => (lays[id] ??= (() => {
+  const s = MOVES.find((m) => m.id === id) ?? SCENES[id] ?? { a: q, b: q }, e = [s.a, s.b].flatMap((p) => { lays[id] = 0; const { m, feet } = solve(id, p), h = m[28], tip = h + m[20] * 24; return [h - 15, h + 15, tip - 2, tip + 2, ...feet.flatMap((v) => [v[0] - 6, v[0] + 6])]; });
+  const lying = id === 'fold' || Math.abs(s.a[2] - s.a[4]) > 14; delete lays[id]; return lying ? (Math.min(...e) + Math.max(...e)) / 2 : centre(id, q) * K;
+})());
 export function solve(id: string, pose: number[], x: Extra = {}): Solved {
   const m = new Float32Array(16 * N), g = x.gear?.split(' ') ?? [], P = (i: number): V => [pose[i * 2] - 50, 96 - pose[i * 2 + 1], 0], front = isFront(id);
   const sh0 = P(2), up = P(1), hip: V = [sh0[0] * K, Math.max(10.5, sh0[1] * LOW + 1), 0]; if (g.includes('chair') && id !== 'dips') hip[1] = Math.max(hip[1], 20);
@@ -85,7 +91,7 @@ export function solve(id: string, pose: number[], x: Extra = {}): Solved {
   const B = (n: number, o: V, k: V) => put(m, n, [k[0], 0, 0], [0, k[1], 0], [0, 0, k[2]], o);
   if (g.includes('chair')) B(12, seat, [1.05, 0.47, 1.05]); if (g.includes('wall')) B(13, [WALL + 1.6, 0, 0], [0.8, 0.8, 0.68]); if (g.includes('back')) B(13, [BACK - 1.6, 0, -3], [0.8, 0.8, 0.6]);
   // Ставим на середину: лёжа он длинный и иначе уходит за край.
-  const mid = centre(id, pose) * K; for (let i = 0; i < N; i++) m[i * 16 + 12] -= mid; for (const q of feet) q[0] -= mid;
+  const mid = middle(id, pose); for (let i = 0; i < N; i++) m[i * 16 + 12] -= mid; for (const q of feet) q[0] -= mid;
   return { m, feet };
 }
 /** Позы, которых нет среди упражнений: привет, сидит, танцует. */

@@ -1,18 +1,46 @@
 package app.tarelka.diary;
 
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.os.SystemClock;
 import androidx.activity.EdgeToEdge;
+import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
+    /** Страница уже нарисовала такую же заставку: системную можно плавно убрать. */
+    static volatile boolean shown;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        shown = false;
+        final long start = SystemClock.uptimeMillis();
+        SplashScreen splash = SplashScreen.installSplashScreen(this);
+        splash.setKeepOnScreenCondition(() -> !shown && SystemClock.uptimeMillis() - start < 3000);
+        splash.setOnExitAnimationListener(v -> v.getView().animate().alpha(0f).setDuration(200).withEndAction(v::remove).start());
         registerPlugin(TarelochnikPlugin.class);
         registerPlugin(EyesPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        tint();
+    }
+
+    /** Фон под страницей того же цвета, что и сама страница: при запуске ничего не мигает. */
+    void tint() {
+        String mode = getSharedPreferences("look", 0).getString("theme", "auto");
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int color = "dark".equals(mode) || ("auto".equals(mode) && night) ? 0xFF0E181B : 0xFFF6FAFB;
+        getWindow().setBackgroundDrawable(new ColorDrawable(color));
+        if (getBridge() != null) getBridge().getWebView().setBackgroundColor(color);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        tint();
     }
 
     @Override

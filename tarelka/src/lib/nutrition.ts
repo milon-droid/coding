@@ -15,7 +15,7 @@ export type Aim = 'lose' | 'keep' | 'gain';
 export interface Profile { sex: Sex; age: number; height: number; weight: number; activity: number; aim: Aim }
 
 export const MEALS: Record<Meal, string> = { breakfast: 'Завтрак', lunch: 'Обед', noon: 'Полдник', dinner: 'Ужин', snack: 'Перекус', party: 'Праздник' };
-export const MEAL_COLOR: Record<Meal, string> = { breakfast: '#f5b82e', lunch: '#e8651a', noon: '#1f9a8a', dinner: '#a3184a', snack: '#4c8c2b', party: '#7b4bc4' };
+export const MEAL_COLOR: Record<Meal, string> = { breakfast: '#f5b82e', lunch: '#e8651a', noon: '#177a6e', dinner: '#a8406a', snack: '#447d27', party: '#7b4bc4' };
 export const MEAL_KEYS = Object.keys(MEALS) as Meal[];
 export const ZERO: Macro = { kcal: 0, p: 0, f: 0, c: 0 };
 
@@ -53,7 +53,7 @@ export function dailyGoal(p: Profile): Macro {
   return { kcal, p: prot, f: fat, c: Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4)) };
 }
 
-export const waterGoal = (p: Profile) => Math.round((p.weight * 30) / 250) * 250;
+export const waterGoal = (p: Profile) => Math.min(4000, Math.round((p.weight * 30) / 250) * 250);
 
 /** Локальная дата YYYY-MM-DD. */
 export function dayKey(d = new Date()): string {
@@ -92,10 +92,12 @@ export function suggest(left: Macro, foods: Food[], n = 4): Food[] {
   return out;
 }
 
-const DRINK = /(?<![а-яёa-z])(чай|кофе|капучино|латте|какао|кола|сок|компот|морс|квас|кефир|айран|кумыс|шубат|ряженка|молоко|вода|лимонад|смузи|молочный коктейль|напиток|шай|сүт|pepsi|пепси|coca|cola|fanta|фанта|sprite|спрайт|juice|ice tea|fuse|lipton|боржоми|энергетик)(?![а-яё])/i;
+const DRINK = /(?<![а-яёa-z])(чай|кофе|капучино|латте|какао|кола|сок|компот|морс|квас|кефир|айран|кумыс|шубат|ряженка|молоко|вода|лимонад|смузи|молочный коктейль|напиток|шай|сүт|pepsi|пепси|coca|cola|fanta|фанта|sprite|спрайт|juice|ice tea|fuse|lipton|боржоми|энергетик|минералка|пиво|вино|водка|коньяк|виски|шампанское)(?![а-яё])/i;
+/** У крепкого почти все калории от спирта, с белками и углеводами они не сойдутся. */
+export const isAlco = (name: string) => /(?<![а-яё])(пиво|вино|водка|коньяк|виски|шампанское|ликёр|ром|джин)(?![а-яё])/i.test(name);
 const SOLID = /каша|суп|хлопья|печень|шоколад|морож|творо|желе|сух|сгущ|батончик|конфет|вафл|растворим|зерн|молот|капсул|листов|пакетик/i;
 /** Напиток меряем миллилитрами и бокалами. Калорийные «напитки» — это порошки и конфеты. */
-export const isDrink = (f: { name: string; per100: Macro }) => DRINK.test(f.name) && !SOLID.test(f.name) && f.per100.kcal <= 110;
+export const isDrink = (f: { name: string; per100: Macro }) => DRINK.test(f.name) && !SOLID.test(f.name) && (f.per100.kcal <= 110 || isAlco(f.name));
 export const unit = (f: { name: string; per100: Macro }) => (isDrink(f) ? 'мл' : 'г');
 /** «1 бокал», «2 бокала», «5 бокалов»; дробное — «1,5 бокала». */
 export function plural(n: number, one: string, few: string, many: string): string {

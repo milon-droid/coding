@@ -198,6 +198,7 @@ twix|твикс|mars\\b|марс|snickers|сникерс|picnic|пикник|bou
 майонез|mayo | mayo 1
 ~масло|\\boil | oil 1
 соевый соус | soy 1
+~(вода|пиво|вино|шампанское|водка|коньяк) | salt 0
 попкорн|popcorn | popcorn 1, salt .008
 протеинов | milk 1.5
 `;

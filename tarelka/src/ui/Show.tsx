@@ -4,7 +4,7 @@ import { joints, sideOf, type Extra } from '../lib/rig';
 import { cub, Toy } from '../lib/toy';
 import { saveSettings } from '../lib/store';
 import { isFest } from './fest';
-import { IconBtn, useStore } from './kit';
+import { Icon, useStore } from './kit';
 
 const between = (m: Move, t: number) => m.a.map((v, i) => v + (m.b[i] - v) * t);
 const wave = (sec: number, pace: number) => (1 - Math.cos((sec / pace) * 2 * Math.PI)) / 2;
@@ -53,7 +53,8 @@ export function Show({ m, live }: { m: Move; live: boolean }) {
     {isCub ? <canvas key="cub" ref={cv} /> : <Man key="man" r={(e) => { svg.current = e; }} />}</div>;
 }
 /** Кнопка: Барсик или человечек. */
-export const LookBtn = () => { const { settings: s } = useStore(), man = s.look === 'man'; return <IconBtn n={man ? 'paw' : 'man'} label={man ? 'Показывать Барсика' : 'Показывать человечка'} onClick={() => saveSettings({ look: man ? 'cub' : 'man' })} />; };
+/** Горит — упражнения показывает Барсик, выключен — человечек. */
+export const LookBtn = ({ row }: { row?: boolean }) => { const { settings: s } = useStore(), man = s.look === 'man'; return <button type="button" role="switch" aria-checked={!man} class={row ? 'look row-l' : 'look'} aria-label="Упражнения показывает Барсик" onClick={() => saveSettings({ look: man ? 'cub' : 'man' })}>{row && <b>{man ? 'Показывает человечек' : 'Показывает Барсик'}</b>}<i><span>{man ? <Icon n="man" /> : <img src="irbis/joy.webp" alt="" />}</span></i></button>; };
 
 /** Картинка для списков: Барсик нарисован заранее, человечек — тут же линиями. */
 export function Pic({ m }: { m: Move }) {

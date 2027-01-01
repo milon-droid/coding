@@ -20,7 +20,7 @@ export const words = (s: string) => s.replace(/[’'`´]s\b/gi, 's').replace(/[�
 /** «Choco Pie» и «Чокопай»: соседние короткие слова ищутся и слитно. */
 export const pairs = (w: string[]) => w.slice(1).map((x, i) => w[i] + x).filter((x) => x.length < 12);
 
-function near(a: string, b: string, max: number): boolean {
+export function near(a: string, b: string, max: number): boolean {
   if (Math.abs(a.length - b.length) > max) return false;
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
@@ -73,6 +73,8 @@ export class Goods {
     const ws = words(q); if (!ws.length) return [];
     return this.unique([...this.match(new Map(ws.map((w) => [w, 1])), true)].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([n]) => n), limit);
   }
+  /** Слова написаны точно как на упаковке: «марс» — это батончик, а не опечатка в «морс». */
+  has(q: string): boolean { const ws = words(q); return this.search(q, 20).some((g) => { const own = [...this.main[g.n], ...pairs(words(g.name))]; return ws.every((w) => own.includes(w)); }); }
   /** Товар, в котором нашлись все сказанные слова. Иначе лучше промолчать, чем записать чужие калории. */
   exact(q: string): Good | undefined {
     const ws = words(q);

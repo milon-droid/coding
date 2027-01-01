@@ -1,4 +1,6 @@
-import { MEALS, type Day, type Entry, type Food, type Macro, type Profile } from './nutrition';
+import { isTime } from './remind';
+import type { Theme } from './theme';
+import { MEALS, shiftDay, type Day, type Entry, type Food, type Macro, type Profile } from './nutrition';
 
 export type Provider = 'offline' | 'claude' | 'gemini' | 'openai' | 'logmeal';
 export interface Settings {
@@ -6,6 +8,8 @@ export interface Settings {
   provider: Provider; keys: Partial<Record<Provider, string>>; models: Partial<Record<Provider, string>>; openaiUrl: string;
   cup: number; fest: 'auto' | 'on' | 'off'; remind: Remind; pantry: string[]; health: boolean; coach: boolean;
   /** Кто показывает упражнения, есть ли груз, слушать ли команды, насколько легче или труднее каждая тренировка, разминка при долгом сидении. */
+  /** Светлое, тёмное или как в телефоне. */
+  theme: Theme;
   look: 'cub' | 'man'; gear: boolean; ears: boolean; level: Record<string, number>; desk: boolean;
   /** Убрали из подсказок: название и когда. */
   hidden: Record<string, number>;
@@ -18,7 +22,7 @@ export interface State { entries: Entry[]; days: Record<string, Day>; settings: 
 export const DEFAULTS: Settings = {
   goal: { kcal: 2000, p: 100, f: 67, c: 249 }, water: 2000,
   provider: 'offline', keys: {}, models: {}, openaiUrl: 'https://api.openai.com/v1',
-  cup: 250, fest: 'auto', pantry: [], health: false, coach: true, look: 'cub', gear: false, ears: false, level: {}, desk: false, hidden: {},
+  cup: 250, fest: 'auto', pantry: [], health: false, coach: true, theme: 'auto', look: 'cub', gear: false, ears: false, level: {}, desk: false, hidden: {},
   remind: { meals: false, water: false, move: false, breakfast: '08:30', lunch: '13:00', dinner: '19:00', moveAt: '18:00', wake: '07:30', bed: '23:00', wakeOff: '', waterAt: ['08:00', '10:15', '12:35', '14:50', '17:05', '19:15', '21:30'], night: true },
 };
 export let state: State = { entries: [], days: {}, settings: DEFAULTS, products: {} };
@@ -59,8 +63,8 @@ async function put(base: IDBDatabase, key: string, value: unknown) {
 export async function switchTo(id: string) { await put(main, 'people', { ...people, who: id }); location.reload(); }
 /** Новому человеку достаются подключённый ИИ, размер бокала и вид, но не норма и не записи. */
 export async function addPerson(name: string) {
-  const id = crypto.randomUUID().slice(0, 8), { provider, keys, models, openaiUrl, cup, fest } = state.settings, b = await openBase(id);
-  await put(b, 'settings', { ...DEFAULTS, provider, keys, models, openaiUrl, cup, fest }); b.close();
+  const id = crypto.randomUUID().slice(0, 8), { provider, keys, models, openaiUrl, cup, fest, theme } = state.settings, b = await openBase(id);
+  await put(b, 'settings', { ...DEFAULTS, provider, keys, models, openaiUrl, cup, fest, theme }); b.close();
   people = { ...people, list: [...people.list, { id, name }] }; await put(main, 'people', people); emit();
 }
 export async function removePerson(id: string) {
@@ -114,16 +118,20 @@ export async function deleteEntry(id: string) {
   await write('entries', (s) => s.delete(id));
   state = { ...state, entries: state.entries.filter((x) => x.id !== id) }; emit();
 }
-export async function saveDay(date: string, patch: Partial<Day>) {
-  const next = { ...(state.days[date] ?? { date, water: 0 }), ...patch };
+/** Правки одного дня и настроек идут по очереди: иначе два быстрых нажатия прочтут одно старое число, и одно пропадёт. */
+let line: Promise<unknown> = Promise.resolve();
+const queue = (job: () => Promise<void>) => { const p = line.then(job, job); line = p.catch(() => {}); return p; };
+export const saveDay = (date: string, patch: Partial<Day> | ((d: Day) => Partial<Day>)) => queue(async () => {
+  const was = state.days[date] ?? { date, water: 0 }, next = { ...was, ...(typeof patch === 'function' ? patch(was) : patch) };
   await write('days', (s) => s.put(next));
   state = { ...state, days: { ...state.days, [date]: next } }; emit();
-}
-export async function saveSettings(patch: Partial<Settings>) {
+});
+export const addWater = (date: string, ml: number) => saveDay(date, (d) => ({ water: Math.max(0, Math.min(10000, d.water + ml)) }));
+export const saveSettings = (patch: Partial<Settings>) => queue(async () => {
   const next = { ...state.settings, ...patch };
   await write('kv', (s) => s.put(next, 'settings'));
   state = { ...state, settings: next }; emit();
-}
+});
 export async function saveProduct(code: string, food: Food) {
   const next = { ...state.products, [code]: food };
   await write('kv', (s) => s.put(next, 'products'));
@@ -138,23 +146,37 @@ export function backup(s: State): string {
 
 const num = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
 const isMacro = (m: any) => !!m && num(m.kcal) && num(m.p) && num(m.f) && num(m.c);
-const isDate = (d: unknown) => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
+const isDate = (d: unknown) => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && shiftDay(d, 0) === d;
+const within = (x: unknown, lo: number, hi: number) => num(x) && (x as number) >= lo && (x as number) <= hi;
+const isProfile = (p: any): p is Profile => !!p && (p.sex === 'f' || p.sex === 'm') && within(p.age, 14, 100) && within(p.height, 120, 230) && within(p.weight, 30, 300) && within(p.activity, 1, 2.5) && ['lose', 'keep', 'gain'].includes(p.aim);
+const numbers = (o: any): Record<string, number> => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter((x): x is [string, number] => num(x[1])));
+/** Настройки из копии: берём только то, что понимаем. Ключи, доступ к шагам и микрофону на новом телефоне включают заново. */
+function cleanSettings(g: any): Partial<Settings> | undefined {
+  if (!g || typeof g !== 'object') return;
+  const out: Partial<Settings> = {}, r = g.remind;
+  if (isMacro(g.goal) && within(g.goal.kcal, 800, 10000)) out.goal = g.goal; if (within(g.water, 250, 6000)) out.water = g.water; if (isProfile(g.profile)) out.profile = g.profile;
+  if (within(g.cup, 50, 1000)) out.cup = g.cup; if (Array.isArray(g.pantry)) out.pantry = g.pantry.filter((x: unknown) => typeof x === 'string');
+  for (const k of ['gear', 'coach'] as const) if (typeof g[k] === 'boolean') out[k] = g[k];
+  if (g.look === 'cub' || g.look === 'man') out.look = g.look; if (['auto', 'light', 'dark'].includes(g.theme)) out.theme = g.theme; if (['auto', 'on', 'off'].includes(g.fest)) out.fest = g.fest;
+  if (g.level) out.level = numbers(g.level); if (g.hidden) out.hidden = numbers(g.hidden);
+  if (r && typeof r === 'object') { const d: any = { ...DEFAULTS.remind }; for (const k of Object.keys(d)) if (typeof d[k] === 'boolean' ? typeof r[k] === 'boolean' : k === 'waterAt' ? Array.isArray(r[k]) && r[k].every(isTime) : isTime(r[k]) || (k === 'wakeOff' && r[k] === '')) d[k] = r[k]; out.remind = d; }
+  return out;
+}
 const isEntry = (e: any): e is Entry =>
-  !!e && typeof e.id === 'string' && isDate(e.date) && num(e.time) && num(e.eaten) && typeof e.title === 'string' &&
+  !!e && typeof e.id === 'string' && isDate(e.date) && within(e.time, 0, 8e15) && within(e.eaten, 0, 1) && typeof e.title === 'string' &&
   Object.hasOwn(MEALS, e.meal) && Array.isArray(e.items) &&
-  e.items.every((i: any) => typeof i?.name === 'string' && num(i.grams) && isMacro(i.per100)) &&
+  e.items.every((i: any) => typeof i?.name === 'string' && within(i.grams, 0, 1e5) && isMacro(i.per100) && i.per100.kcal >= 0) &&
   (e.vec === undefined || (typeof e.vec === 'string' && e.vec.length < 4000)) &&
   (e.photo === undefined || (typeof e.photo === 'string' && e.photo.startsWith('data:image/')));
 
 export function parseBackup(text: string): { entries: Entry[]; days: Day[]; settings?: Partial<Settings>; products: Record<string, Food> } {
   const d = JSON.parse(text);
   if (d?.app !== 'tarelka' || !Array.isArray(d.entries) || !Array.isArray(d.days)) throw new Error('Это не копия «Тарелочника»');
-  const g = d.settings;
   return {
     entries: d.entries.filter(isEntry),
-    days: d.days.filter((x: any) => isDate(x?.date) && num(x.water)).map((x: any): Day => ({ date: x.date, water: x.water, ...(num(x.weight) ? { weight: x.weight } : {}), ...(Array.isArray(x.moves) ? { moves: x.moves.filter((m: any) => typeof m?.title === 'string' && num(m.min) && num(m.kcal) && num(m.time)) } : {}) })),
+    days: d.days.filter((x: any) => isDate(x?.date) && within(x.water, 0, 1e5)).map((x: any): Day => ({ date: x.date, water: x.water, ...(within(x.weight, 20, 400) ? { weight: x.weight } : {}), ...(Array.isArray(x.moves) ? { moves: x.moves.filter((m: any) => typeof m?.title === 'string' && num(m.min) && num(m.kcal) && num(m.time)) } : {}) })),
     products: Object.fromEntries(Object.entries(d.products ?? {}).filter(([, f]: [string, any]) => typeof f?.name === 'string' && num(f.portion) && isMacro(f.per100))) as Record<string, Food>,
-    settings: g && isMacro(g.goal) && num(g.water) ? { goal: g.goal, water: g.water, profile: g.profile, ...(num(g.cup) && g.cup >= 50 && g.cup <= 1000 ? { cup: g.cup } : {}) } : undefined,
+    settings: cleanSettings(d.settings),
   };
 }
 export async function restore(text: string): Promise<number> {

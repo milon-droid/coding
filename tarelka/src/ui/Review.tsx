@@ -3,7 +3,7 @@ import { analyze, eatenShare, hasLlm } from '../lib/ai';
 import { readPhoto, thumb, toPhoto } from '../lib/files';
 import type { Good } from '../lib/goods';
 import type { Guess } from '../lib/offline';
-import { dayKey, itemMacro, itemsMacro, kcalRange, density, isDrink, mealByHour, scale, unit, suspicious, usualGrams, type Entry, type Food, type Item, type Meal } from '../lib/nutrition';
+import { dayKey, itemMacro, itemsMacro, kcalRange, density, isAlco, isDrink, mealByHour, scale, unit, suspicious, usualGrams, type Entry, type Food, type Item, type Meal } from '../lib/nutrition';
 import { pieceOf } from '../lib/say';
 import { deleteEntry, saveEntry, state } from '../lib/store';
 import { Pic } from './Dish';
@@ -26,7 +26,7 @@ export function dishItem(f: Food): Item {
 }
 export const foodItem = (f: Food): Item => ({ name: f.name, grams: f.portion, per100: f.per100 });
 
-export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => void; onDone: (date?: string) => void }) {
+export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?: Draft) => void; onDone: (date?: string) => void }) {
   const [e, setE] = useState(draft.entry), [open, setOpen] = useState<number | null>(draft.entry.items.length === 1 ? 0 : null);
   const [adding, setAdding] = useState(false), [net, setNet] = useState(false), [picked, setPicked] = useState(''), [note, setNote] = useState(''), [busy, setBusy] = useState(''), [comment, setComment] = useState(draft.comment ?? '');
   const [meals, setMeals] = useState<Meal[]>([draft.entry.meal]), saving = useRef(false), cup = state.settings.cup;
@@ -65,6 +65,9 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
   };
 
   const whole = (name: string) => (draft.goods?.find((g) => g.name === name) as Partial<Good> | undefined)?.whole ?? 0;
+  // Поправили и случайно вышли: правки можно вернуть.
+  const leave = () => onBack(e !== draft.entry ? { ...draft, entry: e } : undefined);
+  useBack(e !== draft.entry, leave);
   useBack(net || adding, () => { setNet(false); setAdding(false); });
   /** Объём камерой: ARCore ставит на стол рамку, а вес получаем через плотность еды. */
   const measure = async (n: number) => { try { const { ml } = await Phone.measure({ title: e.items[n].name }); if (ml) { setGrams(n, ml * (isDrink(e.items[n]) ? 1 : density(e.items[n].name))); toast(`Объём около ${fmt(ml)} мл`); } } catch (x) { toast(errText(x)); } };
@@ -73,7 +76,7 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
   if (adding) return <FoodSearch title="Добавить продукт" onBack={() => setAdding(false)} onPick={(f) => { patch({ items: [...e.items, foodItem(f)] }); setAdding(false); }} />;
   return (
     <main class="review">
-      <Head title={draft.saved ? 'Запись' : 'Проверьте'} onBack={onBack}>
+      <Head title={draft.saved ? 'Запись' : 'Проверьте'} onBack={leave}>
         <IconBtn n="star" fill={e.fav} label={e.fav ? 'Убрать из избранного' : 'В избранное'} onClick={() => patch({ fav: !e.fav })} />
         {draft.saved && <IconBtn n="trash" label="Удалить запись" onClick={remove} />}
       </Head>
@@ -94,7 +97,7 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
       <section class="items"><h2>Состав</h2>
         {e.items.map((it, n) => (
           <div class="item" key={n}>
-            <button type="button" class="item-h" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)}>{e.items.length > 1 && <Pic name={it.name} />}<span class="grow"><b>{it.name}</b><small>{fmt(it.grams)} {unit(it)}{suspicious(it.per100) ? ', проверьте цифры' : ''}</small></span><strong>{fmt(itemMacro(it).kcal)}</strong></button>
+            <button type="button" class="item-h" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)}>{e.items.length > 1 && <Pic name={it.name} />}<span class="grow"><b>{it.name}</b><small>{fmt(it.grams)} {unit(it)}{suspicious(it.per100) && !isAlco(it.name) ? ', проверьте цифры' : ''}</small></span><strong>{fmt(itemMacro(it).kcal)}</strong></button>
             {open === n && <div class="edit">
               <div class="grams"><IconBtn n="minus" label="Меньше" onClick={() => setGrams(n, it.grams - (it.grams > 100 ? 10 : 5))} />
                 <input type="range" aria-label="Вес" min="5" max={Math.max(500, Math.ceil(it.grams / 100) * 150)} step="5" value={it.grams} onInput={(x) => setGrams(n, +x.currentTarget.value)} />

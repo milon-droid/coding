@@ -1,4 +1,4 @@
-"""Фон: горы, ели, юрта. python scene.py <куда> <ширина> <сэмплы> winter|summer:day|night ..."""
+"""Фон: горы, ели, домик. python scene.py <куда> <ширина> <сэмплы> winter|summer:day|night ..."""
 import bpy, math, sys, random
 from mathutils import Vector, noise
 OUT, W, SPP = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
@@ -40,13 +40,25 @@ for job in sys.argv[4:]:
         for i, (r, h, zz) in enumerate([(.95, 1.35, .95), (.76, 1.2, 1.65), (.54, 1.05, 2.3)]):
             cone((x, y, z + zz * k), r * k, .02, h * k, green, 18)
             if winter: cone((x, y, z + (zz + .22) * k), r * .70 * k, .01, h * .82 * k, cap, 18)
-    # юрта
-    yx, yy = -7.9, 11.5; z = hill(yx, yy) - .05; felt = mat('felt', (.86, .83, .76)); redm = mat('red', (.50, .02, .03)); gold = mat('gold', (.80, .45, .06), .5); wood = mat('wood', (.30, .09, .03)); R = 2.5
-    cone((yx, yy, z + .8), R, R, 1.6, felt, 64); cone((yx, yy, z + 2.15), R * 1.04, .55, 1.15, snow and (cap if winter else felt), 64); cone((yx, yy, z + 2.80), .55, .40, .22, redm, 32)
-    for zz, r, m, h in [(1.52, 1.012, redm, .30), (1.52, 1.018, gold, .07), (.10, 1.012, redm, .16)]: cone((yx, yy, z + zz), R * r, R * r, h, m, 64)
-    for i in range(40): a = i / 40 * 2 * math.pi; bpy.ops.mesh.primitive_cube_add(size=.16, location=(yx + math.cos(a) * R * 1.02, yy + math.sin(a) * R * 1.02, z + 1.52), rotation=(math.pi / 4, 0, a)); bpy.context.object.data.materials.append(gold)
-    dr = Vector((.42, -1, 0)).normalized(); ang = math.atan2(dr.y, dr.x) + math.pi / 2
-    for sx, sz, m, off in [(1.02, 1.36, gold, .00), (.84, 1.22, wood if not night else mat('glow', (1, .50, .14), .5, 5), .05)]: p = Vector((yx, yy, z + sz / 2)) + dr * (R + off); bpy.ops.mesh.primitive_cube_add(size=1, location=p, rotation=(0, 0, ang)); q = bpy.context.object; q.scale = (sx, .10, sz); q.data.materials.append(m)
+    # бревенчатый домик
+    yx, yy = -7.9, 11.5; z = hill(yx, yy) - .05; R = 1.7; log = mat('log', (.34, .15, .055), .7); roof = mat('roof', (.11, .20, .24) if not winter else (.16, .09, .06)); trim = mat('trim', (.86, .83, .76)); wood = mat('wood', (.16, .055, .02)); stone = mat('stone', (.30, .31, .34)); pane = mat('glow', (1, .50, .14), .5, 6) if night else mat('pane', (.30, .52, .66), .2)
+    dr = Vector((.42, -1, 0)).normalized(); ang = math.atan2(dr.y, dr.x) + math.pi / 2; ca, sa = math.cos(ang), math.sin(ang); at = lambda x, y, h: (yx + x * ca - y * sa, yy + x * sa + y * ca, z + h)
+    def box(x, y, h, sx, sy, sz, m, tilt=0): bpy.ops.mesh.primitive_cube_add(size=1, location=at(x, y, h), rotation=(0, tilt, ang)); q = bpy.context.object; q.scale = (sx, sy, sz); q.data.materials.append(m); return q
+    LW, LD, LH = 2.1, 1.55, 1.9
+    box(0, 0, LH / 2, LW * 2, LD * 2, LH, log)
+    for i in range(7):
+        for side in (-1, 1):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=.15, depth=LW * 2 + .5, location=at(0, side * LD, .14 + i * .27), rotation=(0, math.pi / 2, ang)); bpy.context.object.data.materials.append(log); bpy.ops.object.shade_auto_smooth()
+            bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=.15, depth=LD * 2 + .5, location=at(side * LW, 0, .27 + i * .27), rotation=(math.pi / 2, 0, ang)); bpy.context.object.data.materials.append(log); bpy.ops.object.shade_auto_smooth()
+    gv = [at(x, y, h) for y in (-LD - .06, LD + .06) for x, h in ((-LW - .1, LH), (LW + .1, LH), (0, LH + 1.5))]; gm = bpy.data.meshes.new('gable'); gm.from_pydata(gv, [], [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]); gm.materials.append(log); bpy.context.collection.objects.link(bpy.data.objects.new('gable', gm))
+    ra = math.atan2(1.5, LW + .1); rl = math.hypot(1.5, LW + .1) + .5
+    for side in (-1, 1):
+        box(side * (LW + .55) / 2, 0, LH + .70, rl, LD * 2 + .9, .14, roof, side * ra)
+        if winter: box(side * (LW + .45) / 2, 0, LH + .88, rl - .06, LD * 2 + .84, .26, cap, side * ra)
+    box(-1.05, .3, LH + 1.35, .55, .55, 1.3, stone); box(-1.05, .3, LH + 2.03, .68, .68, .14, cap if winter else stone)
+    box(0, -LD - .12, .72, .98, .12, 1.50, trim); box(0, -LD - .17, .70, .78, .12, 1.34, wood)
+    for x in (-1.35, 1.35): box(x, -LD - .12, 1.05, .86, .12, .86, trim); box(x, -LD - .17, 1.05, .68, .12, .68, pane); box(x, -LD - .22, 1.05, .07, .10, .68, trim); box(x, -LD - .22, 1.05, .68, .10, .07, trim)
+    box(0, -LD - .05, LH + .62, .56, .12, .56, trim, math.pi / 4); box(0, -LD - .10, LH + .62, .42, .12, .42, pane, math.pi / 4)
     if night: bpy.ops.object.light_add(type='POINT', location=Vector((yx, yy, z + 1)) + dr * (R + 1.2)); l = bpy.context.object.data; l.energy = 420; l.color = (1, .55, .2); l.shadow_soft_size = .5
     if not winter:
         cols = [mat('f%d' % i, c, .6) for i, c in enumerate([(.85, .04, .05), (.95, .60, .05), (.95, .9, .95), (.45, .15, .75)])]

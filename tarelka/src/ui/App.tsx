@@ -1,9 +1,9 @@
 import { App as Native } from '@capacitor/app';
 import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Entry } from '../lib/nutrition';
 import { dayKey } from '../lib/nutrition';
-import { go, Icon, Toast, type Topic, useStore } from './kit';
+import { go, Icon, Toast, toast, type Topic, useStore } from './kit';
 import { Today } from './Today';
 import { Add, type Start } from './Add';
 import { Review, type Draft } from './Review';
@@ -21,6 +21,7 @@ import { isFest, Snow } from './fest';
 import type { Plan } from '../data/moves';
 import { connect } from '../lib/native';
 import { state } from '../lib/store';
+import { paint, useDark } from '../lib/theme';
 
 type Tab = 'today' | 'cook' | 'sport' | 'progress';
 export type Screen = { s: 'add'; start?: Start } | { s: 'review'; draft: Draft } | { s: 'drinks' | 'vitamins' | 'irbis' | 'table' | 'postcard' } | { s: 'help'; t: Topic } | { s: 'settings'; part?: Part } | { s: 'workout'; id: string } | { s: 'play'; plan: Plan } | { s: 'recipe'; dish: Dish };
@@ -33,7 +34,8 @@ export function App() {
   const back = () => setStack((s) => s.slice(0, -1));
   const push = (x: Screen) => setStack((s) => [...s, x]);
   go.help = (t) => push({ s: 'help', t }); go.settings = () => push({ s: 'settings' });
-  const home = (d?: string) => { setStack([]); setTab('today'); if (d) setDate(d); };
+  const fresh = useRef(false);
+  const home = (d?: string) => { fresh.current = true; setStack([]); setTab('today'); if (d) setDate(d); };
   const { settings } = useStore(), fest = isFest(settings);
 
   useEffect(() => {
@@ -49,19 +51,22 @@ export function App() {
     }) : undefined;
     return () => { clearInterval(minute); off(); document.removeEventListener('visibilitychange', wake); h?.then((x) => x.remove()); };
   }, []);
-  useEffect(() => window.scrollTo(0, 0), [tab, stack.length]);
+  // Вернулись в список — он там же, где был. Новый экран открывается сверху.
+  const spot = useRef<Record<string, number>>({}), place = `${tab}${stack.length}`, here = useRef(place), stay = useRef(false);
+  useEffect(() => { const f = () => { spot.current[here.current] = scrollY; }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
+  useLayoutEffect(() => { const was = here.current, up = was.slice(0, -1) === tab && Number(was.slice(-1)) > stack.length; here.current = place; window.scrollTo(0, up && (stay.current || !fresh.current) ? spot.current[place] ?? 0 : 0); stay.current = false; fresh.current = false; }, [place]);
 
   const top = stack[stack.length - 1], hero = !top && tab === 'today' || top?.s === 'play';
-  useEffect(() => { document.documentElement.toggleAttribute('data-fest', fest); }, [fest]);
+  const dark = useDark(settings.theme); useEffect(() => paint(settings.theme, fest), [settings.theme, fest]);
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    // Старый WebView не рисует под системными панелями — там полоса всегда свекольная.
+    // Старый WebView не рисует под системными панелями — там полоса цвета фона.
     const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top)';
     document.body.append(probe); const cover = probe.offsetHeight > 0; probe.remove();
-    const { Dark, Default } = SystemBarsStyle;
-    SystemBars.setStyle({ bar: SystemBarType.StatusBar, style: hero || !cover ? Dark : Default }).catch(() => {});
-    SystemBars.setStyle({ bar: SystemBarType.NavigationBar, style: cover ? Default : Dark }).catch(() => {});
-  }, [hero]);
+    const { Dark, Light } = SystemBarsStyle, plain = dark ? Dark : Light;
+    SystemBars.setStyle({ bar: SystemBarType.StatusBar, style: hero && cover ? Dark : plain }).catch(() => {});
+    SystemBars.setStyle({ bar: SystemBarType.NavigationBar, style: plain }).catch(() => {});
+  }, [hero, dark]);
   const edit = (e: Entry) => push({ s: 'review', draft: { entry: e, saved: true } });
   const add = (start?: Start) => push({ s: 'add', start });
   return (
@@ -70,7 +75,7 @@ export function App() {
       {top?.s === 'irbis' && <Irbis onBack={back} onMove={() => { setStack([]); setTab('sport'); }} />}
       {top?.s === 'table' && <Table date={date} onBack={back} onDone={home} />}
       {top?.s === 'postcard' && <Postcard onBack={back} />}
-      {top?.s === 'review' && <Review key={top.draft.entry.id} draft={top.draft} onBack={back} onDone={home} />}
+      {top?.s === 'review' && <Review key={top.draft.entry.id} draft={top.draft} onBack={(lost) => { back(); if (lost) toast('Правки не сохранены', () => push({ s: 'review', draft: lost })); }} onDone={(d) => { if (top.draft.saved) stay.current = true; home(d); }} />}
       {top?.s === 'drinks' && <Drinks date={date} onBack={back} onDone={home} />}
       {top?.s === 'vitamins' && <Vitamins date={date} onBack={back} />}
       {top?.s === 'help' && <Help t={top.t} onBack={back} onSettings={() => push({ s: 'settings' })} />}

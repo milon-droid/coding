@@ -23,6 +23,10 @@ let step = 'установка';
   const ai = async (name) => { await btn('Настройки').click(); await btn(/ИИ/).click(); if (!(await p.getByRole('radio', { name }).isVisible())) await p.getByText('Кто распознаёт еду').click(); await p.getByRole('radio', { name }).click(); };
   const tap = (re) => { sh('uiautomator dump /sdcard/u.xml'); const n = (sh('cat /sdcard/u.xml').match(/<node [^>]*>/g) || []).find((x) => re.test(x)); if (!n) return false;
     const [a, b, c, d] = n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); sh(`input tap ${(a + c) / 2} ${(b + d) / 2}`); return true; };
+  /** В самом конце: случайные касания всего подряд. */
+  const wild = () => {
+    step = 'обезьяна'; adb('logcat', '-c'); const out = sh(`monkey -p ${PKG} --pct-syskeys 0 --pct-appswitch 3 --throttle 70 -s 23 900 2>&1 || true`); assert(!/CRASH|NOT RESPONDING|ANR in/.test(out), 'обезьяна уронила: ' + out.slice(0, 600)); assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()), 'падение от случайных нажатий'); note('900 случайных действий: без падений');
+  };
   /** Виджет, напоминания, шаги, голос и измерение: то, что работает только в приложении. */
   const native = async () => {
     step = 'напоминания'; if (Number(sh('getprop ro.build.version.sdk')) >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
@@ -48,6 +52,13 @@ let step = 'установка';
     await btn('Записать в дневник').click(); await p.getByText(/Бешбармак/).first().waitFor();
     if (!old) { step = 'Барсик в комнате'; while (await btn('Назад').count()) await btn('Назад').click(); await btn('Дневник').click(); await btn(/^Барсик/).click(); await btn('Барсик в комнате').click(); await sleep(12000); shot('18-room'); const ar = top(); note('комната: ' + ar.slice(-70)); if (/RoomActivity|vending|arcore|ar\.core/i.test(ar)) { sh('input keyevent 4'); await sleep(2500); } else { await btn('Снять').waitFor(); await btn('Закрыть').click(); } await btn('Назад').click(); }
     step = 'засиделся'; sh(`pm grant ${PKG} android.permission.ACTIVITY_RECOGNITION || true`); await btn('Настройки').click(); await btn(/Режим и напоминания/).click(); await p.getByRole('switch', { name: /Засиделся/ }).click(); await sleep(2500); note('засиделся: ' + (await p.getByRole('switch', { name: /Засиделся/ }).getAttribute('aria-checked'))); await btn('Назад').click();
+    // Заставка и вид: выбранный тёмный вид виден с первого кадра, даже если телефон светлый; и наоборот.
+    for (const [name, mode, rgb] of [['Тёмный', 'dark', 'rgb(14, 24, 27)'], ['Светлый', 'light', 'rgb(246, 250, 251)']]) {
+      step = 'заставка ' + mode; while (await btn('Назад').count()) await btn('Назад').click(); await btn('Дневник').click(); await btn('Настройки').click(); await btn(name, { exact: true }).click(); await sleep(1200); shot(`19-${mode}-settings`);
+      sh(`am force-stop ${PKG}`); await sleep(1200); sh(`am start -n ${PKG}/.MainActivity`); for (let i = 0; i < 5; i++) shot(`20-${mode}-${i}`);
+      p = await start(); await p.locator('.hero').waitFor(); await p.locator('#hello').waitFor({ state: 'detached' }); assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), rgb, 'вид не сохранился');
+    }
+    step = 'поворот и крупный шрифт'; sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await sleep(3000); shot('21-land'); assert(await btn('Добавить', { exact: true }).isVisible(), 'после поворота нет кнопок'); sh('settings put system user_rotation 0; settings put system font_scale 1.3'); await sleep(3000); shot('22-font'); sh('settings put system font_scale 1.0'); await sleep(1500);
     assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()), 'падение');
     note(`телефонные функции: напоминаний ${alarms}; ${drunk}; шаги: ${hc}; измерение: ${ar.slice(-90)}`);
   };
@@ -86,7 +97,7 @@ let step = 'установка';
     await btn('Записать в дневник').click(); await p.getByText('Пицца').first().waitFor(); await btn('Добавить', { exact: true }).click();
     await btn('Найти', { exact: true }).click(); await p.fill('#q', 'сырн'); await btn(/^(?!Убрать|Не пред).*Сырники/).first().click(); await btn('Записать в дневник').click(); await p.getByText('Сырники').first().waitFor(); shot('03-day');
     await sleep(1500); sh(`am force-stop ${PKG}`); await sleep(1500); p = await start(); await p.getByText('Сырники').first().waitFor(); await native();
-    assert.deepEqual(errs, []); note(`OK (старый WebView) ${wv}`); await dev.close(); return;
+    assert.deepEqual(errs, []); wild(); note(`OK (старый WebView) ${wv}`); await dev.close(); return;
   }
   await p.waitForSelector('#title', { timeout: 120000 }); const title = await p.inputValue('#title'), ms = Date.now() - t; shot('02-offline');
   const kcal = await p.locator('.big').innerText(); await btn('Записать в дневник').click(); await p.getByText(title).first().waitFor(); shot('03-day');
@@ -132,7 +143,7 @@ let step = 'установка';
   await p.locator('.list .entry').first().waitFor({ timeout: 60000 }); const net = (await p.locator('.list .entry b').first().innerText()) + ((await p.locator('.note').count()) ? ' | ' + (await p.locator('.note').innerText()) : ''); shot('08-net');
 
   assert.deepEqual(errs, []); assert(!/FATAL EXCEPTION[\s\S]{0,300}app\.tarelka/.test(adb('logcat', '-d').toString()));
-  note(`OK ${wv}; фото: ${title}, ${kcal}, ${ms} мс; товар: ${good}, ${ms2} мс; второй ${ms3} мс; ${snap}; штрихкод 3017620422003: ${off}; поиск в сети: ${net}; неверный ключ: ${bad}`);
+  wild(); note(`OK ${wv}; фото: ${title}, ${kcal}, ${ms} мс; товар: ${good}, ${ms2} мс; второй ${ms3} мс; ${snap}; штрихкод 3017620422003: ${off}; поиск в сети: ${net}; неверный ключ: ${bad}`);
   await dev.close();
 })().catch((e) => { try { shot('99-fail'); } catch {} let l = ''; try { l = adb('logcat', '-d').toString().split('\n').filter((x) => /Capacitor|FATAL|Console|chromium.*(ERROR|FATAL)/.test(x)).slice(-6).join('\n'); } catch {} let why = ''; try { why = adb('logcat', '-d').toString().split('\n').filter((x) => /app\.tarelka|com\.google\.android\.webview|lowmemorykiller|libc |DEBUG|cr_|enderProcess|FATAL EXCEPTION|Fatal signal/.test(x) && /Kill|kill|died|FATAL|Fatal|Force stop|force-stop|crash|ANR|replaced|low|gone|signal|abort/i.test(x)).slice(-8).map((x) => x.slice(6, 230)).join('\n'); } catch {}
   note(`${step}: ${e.message}`, 'error'); note(why || 'процесс не убивали', 'error'); note(l, 'error'); process.exit(1); });

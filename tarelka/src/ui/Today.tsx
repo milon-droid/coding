@@ -3,9 +3,9 @@ import { FOODS } from '../data/foods';
 import { tipOf } from '../data/tips';
 import { MEAL_COLOR, add, dayKey, entryMacro, isDrink, MEAL_KEYS, MEALS, plural, scale, shiftDay, suggest, ZERO, type Entry, type Food, type Meal } from '../lib/nutrition';
 import { isNight } from '../lib/remind';
-import { deleteEntry, people, saveDay, saveEntry, saveSettings } from '../lib/store';
+import { deleteEntry, addWater, people, saveEntry, saveSettings } from '../lib/store';
 import { Garland, isFest, Snow } from './fest';
-import { errText, fmt, Icon, IconBtn, toast, useStore } from './kit';
+import { errText, fmt, Icon, IconBtn, once, toast, useStore } from './kit';
 import { Plate } from './Plate';
 import { newEntry, type Draft } from './Review';
 import type { Start } from './Add';
@@ -30,12 +30,12 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
   const today = date === dayKey(), left = add(goal, scale(sum, -1)), moved = (day?.moves ?? []).reduce((s, m) => s + m.kcal, 0), mins = (day?.moves ?? []).reduce((s, m) => s + m.min, 0);
   const tips = today && list.length ? suggest(left, FOODS.filter((f) => !settings.hidden[f.name])) : [];
   const yesterday = list.length ? [] : entries.filter((e) => e.date === shiftDay(date, -1));
-  const drink = (ml: number) => saveDay(date, { water: Math.max(0, Math.min(10000, water + ml)) }).catch((e) => toast(errText(e)));
+  const drink = (ml: number) => addWater(date, ml).catch((e) => toast(errText(e)));
   const cups = Math.round((water / cup) * 10) / 10, need = Math.max(1, Math.round(settings.water / cup));
-  const repeat = async () => {
+  const repeat = once(async () => {
     const made = yesterday.map((e) => ({ ...e, id: crypto.randomUUID(), date, fav: false, vec: undefined }));
     try { for (const e of made) await saveEntry(e); toast('Вчерашний день скопирован', async () => { for (const e of made) await deleteEntry(e.id); }); } catch (e) { toast(errText(e)); }
-  };
+  });
   const drop = async (e: Entry) => { try { await deleteEntry(e.id); toast(`Убрано: ${e.title}`, () => { saveEntry(e).catch((x) => toast(errText(x))); }); } catch (x) { toast(errText(x)); } };
   const hide = (name: string) => { const was = settings.hidden; saveSettings({ hidden: { ...was, [name]: Date.now() } }).then(() => toast('Больше не предложу', () => { saveSettings({ hidden: was }); })).catch((x) => toast(errText(x))); };
   const [rows] = useAutoAnimate<HTMLDivElement>();

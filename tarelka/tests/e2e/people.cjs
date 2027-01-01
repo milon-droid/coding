@@ -15,7 +15,7 @@ const [url, photo, out] = process.argv.slice(2);
   await snap(); await btn(/Мясо по-французски/).first().click(); assert.equal(Number(await p.inputValue('#g0')), Math.round(d * 1.4)); await btn('Назад').click(); await btn('Назад').click();
   // Второй человек: пустой дневник, у первого всё на месте
   await btn('Настройки').click(); await btn(/Ещё один человек/).click(); await p.fill('#pname', 'Айша'); await btn('Добавить', { exact: true }).click(); await shot('w3-people');
-  await p.getByRole('radio', { name: 'Айша' }).click(); await p.getByText('Тарелка пустая').waitFor(); await p.locator('.who', { hasText: 'Айша' }).waitFor(); await shot('w4-second'); await say('два яйца'); await btn('Записать в дневник').click(); await p.getByText(/Яйцо/).first().waitFor();
+  await p.getByRole('radio', { name: 'Айша' }).click(); await p.getByText('Тарелка пустая').waitFor(); await p.locator('.who', { hasText: 'Айша' }).waitFor(); await shot('w4-second'); await say('два яйца'); await btn('Записать в дневник').click(); await p.getByText('Записано в дневник').waitFor(); await p.getByText(/Яйцо/).first().waitFor();
   await p.reload(); await p.getByText(/Яйцо/).first().waitFor();
   await btn('Настройки').click(); await btn(/Ещё один человек/).click(); await p.getByRole('radio', { name: 'Я', exact: true }).click(); await p.getByText('Мясо по-французски').first().waitFor(); assert.equal(await p.getByText(/Яйцо/).count(), 0);
   await btn('Настройки').click(); await btn(/Ещё один человек/).click(); await btn('Удалить', { exact: true }).click(); await btn('Удалить вместе с дневником').click(); await p.getByRole('radio', { name: 'Айша' }).waitFor({ state: 'detached' });

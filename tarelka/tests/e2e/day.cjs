@@ -11,7 +11,7 @@ const [url, out] = process.argv.slice(2);
   await btn('Движение').click(); await shot('d1-body'); await btn('По частям').click(); await shot('d2-parts');
   const names = async () => (await p.locator('.moves b').allInnerTexts()).join();
   await btn(/Пресс/).click(); const one = await names(); await shot('d3-abs'); await btn(/Другой набор/).click(); assert.notEqual(await names(), one); await btn('Назад').click();
-  await btn(/Руки/).click(); await btn('С грузом').click(); await p.getByText(/бутылки/).first().waitFor(); await shot('d4-arms'); await btn('Начать', { exact: true }).click(); await btn('Показывать человечка').click(); await p.clock.runFor(8000); await p.getByRole('timer').waitFor(); await shot('d5-play');
+  await btn(/Руки/).click(); await btn('С грузом').click(); await p.getByText(/бутылки/).first().waitFor(); await shot('d4-arms'); await btn('Начать', { exact: true }).click(); await p.getByRole('switch', { name: 'Упражнения показывает Барсик' }).click(); await p.clock.runFor(8000); await p.getByRole('timer').waitFor(); await shot('d5-play');
   await p.clock.runFor(60000); await btn('Закончить тренировку').click(); await btn('Закончить', { exact: true }).click(); await btn('В самый раз').click(); await p.getByText('Сделано').first().waitFor(); await shot('d6-done');
   // Режим: встаю в 10, ложусь в час ночи
   await btn('Дневник').click(); await btn('Настройки').click(); await btn(/Режим и напоминания/).click(); await p.fill('#t-wake', '10:00'); await p.locator('#t-wake').dispatchEvent('change'); await p.fill('#t-bed', '01:00'); await p.locator('#t-bed').dispatchEvent('change');
