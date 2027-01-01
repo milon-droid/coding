@@ -14,6 +14,7 @@ import type { Start } from './Add';
 import { useAutoAnimate } from '@formkit/auto-animate/preact';
 import { Pic } from './Dish';
 import { Pal } from './Pal';
+import { Update } from './Update';
 import { drank } from '../lib/native';
 
 export function dayTitle(date: string) {
@@ -60,6 +61,7 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
 
       <div class="quick">{([['camera', 'Фото', () => onAdd('cam')], ['mic', 'Голос', () => onAdd('say')], ['cup', 'Напиток', () => open('drinks')], ['again', 'Ещё раз', () => onAdd('again')]] as const).map(([i, l, on]) => <button type="button" key={l} onClick={on}><i><Icon n={i} /></i>{l}</button>)}</div>
 
+      {today && <Update />}
       <section class="pair">
         <div class="card water" style={{ '--fill': `${Math.min(100, (water / settings.water) * 100)}%` }}><i class="wave" />
           <b>{cups.toLocaleString('ru-RU')}<small> из {need}</small></b><span>{plural(need, 'бокал', 'бокала', 'бокалов')} воды</span>

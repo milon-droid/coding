@@ -42,6 +42,9 @@ interface Plugin {
   healthApps(): Promise<{ apps: Source[] }>;
   healthOpen(o: { pkg: string; hint: string }): Promise<void>;
   healthStore(): Promise<void>;
+  /** Без version обновлять нечего. from — папка вместо интернета, для проверок. */
+  updateCheck(o: { from?: string }): Promise<{ version?: string; text?: string; size?: number; ready?: boolean }>;
+  updateGo(): Promise<{ ok: boolean }>;
   healthFits(o: { from: number; to: number }): Promise<{ may: boolean; fits: Fit[] }>;
   healthRead(o: { from: number; to: number }): Promise<Health>;
 }

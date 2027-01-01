@@ -423,6 +423,35 @@ class TarelochnikPlugin : Plugin() {
         call.reject("Google Play не открылся")
     }
 
+    /** Есть ли новая версия; небольшую разницу скачивает сразу. */
+    @PluginMethod
+    fun updateCheck(call: PluginCall) {
+        scope.launch {
+            try {
+                val w = kotlinx.coroutines.withContext(Dispatchers.IO) { Updater.check(context, call.getString("from")) }
+                call.resolve(if (w == null) JSObject() else JSObject().put("version", w.version).put("text", w.text).put("size", w.size).put("ready", Updater.ready(context, w)))
+            } catch (e: Exception) { call.reject("Не получилось проверить обновление. Попробуйте позже") }
+        }
+    }
+
+    @PluginMethod
+    fun updateGo(call: PluginCall) {
+        if (context.packageManager.canRequestPackageInstalls()) return put(call)
+        try { startActivityForResult(call, Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + context.packageName)), "allowed") } catch (e: ActivityNotFoundException) { call.reject("Телефон не даёт ставить обновления из приложения") }
+    }
+
+    @ActivityCallback
+    private fun allowed(call: PluginCall?, r: ActivityResult) { if (call == null) return; if (context.packageManager.canRequestPackageInstalls()) put(call) else call.resolve(JSObject().put("ok", false)) }
+
+    private fun put(call: PluginCall) {
+        val w = Updater.way ?: return call.reject("Обновление уже не нужно"); Updater.screen = activity
+        Updater.failed = { why -> Updater.failed = null; if (why.isEmpty()) call.resolve(JSObject().put("ok", true)) else call.reject(why) }
+        scope.launch {
+            try { kotlinx.coroutines.withContext(Dispatchers.IO) { Updater.fetch(context, w); Updater.install(context, w) } }
+            catch (e: Exception) { Updater.failed = null; call.reject(if (context.filesDir.usableSpace < w.full * 2) "Мало места на телефоне" else "Обновление не скачалось. Попробуйте ещё раз") }
+        }
+    }
+
     private fun fitName(type: Int) = when (type) {
         ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> "Ходьба"
         ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> "Бег"

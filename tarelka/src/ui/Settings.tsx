@@ -1,3 +1,5 @@
+import { look } from '../lib/update';
+import { Update } from './Update';
 import { Link } from './Link';
 import { pull } from '../lib/health';
 import { useEffect, useRef, useState, type Dispatch } from 'preact/hooks';
@@ -11,7 +13,7 @@ import { addPerson, backup, people, removePerson, restore, saveSettings, state, 
 import { useDark } from '../lib/theme';
 import { isFest } from './fest';
 import { Moon, Santa, Sun } from './faces';
-import { errText, Flip, fmt, Head, Icon, IconBtn, Num, toast, Toggle, useStore } from './kit';
+import { errText, once, Flip, fmt, Head, Icon, IconBtn, Num, toast, Toggle, useStore } from './kit';
 
 const START: P = { sex: 'f', age: 30, height: 168, weight: 65, activity: 1.375, aim: 'keep' };
 export type Part = 'norm' | 'remind' | 'ai' | 'phone' | 'people' | 'data';
@@ -33,7 +35,8 @@ export function Settings({ start, onBack }: { start?: Part; onBack: () => void }
       {part('phone', 'widget', 'Виджеты и часы', s.health ? 'Часы подключены' : 'Экран телефона, Samsung Health, Xiaomi', () => <OnPhone s={s} put={put} />)}
       {part('people', 'heart', 'Ещё один человек', people.list.length ? `Сейчас: ${people.list.find((p) => p.id === people.who)?.name ?? 'я'}` : 'Отдельный дневник на этом телефоне', () => <Persons />)}
       {part('data', 'save', 'Мои данные', 'Копия, восстановление, сброс', () => <Data />)}
-      <p class="sub pad">Тарелочник {__VERSION__}. Дневник хранится только на этом телефоне.</p>
+      <Update />
+      <p class="sub pad">Тарелочник {__VERSION__}. Дневник хранится только на этом телефоне.{phone && <button type="button" class="link" onClick={once(() => look(true).then((x) => { if (!x) toast('У вас последняя версия'); }).catch((e) => toast(errText(e))))}>Проверить обновление</button>}</p>
     </main>
   );
 }

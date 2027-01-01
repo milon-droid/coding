@@ -147,3 +147,4 @@ main{animation:in .2s ease-out}@keyframes in{from{opacity:0}}
 .own summary{flex-wrap:wrap;align-content:center;column-gap:10px}.own summary small{color:var(--mut)}.own .btn.ghost{margin-top:10px}
 .tops{margin-top:12px}
 .own{margin-bottom:20px}.links .btn.small{width:auto;min-height:44px;padding:0 16px;flex:none}.links{margin-bottom:8px}
+.news{display:flex;align-items:center;gap:12px;margin-bottom:16px}.news b,.news small{display:block}.news .btn.small{width:auto;min-height:44px;padding:0 16px;flex:none}
