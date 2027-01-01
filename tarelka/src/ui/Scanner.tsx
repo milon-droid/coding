@@ -27,8 +27,8 @@ export function Scanner({ onBack, onCode }: { onBack: () => void; onCode: (c: st
   const bad = code.length >= 8 && !validCode(code);
   return (
     <main><Head title="Штрихкод" onBack={onBack} />
-      {err ? <section class="fail"><p>{err}</p></section> : <div class="cam"><video ref={video} muted playsInline /><i /></div>}
-      <section><label class="field" for="code"><span>Или введите цифры под штрихкодом</span><input id="code" inputMode="numeric" maxLength={13} value={code} onInput={(e) => setCode(e.currentTarget.value.replace(/\D/g, ''))} />{bad && <small class="err">Проверьте цифры: такого кода не бывает</small>}</label>
+      {err ? <section key="no" class="fail"><p>{err}</p></section> : <div key="cam" class="cam"><video ref={video} muted playsInline /><i /></div>}
+      <section key="code"><label class="field" for="code"><span>Или введите цифры под штрихкодом</span><input id="code" inputMode="numeric" maxLength={13} value={code} onInput={(e) => setCode(e.currentTarget.value.replace(/\D/g, ''))} />{bad && <small class="err">Проверьте цифры: такого кода не бывает</small>}</label>
         <button type="button" class="btn" disabled={!validCode(code)} onClick={() => onCode(code)}>Найти</button></section>
     </main>
   );
