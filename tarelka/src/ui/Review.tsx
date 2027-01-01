@@ -10,7 +10,7 @@ import { Pic } from './Dish';
 import { Find } from './Find';
 import { FoodSearch } from './FoodSearch';
 import { Phone, phone } from '../lib/native';
-import { Bar, errText, fmt, Head, Icon, IconBtn, Night, Num, toast, useBack } from './kit';
+import { Bar, Step, errText, fmt, Head, Icon, IconBtn, Night, Num, toast, useBack } from './kit';
 import { When } from './When';
 
 export interface Draft { entry: Entry; saved?: boolean; guesses?: Guess[]; goods?: Food[]; text?: string; vec?: string; learn?: boolean; comment?: string; full?: string }
@@ -34,7 +34,7 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
   const patch = (p: Partial<Entry>) => setE((x) => ({ ...x, ...p }));
   const setItem = (n: number, p: Partial<Item>) => patch({ items: e.items.map((it, i) => (i === n ? { ...it, ...p } : it)) });
   // Вес задан человеком — неопределённости больше нет.
-  const setGrams = (n: number, g: number) => setItem(n, { grams: Math.max(1, Math.min(5000, Math.round(g))), min: undefined, max: undefined });
+  const setGrams = (n: number, g: number) => setItem(n, { grams: g < 20 ? Math.max(0.5, Math.round(g * 10) / 10) : Math.min(5000, Math.round(g)), min: undefined, max: undefined });
   // Обычная порция блюда — та, с которой оно попало на экран.
   const first = useRef<Record<string, number>>({}), base = (it: Item) => (first.current[it.name] ??= it.grams);
   const all = itemsMacro(e.items), m = scale(all, e.eaten), [lo, hi] = kcalRange(e.items).map((x) => x * e.eaten);
@@ -97,17 +97,17 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
       <section class="items"><h2>Состав</h2>
         {e.items.map((it, n) => (
           <div class="item" key={n}>
-            <button type="button" class="item-h" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)}>{e.items.length > 1 && <Pic name={it.name} />}<span class="grow"><b>{it.name}</b><small>{fmt(it.grams)} {unit(it)}{suspicious(it.per100) && !isAlco(it.name) ? ', проверьте цифры' : ''}</small></span><strong>{fmt(itemMacro(it).kcal)}</strong></button>
+            <button type="button" class="item-h" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)}>{e.items.length > 1 && <Pic name={it.name} />}<span class="grow"><b>{it.name}</b><small>{pieceOf(it.name) && it.grams < 20 ? it.grams.toLocaleString('ru-RU') : fmt(it.grams)} {unit(it)}{suspicious(it.per100) && !isAlco(it.name) ? ', проверьте цифры' : ''}</small></span><strong>{fmt(itemMacro(it).kcal)}</strong></button>
             {open === n && <div class="edit">
-              <div class="grams"><IconBtn n="minus" label="Меньше" onClick={() => setGrams(n, it.grams - (it.grams > 100 ? 10 : 5))} />
+              {(!pieceOf(it.name) || draft.goods || picked) && <div class="grams"><IconBtn n="minus" label="Меньше" onClick={() => setGrams(n, it.grams - (it.grams > 100 ? 10 : 5))} />
                 <input type="range" aria-label="Вес" min="5" max={Math.max(500, Math.ceil(it.grams / 100) * 150)} step="5" value={it.grams} onInput={(x) => setGrams(n, +x.currentTarget.value)} />
-                <IconBtn n="plus" label="Больше" onClick={() => setGrams(n, it.grams + (it.grams >= 100 ? 10 : 5))} /></div>
+                <IconBtn n="plus" label="Больше" onClick={() => setGrams(n, it.grams + (it.grams >= 100 ? 10 : 5))} /></div>}
               {isDrink(it) ? <div class="chips">{[0.5, 1, 2, 3].map((k) => <button type="button" key={k} aria-pressed={it.grams === cup * k} onClick={() => setGrams(n, cup * k)}>{k === 0.5 ? '½' : k} {k > 1 ? 'бокала' : k < 1 ? 'бокала' : 'бокал'}</button>)}</div> : (draft.goods || picked) && <div class="chips">{[...new Set([30, 50, 100, ...(e.items.length === 1 ? [whole(it.name) || it.grams] : [])])].sort((a, b) => a - b).map((g) => <button type="button" key={g} aria-pressed={it.grams === g} onClick={() => setGrams(n, g)}>{g} г{g === whole(it.name) ? ', упаковка' : ''}</button>)}</div>}
               {!isDrink(it) && !draft.goods && !picked && (pieceOf(it.name)
-                ? <div class="chips pieces">{[1, 2, 3, 4, 5, 6].map((k) => <button type="button" key={k} aria-pressed={it.grams === k * pieceOf(it.name)!} onClick={() => setGrams(n, k * pieceOf(it.name)!)}>{k} шт</button>)}</div>
+                ? (() => { const w = pieceOf(it.name)!, have = Math.round(it.grams / w * 2) / 2, set = (k: number) => setGrams(n, k * w); return <><Step label="Штук" unit="шт" value={have} min={1} onMinus={() => set(Math.max(1, Math.ceil(have) - 1))} onPlus={() => set(Math.floor(have) + 1)} /><div class="chips pieces">{(w < 9 ? [3, 5, 10, 15, 20, 30] : [1, 2, 3, 4, 5, 6]).map((k) => <button type="button" key={k} aria-pressed={have === k} onClick={() => set(k)}>{k}</button>)}</div></>; })()
                 : <div class="chips pieces">{([['Маленькая', 0.7], ['Обычная', 1], ['Большая', 1.4]] as const).map(([l, k]) => <button type="button" key={l} aria-pressed={it.grams === Math.round(base(it) * k)} onClick={() => setGrams(n, Math.round(base(it) * k))}>{l}</button>)}</div>)}
               {phone && !isDrink(it) && <button type="button" class="btn ghost wide" onClick={() => measure(n)}><Icon n="cube" />Измерить камерой, бета</button>}
-              <div class="grid"><Num id={`g${n}`} label={isDrink(it) ? 'Объём' : 'Вес'} unit={unit(it)} min={1} max={5000} value={it.grams} onSet={(v) => setGrams(n, v)} />
+              <div class="grid"><Num id={`g${n}`} label={isDrink(it) ? 'Объём' : 'Вес'} unit={unit(it)} min={0.5} max={5000} step={0.1} value={it.grams} onSet={(v) => setGrams(n, v)} />
                 <Num id={`k${n}`} label="Ккал на 100 г" min={0} max={900} value={Math.round(it.per100.kcal)} onSet={(v) => setItem(n, { per100: { ...it.per100, kcal: v } })} />
                 {([['p', 'Белки'], ['f', 'Жиры'], ['c', 'Углеводы']] as const).map(([k, l]) => <Num key={k} id={k + n} label={l} unit="г" step={0.1} min={0} max={100} value={+it.per100[k].toFixed(1)} onSet={(v) => setItem(n, { per100: { ...it.per100, [k]: v } })} />)}
                 <button type="button" class="btn ghost danger" onClick={() => { patch({ items: e.items.filter((_, i) => i !== n) }); setOpen(null); }}>Убрать</button></div>

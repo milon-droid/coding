@@ -89,6 +89,8 @@ test('копия: полдник, тренировки и свои товары'
 
 test('вес: штуки и ваша обычная порция', () => {
   expect(['Манты', 'Баурсаки', 'Яйцо варёное', 'Банан'].map(pieceOf).every(Boolean)).toBe(true);
+  expect(['Арахис', 'Грецкий орех', 'Миндаль', 'Фундук'].map(pieceOf)).toEqual([0.7, 5, 1.2, 1.2]); expect(['Арахисовая паста', 'Салат оливье', 'Паста с креветками'].map(pieceOf)).toEqual(Array(3).fill(undefined));
+  expect(understand('три арахиса').items[0]).toMatchObject({ name: 'Арахис', grams: 2.1 }); expect(understand('2 грецких ореха').items[0]).toMatchObject({ name: 'Грецкий орех', grams: 10 });
   expect(['Салат из огурцов', 'Банановый смузи', 'Сливочное масло', 'Плов', 'Картофельное пюре', 'Сливки 20%'].map(pieceOf)).toEqual(Array(6).fill(undefined));
   const e = (time: number, grams: number, min?: number) => ({ id: `${time}`, date: '2027-01-01', time, meal: 'lunch' as const, title: 'Плов', eaten: 1, source: '', items: [{ name: 'Плов', grams, min, per100: { kcal: 1, p: 0, f: 0, c: 0 } }] });
   expect(usualGrams([e(1, 300, 200)], 'Плов')).toBe(undefined); expect(usualGrams([e(1, 300, 200), e(2, 410), e(3, 400), e(4, 900)], 'Плов')).toBe(410);

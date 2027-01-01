@@ -169,7 +169,7 @@ const RULES = `
 фисташ|pistach | pistachio 1
 арахис|peanut|козинак | peanut 1, salt .004
 семеч|sunflower | sunflower 1
-орех|\\bnuts | walnut .3, almond .3, cashew .2, peanut .2
+орех|фундук|\\bnuts | walnut .3, almond .3, cashew .2, peanut .2
 вафл.*бельг|панкейк|оладьи|блин|pancake | flour .4, milk .4, egg .12, oil .05, salt .005
 сырник|запеканка твор|ватруш | cottage .65, flour .18, egg .1, oil .04
 творог|сырок|творож|cottage | cottage 1

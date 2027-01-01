@@ -97,8 +97,8 @@ export function solve(id: string, pose: number[], x: Extra = {}): Solved {
     if (g.includes('w')) { const ax = grip(id, sub(hand, elbow), side), y = norm(flat(Math.abs(ax[1]) < 0.8 ? [0, 1, 0] : [1, 0, 0], ax)); put(m, L ? 14 : 15, ax, y, cross(ax, y), front && id !== 'lateral' && id !== 'hammer' ? add(hand, side, s * 2.6) : hand); }
   }
   // Хвост: стоя назад и вверх, лёжа на спине вдоль пола.
-  const w = Math.sin(x.wag ?? 0) * (propped ? 0.1 : 0.35) + (propped ? -1.4 : 0), ty: V = flatBack ? [0, 0, -1] : u, tz: V = flatBack ? [Math.sign(u[0]) || -1, 0, 0] : f, sx = cross(ty, tz), tz2 = norm(add(tz.map((v) => v * Math.cos(w)) as V, sx, Math.sin(w)));
-  put(m, 10, cross(ty, tz2), ty, tz2, flatBack ? [hip[0], 5, hip[2]] : add(hip, f, -6.5));
+  const byWall = g.includes('back') || g.includes('behind'), w = Math.sin(x.wag ?? 0) * (propped ? 0.1 : 0.35) + (byWall ? -1.95 : propped ? -1.4 : 0), ty: V = flatBack ? [0, 0, -1] : u, tz: V = flatBack ? [Math.sign(u[0]) || -1, 0, 0] : f, sx = cross(ty, tz), tz2 = norm(add(tz.map((v) => v * Math.cos(w)) as V, sx, Math.sin(w)));
+  put(m, 10, cross(ty, tz2), ty, tz2, flatBack ? [hip[0], 5, hip[2]] : byWall ? add(hip, f, -1.5) : add(hip, f, -6.5));
   const B = (n: number, o: V, k: V) => put(m, n, [k[0], 0, 0], [0, k[1], 0], [0, 0, k[2]], o);
   if (g.includes('chair')) B(12, seat, [1.05, 0.47, 1.05]); if (wall) B(13, [WALL + 1.6, 0, 0], [0.8, 0.8, 0.95]); if (g.includes('back')) B(13, [BACK - 1.6, 0, 0], [0.8, 0.8, 0.95]);
   if (g.includes('behind')) put(m, 13, [0, 0, 0.8], [0, 0.8, 0], [-1.2, 0, 0], [hip[0], 0, REAR - 1.6]);
