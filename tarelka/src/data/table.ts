@@ -1,4 +1,4 @@
-/** Общий стол: блюдо, подпись, что считаем за одно касание, граммы, рисунок и цвета. Граммы 0 — бокал пользователя. */
+/** Рисованные картинки еды: блюдо, подпись, что считаем за одно касание, граммы, рисунок и цвета. Граммы 0 — бокал пользователя. */
 export type Art = 'balls' | 'slices' | 'mound' | 'dumpling' | 'triangle' | 'cubes' | 'bread' | 'cup' | 'skewer' | 'cake' | 'fruit';
 export interface Treat { food: string; label: string; unit: string; g: number; art: Art; c: [string, string] }
 const t = (food: string, label: string, unit: string, g: number, art: Art, a: string, b: string): Treat => ({ food, label, unit, g, art, c: [a, b] });

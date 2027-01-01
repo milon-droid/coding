@@ -156,11 +156,11 @@ class WaterWidget : Board(R.layout.w_water, 160, 90) {
 class QuickWidget : Board(R.layout.w_quick, 330, 80) {
     override fun paint(a: Art, d: Day, w: Float, h: Float) {
         a.card(w, h, d.fest); val s = (w - 12f) / 5; val label = h > 66f; val r = min(s * .36f, h * (if (label) .29f else .38f)); val y = if (label) h * .42f else h / 2
-        listOf(Triple(Art.SEA, Art.CAM, "Фото"), Triple(Art.VIOLET, Art.MIC, "Голос"), Triple(Art.CARROT, Art.TABLE, "Стол"), Triple(Art.AQUA, Art.CUP, "+ вода"), Triple(Art.LEAF, Art.RUN, "Зарядка")).forEachIndexed { i, (col, ic, t) ->
+        listOf(Triple(Art.SEA, Art.CAM, "Фото"), Triple(Art.VIOLET, Art.MIC, "Голос"), Triple(Art.CARROT, Art.FIND, "Найти"), Triple(Art.AQUA, Art.CUP, "+ вода"), Triple(Art.LEAF, Art.RUN, "Зарядка")).forEachIndexed { i, (col, ic, t) ->
             val x = 6f + s * (i + .5f); a.dot(x, y, r, col); a.icon(ic, x, y, r * 1.15f, Art.WHITE); if (label) a.text(t, x, y + r + h * .17f, min(12.5f, s * .18f), Art.WHITE, mid = true)
         }
     }
     override fun wire(c: Context, v: RemoteViews, d: Day) {
-        for ((id, go) in listOf(R.id.cam to "cam", R.id.say to "say", R.id.table to "table", R.id.move to "move")) v.setOnClickPendingIntent(id, open(c, go)); v.setOnClickPendingIntent(R.id.cup, drink(c))
+        for ((id, go) in listOf(R.id.cam to "cam", R.id.say to "say", R.id.find to "find", R.id.move to "move")) v.setOnClickPendingIntent(id, open(c, go)); v.setOnClickPendingIntent(R.id.cup, drink(c))
     }
 }

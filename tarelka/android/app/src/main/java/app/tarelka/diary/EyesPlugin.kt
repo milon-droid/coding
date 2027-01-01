@@ -10,6 +10,7 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import java.io.File
 import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -26,10 +27,26 @@ class EyesPlugin : Plugin() {
     private var env: OrtEnvironment? = null
     private val readers = HashMap<String, OrtSession>()
 
-    private fun eye(): Interpreter = eye ?: context.assets.openFd("public/model/eye.tflite").use { f ->
-        FileInputStream(f.fileDescriptor).use { s ->
-            Interpreter(s.channel.map(FileChannel.MapMode.READ_ONLY, f.startOffset, f.declaredLength), Interpreter.Options().setNumThreads(threads)).also { eye = it }
-        }
+    /** В установочном файле модель сжата, поэтому после установки или обновления один раз распаковываем её. */
+    private fun model(): File {
+        val at = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+        val f = File(context.noBackupFilesDir, "eye-$at.bin"); if (f.exists()) return f
+        context.noBackupFilesDir.listFiles { x -> x.name.startsWith("eye-") }?.forEach { it.delete() }
+        val part = File(context.noBackupFilesDir, "eye-part")
+        context.assets.open("public/model/eye.bin").use { i -> part.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+        if (!part.renameTo(f)) throw java.io.IOException("не хватило места для модели")
+        return f
+    }
+
+    private fun eye(): Interpreter = eye ?: FileInputStream(model()).use { s ->
+        Interpreter(s.channel.map(FileChannel.MapMode.READ_ONLY, 0, s.channel.size()), Interpreter.Options().setNumThreads(threads)).also { eye = it }
+    }
+
+    private var spot: OrtSession? = null
+    private fun spotter(): OrtSession = spot ?: run {
+        val e = env ?: OrtEnvironment.getEnvironment().also { env = it }
+        val bytes = context.assets.open("public/model/spot.bin").use { it.readBytes() }
+        OrtSession.SessionOptions().use { o -> o.setIntraOpNumThreads(threads); e.createSession(bytes, o) }.also { spot = it }
     }
 
     private fun reader(name: String): OrtSession = readers.getOrPut(name) {
@@ -44,7 +61,7 @@ class EyesPlugin : Plugin() {
 
     /** Загрузить заранее, пока человек наводит камеру. */
     @PluginMethod
-    fun warm(call: PluginCall) = run(call) { eye(); reader("det"); reader("rec"); JSObject() }
+    fun warm(call: PluginCall) = run(call) { eye(); spotter(); reader("det"); reader("rec"); JSObject() }
 
     /** Снимок 224×224, RGB по байту, → отпечаток. */
     @PluginMethod
@@ -54,9 +71,33 @@ class EyesPlugin : Plugin() {
         for (b in px) input.putFloat((b.toInt() and 255).toFloat())
         input.rewind()
         val m = eye()
-        val out = ByteBuffer.allocateDirect(m.getOutputTensor(0).numBytes()).order(ByteOrder.LITTLE_ENDIAN)
-        m.run(input, out)
-        JSObject().put("vec", Base64.encodeToString(ByteArray(out.capacity()).also { out.rewind(); out.get(it) }, Base64.NO_WRAP))
+        val out = List(2) { ByteBuffer.allocateDirect(m.getOutputTensor(it).numBytes()).order(ByteOrder.LITTLE_ENDIAN) }
+        m.runForMultipleInputsOutputs(arrayOf(input), mapOf(0 to out[0], 1 to out[1]))
+        fun pack(b: ByteBuffer) = Base64.encodeToString(ByteArray(b.capacity()).also { b.rewind(); b.get(it) }, Base64.NO_WRAP)
+        val r = JSObject().put("vec", pack(out[0]))
+        // Приметы клеток нужны редко, а весят много: отдаём, только когда просят.
+        if (call.getBoolean("cells") == true) r.put("cells", pack(out[1]))
+        r
+    }
+
+    /** Снимок 640×640, RGB → сотня самых уверенных предметов: середина, размеры, уверенность, вид. */
+    @PluginMethod
+    fun spot(call: PluginCall) = run(call) {
+        val px = Base64.decode(call.getString("px")!!, Base64.DEFAULT); val n = px.size / 3; val s = spotter()
+        val x = ByteBuffer.allocateDirect(px.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        for (c in 0..2) for (i in 0 until n) x.put((px[i * 3 + c].toInt() and 255) / 255f)
+        x.rewind()
+        OnnxTensor.createTensor(env, x, longArrayOf(1, 3, 640, 640)).use { t ->
+            s.run(mapOf("pixel_values" to t)).use { r ->
+                val logits = r.get("logits").get() as OnnxTensor; val a = logits.floatBuffer; val b = (r.get("pred_boxes").get() as OnnxTensor).floatBuffer
+                val rows = logits.info.shape[1].toInt(); val k = logits.info.shape[2].toInt()
+                val kind = IntArray(rows) { i -> (0 until k).maxByOrNull { a.get(i * k + it) }!! }
+                val top = (0 until rows).sortedByDescending { a.get(it * k + kind[it]) }.take(100)
+                val out = ByteBuffer.allocate(top.size * 24).order(ByteOrder.LITTLE_ENDIAN)
+                for (i in top) { for (j in 0..3) out.putFloat(b.get(i * 4 + j)); out.putFloat((1 / (1 + Math.exp(-a.get(i * k + kind[i]).toDouble()))).toFloat()); out.putFloat(kind[i].toFloat()) }
+                JSObject().put("box", Base64.encodeToString(out.array(), Base64.NO_WRAP))
+            }
+        }
     }
 
     private fun planes(px: ByteArray, w: Int, h: Int, mean: FloatArray, std: FloatArray): OnnxTensor {
@@ -100,7 +141,7 @@ class EyesPlugin : Plugin() {
     }
 
     override fun handleOnDestroy() {
-        work.execute { eye?.close(); eye = null; readers.values.forEach { it.close() }; readers.clear() }
+        work.execute { eye?.close(); eye = null; spot?.close(); spot = null; readers.values.forEach { it.close() }; readers.clear() }
         work.shutdown()
     }
 }

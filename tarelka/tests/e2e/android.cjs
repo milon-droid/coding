@@ -151,6 +151,13 @@ setInterval(async () => {
   for (let i = 0; i < 40 && !/1 received/.test((() => { try { return sh('ping -c1 -W2 8.8.8.8 || true; echo; curl -sI -m 5 https://api.anthropic.com >/dev/null 2>&1 && echo 1 received || true'); } catch { return ''; } })()); i++) await sleep(1500);
   await sleep(8000); sh('input keyevent 4'); await sleep(1000); await ai(/Claude/); await p.getByText('Ключ Claude').waitFor();
   await p.fill('#key', 'sk-ant-not-a-real-key'); await p.locator('#key').blur(); await p.getByText('Ключ сохранён').waitFor(); await btn('Назад').click();
+  // Поиск еды на снимке: приложение молчит, если он сломан, поэтому спрашиваем его напрямую.
+  step = 'поиск еды'; const found = await p.evaluate(async (src) => {
+    const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 640; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 640, 640);
+    const d = g.getImageData(0, 0, 640, 640).data; let s = ''; for (let i = 0; i < d.length; i += 4) s += String.fromCharCode(d[i], d[i + 1], d[i + 2]);
+    const t = Date.now(), r = await window.Capacitor.Plugins.Eyes.spot({ px: btoa(s) }), v = new Float32Array(Uint8Array.from(atob(r.box), (x) => x.charCodeAt(0)).buffer); return { ms: Date.now() - t, n: v.length / 6, best: [...v.subarray(0, 48)].filter((_, i) => i % 6 > 3).map((x) => +x.toFixed(2)) };
+  }, 'data:image/jpeg;base64,' + fs.readFileSync(photo).toString('base64'));
+  note(`поиск еды: ${JSON.stringify(found)}`); assert(found.n === 100 && found.best.some((k, i) => i % 2 && k === 144 && found.best[i - 1] > 0.3), 'пицца на снимке не найдена');
   await btn('Добавить', { exact: true }).click(); await p.setInputFiles('#gal', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
   await p.locator('.fail').waitFor({ timeout: 90000 }); const bad = await p.locator('.fail p').innerText(); shot('06-key'); assert(/Ключ не подош/.test(bad), bad);
 

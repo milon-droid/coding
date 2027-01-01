@@ -1,6 +1,6 @@
 import { DISHES } from '../data/dishes';
 import { FOODS } from '../data/foods';
-import { partOf, pieceOf } from './portion';
+import { partOf, pieceOf, pinch, spoonOf } from './portion';
 import { isAlco, isDrink, type Food, type Item, type Meal } from './nutrition';
 
 // Разбор фразы без интернета: «на обед лагман, два баурсака и бокал чая с молоком».
@@ -70,8 +70,9 @@ export function understand(text: string, cup = 250, own: Food[] = [], shop?: (q:
     // «Фалафель с тахини»: фалафель записали, а про тахини честно говорим, что не нашли.
     if (f && f === near) { const r = b![0], rest = a.raw.filter((w) => w.length > 3 && !r.name.concat(r.alt).some((x) => like(stem(w), x))); if (rest.length) out.miss.push(rest.join(' ')); }
     if (!f) { out.miss.push(a.raw.join(' ')); continue; }
+    const prev = out.items[out.items.length - 1], inCup = prev && isDrink(prev) && !isAlco(prev.name) && i > 0 ? pinch(f.name) : undefined;
     const drink = isDrink(f), alco = isAlco(f.name), one = (f as { whole?: number }).whole, { u } = a, k = a.n ?? 1, entire = k < 1 && u !== 'pc' ? ENTIRE.find(([re]) => re.test(a.all))?.[1] : undefined, pc = entire ?? (one || /батончик|mars|snickers|twix/i.test(f.name) ? partOf(f.name, one)?.g : u === 'pc' ? partOf(f.name)?.g : pieceOf(f.name));
-    const g = u === 'g' ? k : u === 'kg' ? k * 1000 : u === 'por' && drink && !alco && /бутыл/.test(a.all) ? (a.n === undefined ? 500 : a.n < 3 && a.n % 1 ? k * 1000 : k * 500) : u === 'cup' ? k * cup : u === 'glass' ? k * 200 : u === 'spoon' ? k * 15 : u === 'tea' ? k * 5 : u === 'tile' ? k * (one && one <= 300 ? one : 90)
+    const g = u === 'g' ? k : u === 'kg' ? k * 1000 : u === 'por' && drink && !alco && /бутыл/.test(a.all) ? (a.n === undefined ? 500 : a.n < 3 && a.n % 1 ? k * 1000 : k * 500) : u === 'cup' ? k * cup : u === 'glass' ? k * 200 : u === 'spoon' ? k * (inCup ?? spoonOf(f.name)?.table ?? 15) : u === 'tea' ? k * (spoonOf(f.name)?.tea ?? 5) : inCup && (a.n === undefined || u === '' && k <= 10) ? k * inCup : u === 'tile' ? k * (one && one <= 300 ? one : 90)
       : u === 'por' || a.n === undefined && u !== 'pc' ? k * (alco ? f.portion : drink ? cup : f.portion) : alco ? k * f.portion : drink ? k * cup : k > 20 && u !== 'pc' ? k : k * (pc ?? f.portion);
     out.items.push({ name: f.name, per100: f.per100, ...(one ? { one } : {}), grams: g < 20 ? Math.max(0.5, Math.round(g * 10) / 10) : Math.min(5000, Math.round(g)) });
   }

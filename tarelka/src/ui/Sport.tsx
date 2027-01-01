@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { burn, GROUPS, heavy, move, nextLevel, planKcal, planOf, seconds, setOf, tooHard, type Feel, type Move, type Plan } from '../data/moves';
-import { Phone, phone, type Act, type Health } from '../lib/native';
+import { chime, Phone, phone, type Act, type Health } from '../lib/native';
 import { dayKey, plural } from '../lib/nutrition';
 import { counts } from '../lib/reps';
 import { SCENES } from '../lib/rig';
@@ -32,7 +32,7 @@ export function Player({ plan, kg, onEnd }: { plan: Plan; kg: number; onEnd: () 
   const finish = async (save = true) => {
     if (over.current) return; over.current = true;
     const { sec, kcal, reps } = done.current; if (sec < 45 || !save) return onEnd(); setCam(false);
-    say(`Готово! ${cheer(new Date().getDate())}`); setEnd({ min: sec / 60, kcal, reps }); beep(880, 0.5); navigator.vibrate?.([80, 60, 160]); setTimeout(() => burst(innerWidth / 2, innerHeight / 3), 150);
+    say(`Готово! ${cheer(new Date().getDate())}`); setEnd({ min: sec / 60, kcal, reps }); chime('win'); navigator.vibrate?.([80, 60, 160]); setTimeout(() => burst(innerWidth / 2, innerHeight / 3), 150);
     await record(plan.title, sec / 60, kcal, plan.set).catch((e) => toast(errText(e)));
   };
   const go = (to: number) => { const a = at.current; if (to >= total) { a.n = total; finish(); return; } a.n = to; a.left = steps[to].sec; a.beep = 4; setN(to); setLeft(a.left); const x = steps[to]; if (!x.rest) { setReps(0); beep(990, 0.25); navigator.vibrate?.(60); say(`Начали! ${x.m.name}`); } else say(`${cheer(to)} Отдых. Дальше ${x.m.name.toLowerCase()}. ${x.m.hint}`); };
@@ -49,7 +49,7 @@ export function Player({ plan, kg, onEnd }: { plan: Plan; kg: number; onEnd: () 
   const act = useRef((_: Act) => {});
   act.current = (x) => { if (end) return; if (x === 'next') { setPaused(false); go(at.current.n + 1); } else if (x === 'pause') { hush(); setPaused(true); } else if (x === 'go') setPaused(false); else if (x === 'left') say(`Осталось ${Math.ceil(at.current.left)}`); else if (x === 'again') say(`${cur.m.name}. ${cur.m.hint}`); else if (x === 'end') finish(); };
   useEffect(() => { at.current.last = performance.now(); if (paused || end) return; const id = setInterval(() => step.current(), 100); return () => clearInterval(id); }, [paused, end]);
-  useEffect(() => { if (!phone) return; const off = [Phone.addListener('tick', () => step.current()), Phone.addListener('act', (x) => act.current(x.do))]; return () => { off.forEach((p) => p.then((x) => x.remove())); Phone.workEnd().catch(() => {}); }; }, []);
+  useEffect(() => { if (!phone) return; const off = [Phone.addListener('tick', () => step.current()), Phone.addListener('act', (x) => act.current(x.do)), Phone.addListener('ears', (x) => { toast(x.text); if (x.off) saveSettings({ ears: false }); })]; return () => { off.forEach((p) => p.then((x) => x.remove())); Phone.workEnd().catch(() => {}); }; }, []);
   useEffect(() => { if (!phone) return; if (end) { Phone.workEnd().catch(() => {}); return; } const next = steps[n + 1]; Phone.work({ title: rest ? `Отдых, дальше ${cur.m.name.toLowerCase()}` : cur.m.name, next: !rest && next ? `Дальше: ${next.m.name.toLowerCase()}` : plan.title, color: '#1f6f75', left: Math.round(at.current.left * 1000), full: (n < 0 ? 5 : cur.sec) * 1000, n: no, of, paused, rest }).catch(() => {}); }, [n, paused, end]);
   useEffect(() => { if (!phone || !ears) return; Phone.ears({ on: true }).then((x) => { if (!x.ok) { toast(x.why ?? 'Голос не включился'); saveSettings({ ears: false }); } }, (e) => toast(errText(e))); return () => { Phone.ears({ on: false }).catch(() => {}); }; }, [ears]);
   useBack(true, () => (end ? onEnd() : paused ? finish() : (hush(), setPaused(true))));

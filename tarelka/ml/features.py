@@ -1,4 +1,4 @@
-"""Вектора фото для обучения: python features.py <eye.tflite> <папка CAFD> <папка CAFSD с data.yaml> <папка food-101> <куда>"""
+"""Вектора фото для обучения: python features.py <eye.bin> <папка CAFD> <папка CAFSD с data.yaml> <папка food-101> <куда>"""
 import glob, json, random, sys, time
 import yaml
 from common import *

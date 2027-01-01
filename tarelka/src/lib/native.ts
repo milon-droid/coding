@@ -7,6 +7,8 @@ export type Act = 'next' | 'pause' | 'go' | 'left' | 'again' | 'end';
 export interface Health { steps: number; kcal: number }
 interface Plugin {
   addListener(e: 'wake' | 'tick', f: () => void): Promise<{ remove(): Promise<void> }>;
+  /** Речь скачивается, готова или отключилась. */
+  addListener(e: 'ears', f: (x: { text: string; off?: boolean }) => void): Promise<{ remove(): Promise<void> }>;
   addListener(e: 'act', f: (x: { do: Act }) => void): Promise<{ remove(): Promise<void> }>;
   /** Тренировка идёт: таймер в уведомлении и на заблокированном экране. */
   work(o: { title: string; next: string; color: string; left: number; full: number; n: number; of: number; paused: boolean; rest: boolean }): Promise<void>;
@@ -23,6 +25,7 @@ interface Plugin {
   listen(): Promise<{ text: string }>;
   speak(o: { text: string }): Promise<{ ok: boolean }>;
   hush(): Promise<void>;
+  sound(o: { name: string }): Promise<void>;
   /** Страница нарисовалась: заставку можно убирать. */
   shown(): Promise<void>;
   theme(o: { mode: string }): Promise<void>;
@@ -34,6 +37,14 @@ interface Plugin {
 }
 export const phone = Capacitor.isNativePlatform();
 export const Phone = registerPlugin<Plugin>('Tarelochnik');
+
+/** Звучим только в трёх местах: вода, запись еды и успех. */
+export function chime(name: 'water' | 'saved' | 'win') {
+  if (!state.settings.sound) return;
+  if (phone) Phone.sound({ name }).catch(() => {}); else { const a = new Audio(`snd/${name}.ogg`); a.volume = 0.6; a.play().catch(() => {}); }
+}
+/** Выпили воды: капля, а когда норма набрана — победа. */
+export const drank = (date: string, ml: number) => { const w = state.days[date]?.water ?? 0, g = state.settings.water; chime(w >= g && w - ml < g ? 'win' : 'water'); };
 
 /** Голос: системное окно распознавания речи. null — человек закрыл окно или промолчал. */
 export async function listen(): Promise<string | null> {

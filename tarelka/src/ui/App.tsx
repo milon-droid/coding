@@ -13,7 +13,6 @@ import { Drinks } from './Drinks';
 import { Cook, Recipe, type Dish } from './Cook';
 import { Player, Sport, Workout } from './Sport';
 import { Irbis } from './Irbis';
-import { Table } from './Table';
 import { Postcard } from './Postcard';
 import { Vitamins } from './Vitamins';
 import { Help } from './Help';
@@ -24,7 +23,7 @@ import { state } from '../lib/store';
 import { paint, useDark } from '../lib/theme';
 
 type Tab = 'today' | 'cook' | 'sport' | 'progress';
-export type Screen = { s: 'add'; start?: Start } | { s: 'review'; draft: Draft } | { s: 'drinks' | 'vitamins' | 'irbis' | 'table' | 'postcard' } | { s: 'help'; t: Topic } | { s: 'settings'; part?: Part } | { s: 'workout'; id: string } | { s: 'play'; plan: Plan } | { s: 'recipe'; dish: Dish };
+export type Screen = { s: 'add'; start?: Start } | { s: 'review'; draft: Draft } | { s: 'drinks' | 'vitamins' | 'irbis' | 'postcard' } | { s: 'help'; t: Topic } | { s: 'settings'; part?: Part } | { s: 'workout'; id: string } | { s: 'play'; plan: Plan } | { s: 'recipe'; dish: Dish };
 
 export function App() {
   const [tab, setTab] = useState<Tab>('today');
@@ -44,7 +43,7 @@ export function App() {
     const wake = () => { const now = dayKey(); if (now !== last) { setDate((d) => (d === last ? now : d)); last = now; } };
     document.addEventListener('visibilitychange', wake); const minute = setInterval(wake, 30_000);
     // Нажали на виджет, ярлык или напоминание.
-    const off = connect((where) => { setDate(dayKey()); if (where === 'move') { setStack([]); setTab('sport'); } else if (where === 'water') { setStack([]); setTab('today'); } else if (where === 'desk') { setTab('sport'); setStack([{ s: 'workout', id: 'desk' }]); } else if (where === 'irbis') { setTab('today'); setStack([{ s: 'irbis' }]); } else if (where === 'table') { setTab('today'); setStack([{ s: 'add' }, { s: 'table' }]); } else { setTab('today'); setStack([{ s: 'add', start: where === 'say' || where === 'cam' ? where : undefined }]); } }, () => isFest(state.settings));
+    const off = connect((where) => { setDate(dayKey()); if (where === 'move') { setStack([]); setTab('sport'); } else if (where === 'water') { setStack([]); setTab('today'); } else if (where === 'desk') { setTab('sport'); setStack([{ s: 'workout', id: 'desk' }]); } else if (where === 'irbis') { setTab('today'); setStack([{ s: 'irbis' }]); } else { setTab('today'); setStack([{ s: 'add', start: where === 'say' || where === 'cam' || where === 'find' ? where : undefined }]); } }, () => isFest(state.settings));
     const h = Capacitor.isNativePlatform() ? Native.addListener('backButton', () => {
       if (!document.dispatchEvent(new CustomEvent('inner-back', { cancelable: true }))) return;
       if (live.current.stack.length) back(); else if (live.current.tab !== 'today') setTab('today'); else Native.minimizeApp();
@@ -71,9 +70,8 @@ export function App() {
   const add = (start?: Start) => push({ s: 'add', start });
   return (
     <>
-      {top?.s === 'add' && <Add date={date} start={top.start} onBack={back} onDraft={(draft) => push({ s: 'review', draft })} onDone={() => home()} onDrinks={() => push({ s: 'drinks' })} onTable={() => push({ s: 'table' })} />}
+      {top?.s === 'add' && <Add date={date} start={top.start} onBack={back} onDraft={(draft) => push({ s: 'review', draft })} onDone={() => home()} onDrinks={() => push({ s: 'drinks' })} />}
       {top?.s === 'irbis' && <Irbis onBack={back} onMove={() => { setStack([]); setTab('sport'); }} />}
-      {top?.s === 'table' && <Table date={date} onBack={back} onDone={home} />}
       {top?.s === 'postcard' && <Postcard onBack={back} />}
       {top?.s === 'review' && <Review key={top.draft.entry.id} draft={top.draft} onBack={(lost) => { back(); if (lost) toast('Правки не сохранены', () => push({ s: 'review', draft: lost })); }} onDone={(d) => { if (top.draft.saved) stay.current = true; home(d); }} />}
       {top?.s === 'drinks' && <Drinks date={date} onBack={back} onDone={home} />}

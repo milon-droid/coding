@@ -168,7 +168,7 @@ class Art(private val c: Context, private val g: Canvas) {
     companion object {
         const val WHITE = -1; val SOFT = 0xFFCFE3F1.toInt(); val RED = 0xFFC62835.toInt(); val CARROT = 0xFFF08A2E.toInt(); val AQUA = 0xFF35A9D6.toInt(); val LEAF = 0xFF58A032.toInt(); val VIOLET = 0xFF7B4BC4.toInt(); val SEA = 0xFF124A6B.toInt()
         const val PLUS = "M12 5v14M5 12h14"; const val CAM = "M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"; const val MIC = "M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11.5a6 6 0 0 0 12 0M12 18v3"
-        const val CUP = "M5 6h12v8a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 8h1.5a2.5 2.5 0 0 1 0 5H17M9 3v1M13 3v1"; const val RUN = "M14 5.5h.01M7 21l3-5 3 2v4M6 12l4-3.5 4 1.5 1.5 3H19M10 16l1.5-6"; const val TABLE = "M4 10c0-2 3.6-3.5 8-3.5s8 1.5 8 3.5-3.6 3.5-8 3.5S4 12 4 10zM6 13l-1 7M18 13l1 7M12 13.5V20"
+        const val CUP = "M5 6h12v8a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 8h1.5a2.5 2.5 0 0 1 0 5H17M9 3v1M13 3v1"; const val RUN = "M14 5.5h.01M7 21l3-5 3 2v4M6 12l4-3.5 4 1.5 1.5 3H19M10 16l1.5-6"; const val FIND = "M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4-4"
         fun num(n: Int): String = "%,d".format(Locale.US, n).replace(',', '\u00A0')
     }
 }

@@ -144,6 +144,14 @@ export const DISHES_RAW = `
 Макароны с котлетой|pasta with a cutlet|185,8.5,7.5,21,300
 Пюре с котлетой|mashed potatoes with a cutlet|150,6.5,8,13,300
 Гречка с котлетой|buckwheat with a cutlet|150,7.5,6.5,16,300
+Макароны с мясом|pasta with pieces of stewed beef; macaroni with a lot of meat|195,11,7.5,21,300
+Макароны с курицей|pasta with pieces of chicken|175,12,4.5,21,300
+Макароны с сосисками|pasta with sausages; macaroni with boiled sausages on a plate|200,7.5,9.5,21,300
+Рис с мясом|white rice with pieces of stewed meat|180,10,7,19.5,300
+Пюре с мясом|mashed potatoes with stewed meat and gravy|150,10,7.5,10.5,300
+Пюре с курицей|mashed potatoes with chicken|140,11,6,10.5,300
+Гречка с курицей|buckwheat with chicken|140,12.5,3.5,14.5,300
+Картофель жареный с мясом|fried potatoes with fried meat pieces|205,11,11,15.5,300
 Картофельное пюре|mashed potatoes
 Картофель жареный|home-fried potatoes
 Картофель отварной|boiled potatoes with dill
@@ -194,6 +202,13 @@ export const DISHES_RAW = `
 Бутерброд с сыром|open sandwich with cheese
 Бутерброд с маслом|bread with butter|350,6.5,17.5,41.5,50
 Бутерброд с красной рыбой|open sandwich with red fish|225,12,9.5,23.5,70
+Бутерброд с творожным сыром|slice of bread with cream cheese spread|235,7.5,11,26.5,50
+Бутерброд с сыром и колбасой|open sandwich with cheese and sausage; slice of bread with salami and cheese|300,13,17.5,22.5,60
+Бутерброд с ветчиной|slice of bread with ham|210,12,6,26.5,55
+Бутерброд с икрой|bread with butter and red caviar|270,13,13,25,50
+Бутерброд с яйцом|toast with egg on top|210,11,9,21,90
+Тост с авокадо|avocado toast|210,5.5,11,22.5,90
+Бутерброд с вареньем|slice of bread with jam; toast with honey|275,6.5,2.5,57,45
 Гренки, тосты|French toast, fried bread slices|255,8.5,12.5,27,100
 Сэндвич|sandwich with chicken and vegetables|225,14,9,22,200
 Бургер|hamburger

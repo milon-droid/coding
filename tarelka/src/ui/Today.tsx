@@ -12,6 +12,7 @@ import type { Start } from './Add';
 import { useAutoAnimate } from '@formkit/auto-animate/preact';
 import { Pic } from './Dish';
 import { Pal } from './Pal';
+import { drank } from '../lib/native';
 
 export function dayTitle(date: string) {
   const t = dayKey();
@@ -30,7 +31,7 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
   const today = date === dayKey(), left = add(goal, scale(sum, -1)), moved = (day?.moves ?? []).reduce((s, m) => s + m.kcal, 0), mins = (day?.moves ?? []).reduce((s, m) => s + m.min, 0);
   const tips = today && list.length ? suggest(left, FOODS.filter((f) => !settings.hidden[f.name])) : [];
   const yesterday = list.length ? [] : entries.filter((e) => e.date === shiftDay(date, -1));
-  const drink = (ml: number) => addWater(date, ml).catch((e) => toast(errText(e)));
+  const drink = (ml: number) => addWater(date, ml).then(() => { if (ml > 0) drank(date, ml); }).catch((e) => toast(errText(e)));
   const cups = Math.round((water / cup) * 10) / 10, need = Math.max(1, Math.round(settings.water / cup));
   const repeat = once(async () => {
     const made = yesterday.map((e) => ({ ...e, id: crypto.randomUUID(), date, fav: false, vec: undefined }));

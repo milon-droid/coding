@@ -85,7 +85,7 @@ const RULES = `
 сосис|колбас|ветчин|салями|сервелат|sausage|хот дог|бекон | sausage 1
 яичница с пом | egg .7, tomato .25, oil .05, salt .007
 яичниц|омлет|яйц|яйцо|egg | egg .97, salt .004
-лосос|сёмг|форел|salmon | salmon .98, salt .006
+лосос|сёмг|форел|икра красн|salmon | salmon .98, salt .006
 слабосол|копчён.*рыб|рыба солён | smoked 1
 скумбр|mackerel | mackerel 1, salt .006
 сельдь под|мимоза | herring .15, beets .25, potato .2, carrot .12, egg .08, mayo .15
@@ -102,7 +102,7 @@ const RULES = `
 ~рис|\\brice\\b | rice .98, salt .004
 овсян|геркулес|oat|хлопья овс | oats .9, milk .1, salt .003
 мюсли|гранол|granola|muesli | oatdry .7, raisin .1, almond .1, honey .1
-булгур|перлов|кускус|пшён|пшен|кукурузная каша|ячнев|талкан|жент|киноа | barley .97, salt .004
+булгур|перлов|кускус|пшён|пшен|кукурузная каша|ячнев|талкан|жент|~тары|киноа | barley .97, salt .004
 хлопья|flakes|шарики|cereal | corndry .95, salt .01
 карбонар|макароны с сыр|паста с кур | pasta .55, gouda .12, egg .06, milk .1, salt .008
 макарон|паста|спагет|pasta|spaghetti|вермиш|лапша | pasta .97, salt .004
@@ -177,7 +177,7 @@ const RULES = `
 курт | gouda .8, salt .02
 кефир|айран|ряженк|шубат|кумыс|тан\\b|kefir | kefir 1
 йогурт|yog|actimel|danon|активи | yogurt 1
-сметан|sour cream | sour 1
+сметан|сливк|sour cream | sour 1
 сливочное масло|каймак|butter\\b | butter 1
 сгущ | condensed 1
 сыр плав|плавлен | gouda .7, salt .01

@@ -14,15 +14,16 @@ android {
         applicationId "app.tarelka.diary"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 12
-        versionName "2.4.4"
+        versionCode 13
+        versionName "2.5.0"
         // Телефонам нужны только ARM-библиотеки; эмулятору в CI передаём -Pabis=x86_64.
         ndk { abiFilters(*(project.findProperty("abis") ?: "arm64-v8a,armeabi-v7a").split(",")) }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
+             // litert и ort — движки для браузера: в приложении считает родной.
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
-            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!litert:!ort'
         }
     }
     // Ключ подписи берётся из переменных среды и в репозиторий не попадает.
@@ -36,7 +37,6 @@ android {
             }
         }
     }
-    sourceSets { main.assets.srcDirs += "src/main/voice" } // модель речи: её не трогает cap sync
     packaging { jniLibs { useLegacyPackaging = true } } // сжатые библиотеки: установочный файл заметно меньше
     testOptions { unitTests { includeAndroidResources = true; all { maxHeapSize = '2g'; systemProperty 'robolectric.graphicsMode', 'NATIVE'; if (System.getenv('ROBO_REPO')) systemProperty 'robolectric.dependency.repo.url', System.getenv('ROBO_REPO') } } }
     buildTypes {

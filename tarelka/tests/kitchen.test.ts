@@ -49,7 +49,7 @@ test('разбор речи', () => {
   expect(u('вчера на ужин плов и салат из огурцов и помидоров')).toMatch(/^Плов.*; Салат из огурцов и помидоров \d+ @dinner -1$/);
   expect(u('полтора бокала кофе')).toBe('Кофе чёрный 375'); expect(u('три яйца варёных')).toBe('Яйцо варёное 165'); expect(u('2 банана и яблоко')).toMatch(/^Банан.? 240; Яблок. \d+$/);
   expect(u('борщ со сметаной')).toMatch(/^Борщ/); expect(u('стакан айрана')).toMatch(/200$/); expect(u('пол литра колы')).toBe('Кола 500'); expect(u('двести пятьдесят миллилитров молока')).toMatch(/^Молоко.* 250$/);
-  expect(u('бешбармак 300')).toBe('Бешбармак 300'); expect(u('мёд ложка')).toBe('Мёд 15'); expect(u('абракадабра')).toBe(' ?абракадабра'); expect(u('')).toBe('');
+  expect(u('бешбармак 300')).toBe('Бешбармак 300'); expect(u('мёд ложка')).toBe('Мёд 25'); expect(u('абракадабра')).toBe(' ?абракадабра'); expect(u('')).toBe('');
 });
 test('тренировки', () => {
   expect(MOVES.every((m) => m.a.length === 22 && m.b.length === 22 && [...m.a, ...m.b].every((x) => x >= 0 && x <= 100))).toBe(true);
@@ -105,6 +105,14 @@ test('едят не граммами: ломтики, дольки, полови
   expect(understand('ломтик сыра').items[0].grams).toBe(20); expect(understand('два ломтика колбасы').items[0].grams).toBe(20); expect(understand('треть пиццы').items[0].grams).toBe(150); expect(understand('полбанана').items[0].grams).toBe(60);
   const goods = new Goods(fs.readFileSync('public/goods/goods.tsv', 'utf8')), said = (t: string) => understand(t, 250, [], (q) => goods.exact(q)).items[0];
   expect(said('пол батончика марс').grams).toBeGreaterThanOrEqual(25); expect(said('пол батончика марс').grams).toBeLessThanOrEqual(26); expect(said('треть марса').grams).toBe(17); expect(said('две трети марса').grams).toBe(34); expect(said('половина сникерса').grams).toBe(25);
+});
+test('ложками: мёд, сметана, салат и добавки к чаю', () => {
+  const ways = (n: string, one = 0) => partsOf(n, one).map((x) => x.kind), all = (t: string) => understand(t).items.map((i) => `${i.name} ${i.grams}`);
+  expect(ways('Мёд')).toEqual(['чайная', 'столовая']); expect(ways('Сметана 20%')).toEqual(['столовая', 'чайная']); expect(ways('Сельдь под шубой')).toEqual(['порция', 'столовая']); expect(ways('Йогурт греческий')).toEqual(['порция', 'столовая', 'чайная']);
+  expect(ways('Борщ')).toEqual([]); expect(ways('Сыр твёрдый')).toEqual(['ломтик']); expect(partOf('Баклажаны с помидором, майонезом и чесноком')).toEqual({ g: 45, kind: 'шт' });
+  expect(all('5 ложек сельди под шубой')).toEqual(['Сельдь под шубой 125']); expect(all('две чайные ложки мёда')).toEqual(['Мёд 20']);
+  expect(all('чай с мёдом')).toEqual(['Чай без сахара 250', 'Мёд 10']); expect(all('чай с молоком и мёдом')).toEqual(['Чай с молоком 250', 'Мёд 10']); expect(all('чай с молоком и двумя ложками мёда')).toEqual(['Чай с молоком 250', 'Мёд 20']);
+  expect(all('чай с тары')).toEqual(['Чай без сахара 250', 'Тары 12']); expect(all('кофе с двумя ложками сахара')).toEqual(['Кофе чёрный 250', 'Сахар 10']);
 });
 test('магазинный товар по словам — только если совпали все слова', () => {
   const g = new Goods(fs.readFileSync('public/goods/goods.tsv', 'utf8')), said = (t: string) => understand(t, 250, [], (q) => g.exact(q));

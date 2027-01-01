@@ -1,5 +1,9 @@
 package app.tarelka.diary
 
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.SoundPool
 import android.Manifest
 import android.app.Activity
 import android.appwidget.AppWidgetManager
@@ -62,7 +66,7 @@ class TarelochnikPlugin : Plugin() {
         }
     }
 
-    override fun handleOnDestroy() { if (front === this) front = null; if (alive === this) alive = null; ears?.stop(); ears = null; WorkoutService.end(context); tts?.shutdown(); tts = null; scope.cancel() }
+    override fun handleOnDestroy() { box?.release(); box = null; sounds.clear(); if (front === this) front = null; if (alive === this) alive = null; ears?.stop(); ears = null; WorkoutService.end(context); tts?.shutdown(); tts = null; scope.cancel() }
 
     // Страница не всегда узнаёт, что приложение снова на экране, поэтому сообщаем ей сами.
     override fun handleOnResume() { front = this; notifyListeners("wake", JSObject()) }
@@ -196,9 +200,28 @@ class TarelochnikPlugin : Plugin() {
     private fun hear(call: PluginCall) {
         ears?.stop(); var answered = false
         fun answer(o: JSObject) { if (!answered) { answered = true; call.resolve(o) } }
-        ears = Ears(context.applicationContext, { act(it) }, { why -> activity?.runOnUiThread { answer(JSObject().put("ok", false).put("why", why)) } }).also { it.start() }
+        ears = Ears(context.applicationContext, { act(it) }, { t -> activity?.runOnUiThread { notifyListeners("ears", JSObject().put("text", t)) } }, { why -> activity?.runOnUiThread {
+            if (answered) notifyListeners("ears", JSObject().put("text", why).put("off", true)) else answer(JSObject().put("ok", false).put("why", why))
+        } }).also { it.start() }
         WorkoutService.ears = true; WorkoutService.now?.let { WorkoutService.show(context, it) }
         bridge.webView.postDelayed({ answer(JSObject().put("ok", true)) }, 15_000)
+    }
+
+    // ---- звуки ----
+    private var box: SoundPool? = null
+    private val sounds = HashMap<String, Int>()
+
+    /** Короткий звук: тихо в беззвучном режиме и не перебивает музыку. */
+    @PluginMethod
+    fun sound(call: PluginCall) {
+        val name = call.getString("name") ?: ""
+        if (name !in setOf("water", "saved", "win")) { call.reject("нет такого звука"); return }
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL) { call.resolve(); return }
+        val b = box ?: SoundPool.Builder().setMaxStreams(2).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build().also { p ->
+            p.setOnLoadCompleteListener { s, id, st -> if (st == 0) s.play(id, .7f, .7f, 1, 0, 1f) }; box = p
+        }
+        try { sounds[name]?.let { b.play(it, .7f, .7f, 1, 0, 1f) } ?: context.assets.openFd("public/snd/$name.ogg").use { sounds[name] = b.load(it, 1) }; call.resolve() } catch (e: Exception) { call.reject(e.toString()) }
     }
 
     // ---- разминка вовремя ----

@@ -13,7 +13,7 @@
     <string name="w_water">Вода</string>
     <string name="w_water_about">Наполняется с каждым бокалом</string>
     <string name="w_quick">Быстрые кнопки</string>
-    <string name="w_quick_about">Фото, голос, общий стол, вода и зарядка</string>
+    <string name="w_quick_about">Фото, голос, поиск, вода и зарядка</string>
     <string name="s_food">Добавить еду</string>
     <string name="s_say">Сказать, что съели</string>
     <string name="s_move">Размяться</string>

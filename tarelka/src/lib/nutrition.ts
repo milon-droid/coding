@@ -1,7 +1,15 @@
 export interface Macro { kcal: number; p: number; f: number; c: number }
 export interface Food { name: string; per100: Macro; portion: number; alt?: string }
 /** one — вес целой упаковки, г: чтобы можно было записать половину или треть. */
-export interface Item { name: string; grams: number; one?: number; min?: number; max?: number; per100: Macro }
+export interface Item { name: string; grams: number; one?: number; min?: number; max?: number; per100: Macro;
+  /** Чем человек считал эту еду: ложками, штуками. */
+  by?: string;
+  /** Сколько штук увидела камера и сколько весит одна. */
+  seen?: number; pc?: number;
+  /** Доля мяса по весу в блюде с гарниром. */
+  mix?: number;
+  /** К какой еде на снимке относится. */
+  at?: number }
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'noon' | 'party';
 export interface Entry {
   id: string; date: string; time: number; meal: Meal; title: string;

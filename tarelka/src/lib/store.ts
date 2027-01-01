@@ -6,7 +6,7 @@ export type Provider = 'offline' | 'claude' | 'gemini' | 'openai' | 'logmeal';
 export interface Settings {
   profile?: Profile; goal: Macro; water: number;
   provider: Provider; keys: Partial<Record<Provider, string>>; models: Partial<Record<Provider, string>>; openaiUrl: string;
-  cup: number; fest: 'auto' | 'on' | 'off'; remind: Remind; pantry: string[]; health: boolean; coach: boolean;
+  cup: number; fest: 'auto' | 'on' | 'off'; remind: Remind; pantry: string[]; health: boolean; coach: boolean; sound: boolean;
   /** Кто показывает упражнения, есть ли груз, слушать ли команды, насколько легче или труднее каждая тренировка, разминка при долгом сидении. */
   /** Светлое, тёмное или как в телефоне. */
   theme: Theme;
@@ -22,7 +22,7 @@ export interface State { entries: Entry[]; days: Record<string, Day>; settings: 
 export const DEFAULTS: Settings = {
   goal: { kcal: 2000, p: 100, f: 67, c: 249 }, water: 2000,
   provider: 'offline', keys: {}, models: {}, openaiUrl: 'https://api.openai.com/v1',
-  cup: 250, fest: 'auto', pantry: [], health: false, coach: true, theme: 'auto', look: 'cub', gear: false, ears: false, level: {}, desk: false, hidden: {},
+  cup: 250, fest: 'auto', pantry: [], health: false, coach: true, sound: true, theme: 'auto', look: 'cub', gear: false, ears: false, level: {}, desk: false, hidden: {},
   remind: { meals: false, water: false, move: false, breakfast: '08:30', lunch: '13:00', dinner: '19:00', moveAt: '18:00', wake: '07:30', bed: '23:00', wakeOff: '', waterAt: ['08:00', '10:15', '12:35', '14:50', '17:05', '19:15', '21:30'], night: true },
 };
 export let state: State = { entries: [], days: {}, settings: DEFAULTS, products: {} };

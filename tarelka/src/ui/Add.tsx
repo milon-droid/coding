@@ -16,13 +16,14 @@ import { dishItem, foodItem, newEntry, type Draft } from './Review';
 import { Say } from './Say';
 import { Scanner } from './Scanner';
 import { dayTitle } from './Today';
+import { chime, drank } from '../lib/native';
 
 type View = 'menu' | 'scan' | 'search' | 'say' | 'find';
-export type Start = 'cam' | 'say' | 'again';
+export type Start = 'cam' | 'say' | 'again' | 'find';
 
-export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }: { date: string; start?: Start; onDrinks: () => void; onTable: () => void; onBack: () => void; onDraft: (d: Draft) => void; onDone: () => void }) {
+export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: string; start?: Start; onDrinks: () => void; onBack: () => void; onDraft: (d: Draft) => void; onDone: () => void }) {
   const { settings, entries, products } = useStore();
-  const [view, setView] = useState<View>(start === 'say' ? 'say' : 'menu'), [busy, setBusy] = useState<{ t: string; src?: string } | null>(null);
+  const [view, setView] = useState<View>(start === 'say' ? 'say' : start === 'find' ? 'search' : 'menu'), [busy, setBusy] = useState<{ t: string; src?: string } | null>(null);
   const [failed, setFailed] = useState<{ msg: string; photo?: Photo } | null>(null);
   const [ask, setAsk] = useState<{ text: string; photo?: Photo; vec?: string; maybe?: Food[] }>({ text: '' });
   const cam = useRef<HTMLInputElement>(null), gal = useRef<HTMLInputElement>(null), lab = useRef<HTMLInputElement>(null);
@@ -45,14 +46,15 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
   };
   const offline = async (photo: Photo, id: number) => {
     setBusy({ t: 'Узнаю еду прямо на телефоне', src: photo.dataUrl });
-    const look = await classify(photo.dataUrl); if (run.current !== id) return;
+    const look = await classify(photo.dataUrl, (p) => { if (run.current === id) setBusy({ t: `Смотрю, что на столе: ${Math.round(p * 100)}%`, src: photo.dataUrl }); }); if (run.current !== id) return;
+    if (look.spots) return onDraft({ entry: newEntry(date, '', [], 'Офлайн-модель', await thumb(photo.dataUrl)), full: photo.dataUrl, spots: look.spots.map((s) => ({ ...s, goods: s.goods?.map((h) => h.good) })) });
     if (look.pack) return shop(look, photo, id);
     if (look.empty) throw new Error('На фото не видно еды. Снимите ближе или найдите блюдо по названию.');
-    const { guesses, vec, text } = look, g = guesses[0], small = await thumb(photo.dataUrl);
+    const { guesses, vec, text, dots, meat } = look, g = guesses[0], small = await thumb(photo.dataUrl);
     if (run.current !== id) return;
-    const it = dishItem(g.food);
-    onDraft({ entry: newEntry(date, g.food.name, [it], 'Офлайн-модель', small), full: photo.dataUrl, guesses, vec, text,
-      comment: g.mine ? 'Узнал ваше блюдо.' : it.min === undefined && g.score >= 0.35 ? 'Вес как обычно у вас.' : g.score < 0.35 ? 'Не уверен. Выберите блюдо ниже или найдите своё, и я запомню.' : '' });
+    const it = dishItem(g.food, dots?.length, meat);
+    onDraft({ entry: newEntry(date, g.food.name, [it], 'Офлайн-модель', small), full: photo.dataUrl, guesses, vec, text, dots, meat,
+      comment: g.mine ? 'Узнал ваше блюдо.' : it.min === undefined && !it.seen && !it.pc && g.score >= 0.35 ? 'Вес как обычно у вас.' : g.score < 0.35 ? 'Не уверен. Выберите блюдо ниже или найдите своё, и я запомню.' : '' });
   };
   const onPhoto = async (f: File | undefined, mode: 'meal' | 'label') => {
     if (!f) return;
@@ -69,7 +71,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
       }
       setBusy({ t: mode === 'label' ? 'Читаю этикетку' : 'Считаю калории', src: photo.dataUrl });
       const r = await analyze(settings, { mode, photos: [photo] }), small = await thumb(photo.dataUrl);
-      if (run.current === id) onDraft({ entry: newEntry(date, r.title, r.items, src, small), full: photo.dataUrl, comment: r.comment });
+      if (run.current === id) onDraft({ entry: newEntry(date, r.spots && r.many ? '' : r.title, r.spots && r.many ? [] : r.items, src, small), full: photo.dataUrl, comment: r.comment, spots: r.spots });
     } catch (e) { if (run.current === id) setFailed({ msg: errText(e), photo: mode === 'meal' && ai ? photo : undefined }); }
     finally { if (run.current === id) setBusy(null); }
   };
@@ -77,7 +79,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
     const id = ++run.current; setFailed(null);
     try { await offline(p, id); } catch (e) { setFailed({ msg: errText(e) }); } finally { if (run.current === id) setBusy(null); }
   };
-  const sip = (d: string, ml: number) => addWater(d, ml).then(() => toast(`Вода: +${fmt(ml)} мл`, () => { addWater(d, -ml); }), (e) => toast(errText(e)));
+  const sip = (d: string, ml: number) => addWater(d, ml).then(() => { drank(d, ml); toast(`Вода: +${fmt(ml)} мл`, () => { addWater(d, -ml); }); }, (e) => toast(errText(e)));
   /** Сказанное разбираем на телефоне. Чего не поняли, отдаём ИИ, если он подключён. */
   const describe = async (text: string) => {
     const id = ++run.current, goods = await loadGoods().catch(() => null);
@@ -104,7 +106,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
   };
   const again = once(async (e: Entry) => {
     const n = newEntry(date, e.title, e.items, e.source, e.photo);
-    try { await saveEntry(n); toast('Записано в дневник', () => { deleteEntry(n.id).catch((x) => toast(errText(x))); }); onDone(); } catch (x) { toast(errText(x)); }
+    try { await saveEntry(n); chime('saved'); toast('Записано в дневник', () => { deleteEntry(n.id).catch((x) => toast(errText(x))); }); onDone(); } catch (x) { toast(errText(x)); }
   });
   const input = (ref: typeof cam, id: string, mode: 'meal' | 'label', capture: boolean) => (
     <input ref={ref} id={id} type="file" accept="image/*" {...(capture ? { capture: 'environment' as const } : {})} hidden onChange={(x) => { onPhoto(x.currentTarget.files?.[0], mode); x.currentTarget.value = ''; }} />);
@@ -130,7 +132,6 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks, onTable }:
         <button type="button" class="way main" onClick={() => cam.current!.click()}><Icon n="camera" /><b>Сфотографировать</b></button>
         {way('image', 'Галерея', () => gal.current!.click())}{way('barcode', 'Штрихкод', () => setView('scan'))}{way('search', 'Найти', () => setView('search'))}
         {way('mic', 'Голос', () => setView('say'))}{way('cup', 'Напиток', onDrinks)}{llm ? way('label', 'Этикетка', () => lab.current!.click()) : way('plus', 'Свой продукт', () => setView('search'))}
-        <button type="button" class="way long" onClick={onTable}><Icon n="table" /><b>Общий стол</b></button>
       </section>
       {quick.length > 0 && <section ref={recent}><h2>Ещё раз</h2><div class="list">{quick.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => again(e)}><Pic name={e.title} src={e.photo} /><span class="grow"><b>{e.title}</b>{e.fav && <small>Избранное</small>}</span><strong>{fmt(e.items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0))}</strong></button><IconBtn n="close" label={`Убрать из списка: ${e.title}`} onClick={() => hide(e.title)} /></div>)}</div></section>}
       {input(cam, 'cam', 'meal', true)}{input(gal, 'gal', 'meal', false)}{input(lab, 'lab', 'label', true)}

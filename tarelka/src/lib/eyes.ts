@@ -3,17 +3,17 @@ import { phone } from './native';
 
 interface Plugin {
   warm(): Promise<void>;
-  look(o: { px: string }): Promise<{ vec: string }>;
+  look(o: { px: string; cells?: boolean }): Promise<{ vec: string; cells?: string }>;
+  spot(o: { px: string }): Promise<{ box: string }>;
   find(o: { px: string; w: number; h: number }): Promise<{ map: string }>;
   read(o: { px: string; w: number }): Promise<{ id: number[]; p: number[] }>;
 }
-/** Родной движок телефона. Если он не завёлся, считаем на странице, как раньше. */
+/** Родной движок телефона. На странице считаем только в браузере: в приложение эти движки не кладём. */
 export const Eyes = registerPlugin<Plugin>('Eyes');
-let good = phone;
-export const native = () => good;
+export const native = () => phone;
 export async function onPhone<T>(job: () => Promise<T>): Promise<T | null> {
-  if (!good) return null;
-  try { return await job(); } catch (e) { console.warn('родной движок:', e); good = false; return null; }
+  if (!phone) return null;
+  try { return await job(); } catch (e) { console.warn('родной движок:', e); throw new Error('Распознавание на телефоне не запустилось. Проверьте, есть ли 200 МБ свободного места, и откройте приложение заново'); }
 }
 /** RGB без прозрачности в base64. */
 export function rgb(cv: HTMLCanvasElement): string {
