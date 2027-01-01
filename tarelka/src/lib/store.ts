@@ -6,14 +6,16 @@ export interface Settings {
   provider: Provider; keys: Partial<Record<Provider, string>>; models: Partial<Record<Provider, string>>; openaiUrl: string;
   cup: number; fest: 'auto' | 'on' | 'off'; remind: Remind; pantry: string[]; health: boolean;
 }
-export interface Remind { meals: boolean; water: boolean; move: boolean; breakfast: string; lunch: string; dinner: string; moveAt: string; from: string; to: string }
+export interface Remind { meals: boolean; water: boolean; move: boolean; breakfast: string; lunch: string; dinner: string; moveAt: string;
+  /** Режим: подъём, отбой, подъём в выходные (пусто — как в будни); вода по списку; предупреждать о еде ночью. */
+  wake: string; bed: string; wakeOff: string; waterAt: string[]; night: boolean }
 export interface State { entries: Entry[]; days: Record<string, Day>; settings: Settings; products: Record<string, Food> }
 
 export const DEFAULTS: Settings = {
   goal: { kcal: 2000, p: 100, f: 67, c: 249 }, water: 2000,
   provider: 'offline', keys: {}, models: {}, openaiUrl: 'https://api.openai.com/v1',
   cup: 250, fest: 'auto', pantry: [], health: false,
-  remind: { meals: false, water: false, move: false, breakfast: '08:30', lunch: '13:00', dinner: '19:00', moveAt: '18:00', from: '09:00', to: '21:00' },
+  remind: { meals: false, water: false, move: false, breakfast: '08:30', lunch: '13:00', dinner: '19:00', moveAt: '18:00', wake: '07:30', bed: '23:00', wakeOff: '', waterAt: ['08:00', '10:15', '12:35', '14:50', '17:05', '19:15', '21:30'], night: true },
 };
 export let state: State = { entries: [], days: {}, settings: DEFAULTS, products: {} };
 
@@ -23,6 +25,13 @@ const emit = () => listeners.forEach((l) => l());
 
 const req = <T>(r: IDBRequest<T>) => new Promise<T>((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 let db: IDBDatabase;
+/** В 2.0 вода напоминала «с» и «до». Если человек их менял, делаем из них список. */
+function fromOld(r: any): Partial<Remind> {
+  if (!r || r.waterAt || !r.from || !r.to || (r.from === '09:00' && r.to === '21:00')) return {};
+  const [a, b] = [r.from, r.to].map((t: string) => +t.slice(0, 2) * 60 + +t.slice(3)), list: string[] = [];
+  for (let m = a; m <= b && list.length < 9; m += 120) list.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  return list.length ? { waterAt: list } : {};
+}
 
 /** Несколько человек на одном телефоне: у каждого своя база. Первый, с пустым id, живёт в исходной. */
 export interface People { who: string; list: { id: string; name: string }[] }
@@ -66,9 +75,24 @@ export async function openStore() {
     req<Entry[]>(tx.objectStore('entries').getAll()), req<Day[]>(tx.objectStore('days').getAll()),
     req<Settings | undefined>(tx.objectStore('kv').get('settings')), req<Record<string, Food> | undefined>(tx.objectStore('kv').get('products')),
   ]);
-  state = { entries, days: Object.fromEntries(days.map((d) => [d.date, d])), settings: { ...DEFAULTS, ...settings, remind: { ...DEFAULTS.remind, ...settings?.remind } }, products: products ?? {} };
+  state = { entries, days: Object.fromEntries(days.map((d) => [d.date, d])), settings: { ...DEFAULTS, ...settings, remind: { ...DEFAULTS.remind, ...settings?.remind, ...fromOld(settings?.remind) } }, products: products ?? {} };
   navigator.storage?.persist?.().catch(() => {});
   emit();
+}
+
+/** Сброс: стирает один день или весь дневник. Норма, ИИ и режим остаются. Возвращает отмену. */
+export async function wipe(date?: string): Promise<() => Promise<void>> {
+  const hit = (x: { date: string }) => !date || x.date === date, entries = state.entries.filter(hit), days = Object.values(state.days).filter(hit);
+  const run = async (fn: (e: IDBObjectStore, d: IDBObjectStore) => void) => {
+    const tx = db.transaction(['entries', 'days'], 'readwrite'); fn(tx.objectStore('entries'), tx.objectStore('days'));
+    await new Promise<void>((ok, no) => { tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => no(tx.error); });
+  };
+  await run((e, d) => { entries.forEach((x) => e.delete(x.id)); days.forEach((x) => d.delete(x.date)); });
+  state = { ...state, entries: state.entries.filter((x) => !hit(x)), days: Object.fromEntries(Object.entries(state.days).filter(([, x]) => !hit(x))) }; emit();
+  return async () => {
+    await run((e, d) => { entries.forEach((x) => e.put(x)); days.forEach((x) => d.put(x)); });
+    state = { ...state, entries: [...state.entries, ...entries], days: { ...state.days, ...Object.fromEntries(days.map((x) => [x.date, x])) } }; emit();
+  };
 }
 
 /** Сначала диск, потом экран: на экране не бывает того, что не сохранилось. */

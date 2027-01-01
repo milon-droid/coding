@@ -3,13 +3,13 @@ import { analyze, eatenShare, hasLlm } from '../lib/ai';
 import { readPhoto, thumb, toPhoto } from '../lib/files';
 import type { Good } from '../lib/goods';
 import type { Guess } from '../lib/offline';
-import { itemMacro, itemsMacro, kcalRange, density, isDrink, mealByHour, scale, unit, suspicious, usualGrams, type Entry, type Food, type Item, type Meal } from '../lib/nutrition';
+import { dayKey, itemMacro, itemsMacro, kcalRange, density, isDrink, mealByHour, scale, unit, suspicious, usualGrams, type Entry, type Food, type Item, type Meal } from '../lib/nutrition';
 import { pieceOf } from '../lib/say';
 import { deleteEntry, saveEntry, state } from '../lib/store';
 import { Find } from './Find';
 import { FoodSearch } from './FoodSearch';
 import { Phone, phone } from '../lib/native';
-import { errText, fmt, Head, Icon, IconBtn, Num, toast, useBack } from './kit';
+import { errText, fmt, Head, Icon, IconBtn, Night, Num, toast, useBack } from './kit';
 import { When } from './When';
 
 export interface Draft { entry: Entry; saved?: boolean; guesses?: Guess[]; goods?: Food[]; text?: string; vec?: string; learn?: boolean; comment?: string; full?: string }
@@ -77,6 +77,7 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: () => 
         {draft.saved && <IconBtn n="trash" label="Удалить запись" onClick={remove} />}
       </Head>
       {e.photo && <img class="shot" src={draft.full ?? e.photo} alt="Фото блюда" />}
+      {!draft.saved && e.date === dayKey() && meals[0] === draft.entry.meal && !e.items.every(isDrink) && <Night />}
       <section class="total"><input id="title" class="title" aria-label="Название" maxLength={80} value={e.title} onInput={(x) => patch({ title: x.currentTarget.value })} />
         <p class="big">{fmt(m.kcal)}<small> ккал</small></p>
         {wide && <p class="sub">может быть от {fmt(lo)} до {fmt(hi)}</p>}

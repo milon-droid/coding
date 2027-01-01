@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { isNight } from '../lib/remind';
 import { state, subscribe } from '../lib/store';
 
 export function useStore() {
@@ -57,6 +58,8 @@ export function Toast() {
   }, []);
   return <div class="toast-wrap" role="status">{t && <div class="toast">{t.t}{t.undo && <button type="button" onClick={() => { t.undo!(); set(null); }}>Вернуть</button>}</div>}</div>;
 }
+/** Ночью мягко отговариваем от еды. Записать всё равно можно. */
+export const Night = () => { const r = useStore().settings.remind; return isNight(r) ? <p class="note night" role="note"><b>Уже ночь.</b> Сейчас лучше не есть: выпейте воды, а еду оставьте до утра.</p> : null; };
 /** Кнопка «Назад» телефона внутри экрана: сначала закрывает вложенное. */
 export function useBack(on: boolean, back: () => void) {
   const cb = useRef(back); cb.current = back;

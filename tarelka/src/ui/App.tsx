@@ -11,7 +11,7 @@ import { Progress } from './Progress';
 import { Settings, type Part } from './Settings';
 import { Drinks } from './Drinks';
 import { Cook, Recipe, type Dish } from './Cook';
-import { Player, Sport } from './Sport';
+import { Player, Sport, Workout } from './Sport';
 import { Vitamins } from './Vitamins';
 import { Help } from './Help';
 import { isFest, Snow } from './fest';
@@ -20,7 +20,7 @@ import { connect } from '../lib/native';
 import { state } from '../lib/store';
 
 type Tab = 'today' | 'cook' | 'sport' | 'progress';
-export type Screen = { s: 'add'; start?: Start } | { s: 'review'; draft: Draft } | { s: 'drinks' | 'vitamins' | 'help' } | { s: 'settings'; part?: Part } | { s: 'play'; plan: Plan } | { s: 'recipe'; dish: Dish };
+export type Screen = { s: 'add'; start?: Start } | { s: 'review'; draft: Draft } | { s: 'drinks' | 'vitamins' | 'help' } | { s: 'settings'; part?: Part } | { s: 'workout'; id: string } | { s: 'play'; plan: Plan } | { s: 'recipe'; dish: Dish };
 
 export function App() {
   const [tab, setTab] = useState<Tab>('today');
@@ -69,10 +69,11 @@ export function App() {
       {top?.s === 'help' && <Help onBack={back} onSettings={() => push({ s: 'settings' })} />}
       {top?.s === 'settings' && <Settings start={top.part} onBack={back} />}
       {top?.s === 'recipe' && <Recipe d={top.dish} onBack={back} onEat={(draft) => push({ s: 'review', draft })} />}
-      {top?.s === 'play' && <Player plan={top.plan} kg={settings.profile?.weight ?? 65} onEnd={back} />}
+      {top?.s === 'play' && <Player plan={top.plan} kg={settings.profile?.weight ?? 65} onEnd={() => setStack([])} />}
+      {top?.s === 'workout' && <Workout id={top.id} onBack={back} onPlay={(plan) => push({ s: 'play', plan })} />}
       {!top && tab === 'today' && <Today date={date} setDate={setDate} onEdit={edit} onDraft={(draft) => push({ s: 'review', draft })} onAdd={add} open={(s) => (s === 'sport' ? setTab('sport') : push({ s }))} />}
       <div hidden={!!top || tab !== 'cook'}>{tab === 'cook' && <Cook active={!top} onOpen={(dish) => push({ s: 'recipe', dish })} onAi={() => push({ s: 'settings', part: 'ai' })} />}</div>
-      {!top && tab === 'sport' && <Sport onPlay={(plan) => push({ s: 'play', plan })} />}
+      {!top && tab === 'sport' && <Sport onOpen={(id) => push({ s: 'workout', id })} />}
       {!top && tab === 'progress' && <Progress />}
       {!top && (
         <nav>

@@ -4,10 +4,10 @@ import { hasLlm, PROVIDERS } from '../lib/ai';
 import { shareFile } from '../lib/files';
 import { allowNotes, Phone, phone } from '../lib/native';
 import { dailyGoal, dayKey, waterGoal, type Aim, type Profile as P, type Sex } from '../lib/nutrition';
-import { isTime } from '../lib/remind';
-import { addPerson, backup, people, removePerson, restore, saveSettings, state, switchTo, toCsv, type Provider, type Remind, type Settings as S } from '../lib/store';
+import { asleep, isTime, sorted, timetable } from '../lib/remind';
+import { addPerson, backup, people, removePerson, restore, saveSettings, state, switchTo, toCsv, wipe, type Provider, type Remind, type Settings as S } from '../lib/store';
 import { isFest } from './fest';
-import { errText, fmt, Head, Icon, Num, toast, Toggle, useStore } from './kit';
+import { errText, fmt, Head, Icon, IconBtn, Num, toast, Toggle, useStore } from './kit';
 
 const START: P = { sex: 'f', age: 30, height: 168, weight: 65, activity: 1.375, aim: 'keep' };
 export type Part = 'norm' | 'remind' | 'ai' | 'phone' | 'people' | 'data';
@@ -21,11 +21,11 @@ export function Settings({ start, onBack }: { start?: Part; onBack: () => void }
     <main class="settings"><Head title="Настройки" onBack={onBack} />
       <section class="fold fest"><Toggle on={fest} label="Новогодний вид" hint={fest ? 'Снег, гирлянда и колпак' : 'Обычный вид'} onChange={(v) => put({ fest: isFest({ fest: 'auto' }) === v ? 'auto' : v ? 'on' : 'off' })} /></section>
       {part('norm', 'user', 'Моя норма', `${fmt(s.goal.kcal)} ккал в день`, () => <Norm s={s} put={put} />)}
-      {part('remind', 'bell', 'Напоминания', on || 'Выключены', () => <Reminders r={r} put={put} />)}
+      {part('remind', 'bell', 'Режим и напоминания', `Сон с ${r.bed} до ${r.wake}${on ? `. Напомню: ${on}` : ''}`, () => <Reminders r={r} put={put} />)}
       {part('ai', 'spark', s.provider === 'gemini' || !hasLlm(s) ? 'Бесплатный ИИ' : 'ИИ', hasLlm(s) ? `Подключён ${PROVIDERS[s.provider as keyof typeof PROVIDERS].name}` : 'Точнее узнаёт еду и придумывает рецепты', () => <Ai s={s} put={put} />)}
       {part('phone', 'widget', 'Виджет и шаги', s.health ? 'Шаги подключены' : 'Экран телефона и Health Connect', () => <OnPhone s={s} put={put} />)}
       {part('people', 'heart', 'Ещё один человек', people.list.length ? `Сейчас: ${people.list.find((p) => p.id === people.who)?.name ?? 'я'}` : 'Отдельный дневник на этом телефоне', () => <Persons />)}
-      {part('data', 'save', 'Мои данные', 'Копия и восстановление', () => <Data />)}
+      {part('data', 'save', 'Мои данные', 'Копия, восстановление, сброс', () => <Data />)}
       <p class="sub pad">Тарелочник {__VERSION__}. Дневник хранится только на этом телефоне.</p>
     </main>
   );
@@ -48,11 +48,21 @@ function Norm({ s, put }: { s: S; put: Put }) {
 }
 
 function Reminders({ r, put }: { r: Remind; put: Put }) {
-  const set = (x: Partial<Remind>) => put({ remind: { ...state.settings.remind, ...x } });
+  const set = (x: Partial<Remind>, ok?: string) => put({ remind: { ...state.settings.remind, ...x } }, ok);
   const flip = async (k: 'meals' | 'water' | 'move', v: boolean) => { if (v && !(await allowNotes().catch(() => false))) return toast('Разрешите уведомления для Тарелочника в настройках телефона'); await set({ [k]: v }); };
-  const time = (k: 'breakfast' | 'lunch' | 'dinner' | 'moveAt' | 'from' | 'to', l: string) => <label class="field" for={'t-' + k}><span>{l}</span><input id={'t-' + k} type="time" value={r[k]} onChange={(e) => { if (isTime(e.currentTarget.value)) set({ [k]: e.currentTarget.value }); }} /></label>;
-  return <><Toggle on={r.meals} label="Записать еду" onChange={(v) => flip('meals', v)} />{r.meals && <div class="grid three">{time('breakfast', 'Завтрак')}{time('lunch', 'Обед')}{time('dinner', 'Ужин')}</div>}
-    <Toggle on={r.water} label="Выпить воды" hint="Раз в два часа, если отстаёте" onChange={(v) => flip('water', v)} />{r.water && <div class="grid">{time('from', 'С')}{time('to', 'До')}</div>}
+  const field = (id: string, l: string, v: string, on: (v: string) => void) => <label class="field" for={id}><span>{l}</span><input id={id} type="time" value={v} onChange={(e) => { const t = e.currentTarget.value; if (isTime(t)) on(t); else e.currentTarget.value = v; }} /></label>;
+  const time = (k: 'breakfast' | 'lunch' | 'dinner' | 'moveAt', l: string) => field('t-' + k, l, r[k], (v) => set({ [k]: v }));
+  // Сменили режим — вода и еда переезжают вслед за ним.
+  const day = (x: { wake?: string; bed?: string }) => { const wake = x.wake ?? r.wake, bed = x.bed ?? r.bed; if (wake === bed) return toast('Подъём и отбой совпадают'); return set({ ...x, ...timetable(wake, bed) }, 'Расписание подстроено'); };
+  const water = (list: string[]) => set({ waterAt: sorted(list, r.wake) });
+  const more = () => { const l = r.waterAt, m = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3), last = l.length ? m(l[l.length - 1]) : m(r.wake); for (let i = 60; i < 1440; i += 60) { const x = (last + i) % 1440, t = `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; if (!l.includes(t) && !asleep(t, r)) return water([...l, t]); } };
+  return <><h3>Мой день</h3><div class="grid three">{field('t-wake', 'Встаю', r.wake, (wake) => day({ wake }))}{field('t-bed', 'Ложусь', r.bed, (bed) => day({ bed }))}{field('t-off', 'В выходные', r.wakeOff || r.wake, (wakeOff) => set({ wakeOff }))}</div>
+    <p class="sub">Пока вы спите, напоминаний не будет.</p>
+    <Toggle on={r.night} label="Предупреждать о еде ночью" onChange={(night) => set({ night })} />
+    <Toggle on={r.meals} label="Записать еду" onChange={(v) => flip('meals', v)} />{r.meals && <div class="grid three">{time('breakfast', 'Завтрак')}{time('lunch', 'Обед')}{time('dinner', 'Ужин')}</div>}
+    <Toggle on={r.water} label="Выпить воды" hint={r.waterAt.length ? r.waterAt.join(', ') : 'Добавьте время'} onChange={(v) => flip('water', v)} />
+    {r.water && <div class="times">{r.waterAt.map((t, i) => <span key={t}><input type="time" aria-label={`Вода ${i + 1}`} value={t} onChange={(e) => { const v = e.currentTarget.value; if (isTime(v)) water(r.waterAt.map((x) => (x === t ? v : x))); else e.currentTarget.value = t; }} /><IconBtn n="close" label={`Убрать ${t}`} onClick={() => water(r.waterAt.filter((x) => x !== t))} /></span>)}
+      {r.waterAt.length < 15 && <button type="button" class="btn ghost" onClick={more}><Icon n="plus" />Время</button>}</div>}
     <Toggle on={r.move} label="Размяться" onChange={(v) => flip('move', v)} />{r.move && <div class="grid">{time('moveAt', 'Когда')}</div>}
     <p class="sub">Что уже сделано, о том не напомним. Если неделю не открывать приложение, напоминания замолчат.</p></>;
 }
@@ -103,10 +113,13 @@ function Persons() {
 }
 
 function Data() {
-  const file = useRef<HTMLInputElement>(null);
+  const file = useRef<HTMLInputElement>(null), [sure, setSure] = useState<'day' | 'all' | ''>('');
+  const clear = async (k: 'day' | 'all') => { if (sure !== k) return setSure(k); setSure(''); try { const undo = await wipe(k === 'day' ? dayKey() : undefined); toast(k === 'day' ? 'Сегодня чисто' : 'Дневник пуст', () => { undo().catch((e) => toast(errText(e))); }); } catch (e) { toast(errText(e)); } };
   const share = (kind: 'json' | 'csv') => shareFile(`tarelochnik-${dayKey()}.${kind}`, kind === 'json' ? backup(state) : toCsv(state.entries), kind === 'json' ? 'application/json' : 'text/csv').catch((e) => toast(errText(e)));
   return <><p class="sub">Удалите приложение, и дневник пропадёт. Иногда сохраняйте копию. Ключи в неё не входят.</p>
     <div class="row"><button type="button" class="btn ghost" onClick={() => share('json')}>Сохранить копию</button><button type="button" class="btn ghost" onClick={() => file.current!.click()}>Восстановить</button><button type="button" class="btn ghost" onClick={() => share('csv')}>Таблица для Excel</button></div>
     <input ref={file} id="restore" type="file" accept=".json,application/json" hidden onChange={async (e) => { const f = e.currentTarget.files?.[0]; e.currentTarget.value = ''; if (!f) return; try { toast(`Восстановлено записей: ${await restore(await f.text())}`); } catch { toast('Это не похоже на копию Тарелочника'); } }} />
+    <h3>Начать заново</h3><p class="sub">Сотрёт еду, воду, вес и тренировки. Норма, режим и ИИ останутся.</p>
+    <div class="row"><button type="button" class="btn ghost danger" onClick={() => clear('day')}>{sure === 'day' ? 'Точно стереть сегодня?' : 'Стереть сегодня'}</button><button type="button" class="btn ghost danger" onClick={() => clear('all')}>{sure === 'all' ? 'Точно стереть всё?' : 'Стереть весь дневник'}</button></div>
     <details><summary>О данных и лицензиях</summary><p class="sub">Товары и штрихкоды: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, лицензия ODbL. Витамины: USDA SR28, общественное достояние; нормы: МР 2.3.1.0253-21, натрий по ВОЗ. Офлайн-модель: SigLIP 2 от Google (Apache 2.0), дообучена на фото <a href="https://issai.nu.edu.kz" target="_blank" rel="noreferrer">Central Asian Food</a> института ISSAI, Назарбаев Университет (CC BY 4.0, CC BY-NC 4.0), и Food-101. Только для личного, некоммерческого использования. Чтение упаковок: PP-OCRv5 (Apache 2.0) и ONNX Runtime (MIT). LiteRT, Claude SDK, ZXing, Health Connect — Apache 2.0, ARCore — условия Google ARCore, Capacitor, Preact и zxing-wasm — MIT, шрифт Golos Text — OFL. Рецепты и упражнения написаны для этого приложения.</p></details></>;
 }
