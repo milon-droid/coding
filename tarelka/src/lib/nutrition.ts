@@ -17,7 +17,7 @@ export interface Entry {
   /** Отпечаток фото, если человек поправил блюдо: по нему приложение узнаёт похожее в следующий раз. */
   vec?: string;
 }
-export interface Move { title: string; min: number; kcal: number; time: number; set?: string; hr?: number; /** Номер в Health Connect. */ hc?: string }
+export interface Move { title: string; min: number; kcal: number; time: number; set?: string; hr?: number; /** Номер в Health Connect. */ hc?: string; app?: string }
 export interface Day { date: string; water: number; weight?: number; moves?: Move[]; /** Тренировки с часов, которые человек убрал. */ gone?: string[] }
 export type Sex = 'f' | 'm';
 export type Aim = 'lose' | 'keep' | 'gain';

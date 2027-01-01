@@ -368,7 +368,7 @@ class TarelochnikPlugin : Plugin() {
                 val fits = JSArray()
                 for (s in own) {
                     val a = s.startTime.minusSeconds(60); val b = s.endTime.plusSeconds(60); val from = s.metadata.dataOrigin
-                    fits.put(JSObject().put("id", s.metadata.id).put("name", fitName(s.exerciseType)).put("from", s.startTime.toEpochMilli()).put("to", s.endTime.toEpochMilli())
+                    fits.put(JSObject().put("id", s.metadata.id).put("name", fitName(s.exerciseType)).put("app", appName(from.packageName)).put("from", s.startTime.toEpochMilli()).put("to", s.endTime.toEpochMilli())
                         .put("total", total.filter { it.metadata.dataOrigin == from && it.startTime >= a && it.endTime <= b }.sumOf { it.energy.inKilocalories })
                         .put("active", active.filter { it.metadata.dataOrigin == from && it.startTime >= a && it.endTime <= b }.sumOf { it.energy.inKilocalories }))
                 }
@@ -377,6 +377,50 @@ class TarelochnikPlugin : Plugin() {
                 call.reject("Не получилось прочитать тренировки")
             }
         }
+    }
+
+    /** Приложения, которые умеют писать в Health Connect, и те, что у владельцев часов есть, но данные не отдают. */
+    private val watches = listOf("com.sec.android.app.shealth", "com.xiaomi.wearable", "com.mi.health", "com.huami.watch.hmwatchmanager", "com.xiaomi.hm.health", "com.vivo.health", "com.huawei.health", "com.heytap.health", "com.heytap.health.international", "com.garmin.android.apps.connectmobile", "com.google.android.apps.fitness", "com.fitbit.FitbitMobile", "com.strava")
+    private val writes = listOf("android.permission.health.WRITE_EXERCISE", "android.permission.health.WRITE_STEPS")
+    private fun appName(pkg: String) = runCatching { context.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrDefault("Health Connect")
+
+    @PluginMethod
+    fun healthApps(call: PluginCall) {
+        scope.launch {
+            try {
+                val pm = context.packageManager
+                val found = listOf(Intent("android.intent.action.VIEW_PERMISSION_USAGE").addCategory("android.intent.category.HEALTH_PERMISSIONS"), Intent("androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE")).flatMap { i -> pm.queryIntentActivities(i, 0).map { it.activityInfo.packageName } }
+                // До Android 14 чужое разрешение не видно, поэтому смотрим, кто на самом деле присылал данные.
+                val sent = if (Build.VERSION.SDK_INT >= 34) emptySet() else runCatching {
+                    val c = HealthConnectClient.getOrCreate(context); val may = c.permissionController.getGrantedPermissions(); val now = Instant.now(); val week = TimeRangeFilter.between(now.minusSeconds(7 * 86400L), now)
+                    (if (HealthPermission.getReadPermission(StepsRecord::class) in may) c.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), week)).dataOrigins.map { it.packageName } else emptyList()) +
+                        (if (HealthPermission.getReadPermission(ExerciseSessionRecord::class) in may) records<ExerciseSessionRecord>(c, week).map { it.metadata.dataOrigin.packageName } else emptyList())
+                }.getOrDefault(emptyList()).toSet()
+                val apps = JSArray()
+                for (pkg in (watches + found).distinct()) {
+                    if (pkg == context.packageName || pm.getLaunchIntentForPackage(pkg) == null) continue
+                    val asks = runCatching { pm.getPackageInfo(pkg, android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions?.toList() }.getOrNull() ?: emptyList()
+                    val gives = writes.any { it in asks }; if (!gives && pkg !in watches) continue
+                    val on = if (Build.VERSION.SDK_INT >= 34) writes.any { pm.checkPermission(it, pkg) == android.content.pm.PackageManager.PERMISSION_GRANTED } else pkg in sent
+                    apps.put(JSObject().put("pkg", pkg).put("name", appName(pkg)).put("gives", gives).put("on", on))
+                }
+                call.resolve(JSObject().put("apps", apps))
+            } catch (e: Exception) { call.reject("Не получилось найти приложения") }
+        }
+    }
+
+    /** Открывает чужое приложение; подсказка остаётся поверх него. */
+    @PluginMethod
+    fun healthOpen(call: PluginCall) {
+        val go = context.packageManager.getLaunchIntentForPackage(call.getString("pkg") ?: "") ?: return call.reject("Приложение не открылось")
+        try { activity.startActivity(go); call.getString("hint")?.let { android.widget.Toast.makeText(context.applicationContext, it, android.widget.Toast.LENGTH_LONG).show() }; call.resolve() } catch (e: Exception) { call.reject("Приложение не открылось") }
+    }
+
+    @PluginMethod
+    fun healthStore(call: PluginCall) {
+        val id = "com.google.android.apps.healthdata"
+        for (url in listOf("market://details?id=$id", "https://play.google.com/store/apps/details?id=$id")) try { activity.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))); call.resolve(); return } catch (_: ActivityNotFoundException) {}
+        call.reject("Google Play не открылся")
     }
 
     private fun fitName(type: Int) = when (type) {

@@ -1,3 +1,4 @@
+import { Link } from './Link';
 import { pull } from '../lib/health';
 import { useEffect, useRef, useState, type Dispatch } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
@@ -29,7 +30,7 @@ export function Settings({ start, onBack }: { start?: Part; onBack: () => void }
       {part('norm', 'user', 'Моя норма', `${fmt(s.goal.kcal)} ккал в день`, () => <Norm s={s} put={put} />)}
       {part('remind', 'bell', 'Режим и напоминания', `Сон с ${r.bed} до ${r.wake}${on ? `. Напомню: ${on}` : ''}`, () => <Reminders r={r} put={put} />)}
       {part('ai', 'spark', s.provider === 'gemini' || !hasLlm(s) ? 'Бесплатный ИИ' : 'ИИ', hasLlm(s) ? `Подключён ${PROVIDERS[s.provider as keyof typeof PROVIDERS].name}` : 'Точнее узнаёт еду и придумывает рецепты', () => <Ai s={s} put={put} />)}
-      {part('phone', 'widget', 'Виджеты и шаги', s.health ? 'Samsung Health подключён' : 'Экран телефона и Health Connect', () => <OnPhone s={s} put={put} />)}
+      {part('phone', 'widget', 'Виджеты и часы', s.health ? 'Часы подключены' : 'Экран телефона, Samsung Health, Xiaomi', () => <OnPhone s={s} put={put} />)}
       {part('people', 'heart', 'Ещё один человек', people.list.length ? `Сейчас: ${people.list.find((p) => p.id === people.who)?.name ?? 'я'}` : 'Отдельный дневник на этом телефоне', () => <Persons />)}
       {part('data', 'save', 'Мои данные', 'Копия, восстановление, сброс', () => <Data />)}
       <p class="sub pad">Тарелочник {__VERSION__}. Дневник хранится только на этом телефоне.</p>
@@ -101,15 +102,13 @@ function Ai({ s, put }: { s: S; put: Put }) {
 
 const WIDS: [string, string, number, number][] = [['day', 'Мой день', 720, 376], ['cub', 'Барсик', 480, 510], ['plate', 'Тарелка', 720, 346], ['water', 'Вода', 495, 252], ['quick', 'Быстрые кнопки', 720, 184]];
 function OnPhone({ s, put }: { s: S; put: Put }) {
-  const [hc, setHc] = useState<'ok' | 'update' | 'none'>('none');
-  const [all, setAll] = useState(true), look = () => { if (phone) Phone.healthState().then((x) => { setHc(x.state); setAll(x.all !== false); }, () => {}); };
-  useEffect(look, []);
-  if (!phone) return <p class="sub">Виджеты и шаги работают в приложении для Android.</p>;
-  const steps = async (v: boolean) => { try { if (v && !(await Phone.healthAsk()).granted) return toast('Доступ не дан'); await put({ health: v }, v ? 'Подключено' : ''); if (v) await pull(true); } catch (e) { toast(errText(e)); } };
+  const [all, setAll] = useState(true), look = () => { if (phone) Phone.healthState().then((x) => { setAll(x.all !== false); }, () => {}); };
+  useEffect(look, [s.health]);
+  if (!phone) return <p class="sub">Виджеты и часы работают в приложении для Android.</p>;
   const pin = (which: string) => Phone.pin({ which }).then((x) => { if (!x.ok) toast('Зажмите пустое место на экране, выберите «Виджеты» и Тарелочник'); }, (e) => toast(errText(e)));
   return <><p class="sub">Нажмите на виджет, и он встанет на экран телефона. Размер можно менять.</p>
     <div class="wids">{WIDS.map(([id, name, w, h]) => <button type="button" key={id} class={`w-${id}`} aria-label={`Добавить виджет: ${name}`} onClick={() => pin(id)}><img src={`widgets/${id}.webp`} width={w} height={h} alt="" loading="lazy" /><b>{name}</b></button>)}</div>
-    {hc === 'ok' ? <><Toggle on={s.health} label="Часы и Samsung Health" hint="Шаги, тренировки и пульс через Health Connect" onChange={steps} />{s.health && !all && <button type="button" class="link" onClick={() => steps(true).then(() => look())}>Разрешить тренировки и пульс</button>}<p class="sub pad">В Samsung Health: Настройки, Health Connect, разрешите передавать тренировки.</p></> : <p class="sub pad">{hc === 'update' ? 'Чтобы видеть шаги, обновите Health Connect в Google Play.' : 'Шаги появятся, если установить Health Connect из Google Play.'}</p>}
+    <h3>Часы и приложения</h3><Link always />{s.health && <>{!all && <button type="button" class="link" onClick={() => Phone.healthAsk().then(() => { look(); return pull(true); }).catch((e) => toast(errText(e)))}>Разрешить тренировки и пульс</button>}<button type="button" class="link" onClick={() => put({ health: false }, 'Отключено')}>Отключить</button></>}
     <p class="sub pad">Объём порции камерой (бета) спрятан в записи: нажмите на продукт и выберите «Измерить камерой».</p></>;
 }
 

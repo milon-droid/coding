@@ -112,6 +112,26 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+            <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+        </intent>
+        <intent>
+            <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+        </intent>
+        <package android:name="com.sec.android.app.shealth" />
+        <package android:name="com.xiaomi.wearable" />
+        <package android:name="com.mi.health" />
+        <package android:name="com.huami.watch.hmwatchmanager" />
+        <package android:name="com.xiaomi.hm.health" />
+        <package android:name="com.vivo.health" />
+        <package android:name="com.huawei.health" />
+        <package android:name="com.heytap.health" />
+        <package android:name="com.heytap.health.international" />
+        <package android:name="com.garmin.android.apps.connectmobile" />
+        <package android:name="com.google.android.apps.fitness" />
+        <package android:name="com.fitbit.FitbitMobile" />
+        <package android:name="com.strava" />
         <package android:name="com.google.android.apps.healthdata" />
     </queries>
 

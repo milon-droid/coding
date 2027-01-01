@@ -17,6 +17,7 @@ test('тренировки с часов: калории без покоя, бе
   expect(merge({}, [{ ...fit, total: 0 }], kg)[0].kcal).toBe(210);
   const one = merge({}, [fit], kg); expect(merge({ moves: one }, [fit], kg)).toEqual(one); expect(merge({ moves: one }, [], kg)).toEqual([]);
   expect(merge({ gone: ['a'] }, [fit], kg)).toEqual([]);
+  const twin = { ...fit, id: 'b', total: 0, from: 10 * h + 60_000 }; expect(merge({}, [twin, fit], kg).map((m) => m.hc)).toEqual(['a']); expect(merge({ gone: ['a'] }, [twin, fit], kg)).toEqual([]);
   const mine = { title: 'Зарядка', min: 40, kcal: 90, time: 11 * h, set: 'morning:1' };
   expect(merge({ moves: [mine] }, [fit], kg)).toEqual([mine]);
   expect(merge({ moves: [{ ...mine, set: undefined }] }, [fit], kg)).toHaveLength(2);

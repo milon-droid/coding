@@ -6,8 +6,9 @@ import { addWater, state, subscribe } from './store';
 
 export type Act = 'next' | 'pause' | 'go' | 'left' | 'again' | 'end';
 export interface Health { steps: number; kcal: number }
+export interface Source { pkg: string; name: string; gives: boolean; on: boolean }
 /** Тренировка из Health Connect: total — с покоем, active — без него, ноль — калорий нет. */
-export interface Fit { id: string; name: string; from: number; to: number; total: number; active: number }
+export interface Fit { id: string; name: string; app?: string; from: number; to: number; total: number; active: number }
 interface Plugin {
   addListener(e: 'wake' | 'tick', f: () => void): Promise<{ remove(): Promise<void> }>;
   /** Речь скачивается, готова или отключилась. */
@@ -37,6 +38,10 @@ interface Plugin {
   measure(o: { title: string }): Promise<{ ml?: number }>;
   healthState(): Promise<{ state: 'ok' | 'update' | 'none'; granted: boolean; all?: boolean }>;
   healthAsk(): Promise<{ granted: boolean; fits?: boolean }>;
+  /** gives — умеет отдавать данные, on — уже отдаёт. */
+  healthApps(): Promise<{ apps: Source[] }>;
+  healthOpen(o: { pkg: string; hint: string }): Promise<void>;
+  healthStore(): Promise<void>;
   healthFits(o: { from: number; to: number }): Promise<{ may: boolean; fits: Fit[] }>;
   healthRead(o: { from: number; to: number }): Promise<Health>;
 }
