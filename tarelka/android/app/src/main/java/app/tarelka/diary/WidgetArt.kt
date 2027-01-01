@@ -45,20 +45,25 @@ class Day(s: JSONObject, val now: LocalDateTime = LocalDateTime.now()) {
     private val seed = !has && water == 0 && min == 0
     private val over = has && eaten > goal * 1.1f
     val dry = water + cup < waterGoal * (waterAt.count { it <= at && !asleep(it) } / max(1, waterAt.size).toFloat()) * .9f
-    private val joy = has && !over && !dry && min > 0
+    private val cups = ((water / cup.toFloat()) * 10).roundToInt() / 10f
+    val need = max(1, (waterGoal / cup.toFloat()).roundToInt())
+    /** Норма воды выполнена только целиком: 8 из 8. */
+    val full = cups >= need
+    private val more = max(1, ceil(need - cups).toInt())
+    private val joy = has && !over && full && min > 0
     val look = when { night -> "sleep"; seed -> "l"; joy -> "joy"; else -> ((if (over) "o" else "") + (if (dry) "d" else "") + (if (min > 0) "" else "l")).ifEmpty { "calm" } }
 
-    val need = max(1, (waterGoal / cup.toFloat()).roundToInt())
     val cupsText: String = (water / cup.toFloat()).let { if (abs(it - it.roundToInt()) < .05f) "${it.roundToInt()}" else String.format(Locale.forLanguageTag("ru"), "%.1f", it) }
 
     fun says(long: Boolean): String = when {
         night -> if (long) "Спит. И вам спокойной ночи" else "Спит"
         seed -> if (long) "Проснулся и ждёт завтрак" else "Ждёт завтрак"
         over -> if (long) "Объелся. Давайте прогуляемся" else "Объелся"
-        dry -> if (long) "Хочет пить. Ещё ${max(1, ceil((waterGoal - water) / cup.toFloat()).toInt())} бок." else "Хочет пить"
+        dry -> if (long) "Хочет пить. Ещё ${more} бок." else "Хочет пить"
         min == 0 -> if (long) "Засиделся. Разомнитесь с ним" else "Засиделся"
-        joy -> if (long) "Счастлив! Всё сделано" else "Счастлив!"
-        else -> if (long) "Ждёт, что вы съедите" else "Ждёт вас"
+        !has -> if (long) "Ждёт, что вы съедите" else "Ждёт вас"
+        full -> if (long) "Счастлив! Всё сделано" else "Счастлив!"
+        else -> if (long) "Молодцы! Осталось воды: ${more} бок." else "Осталась вода"
     }
 }
 
@@ -152,7 +157,7 @@ class Art(private val c: Context, private val g: Canvas) {
         for ((x, y, r) in listOf(Triple(.14f, .9f, 2.4f), Triple(.3f, .95f, 1.6f), Triple(.47f, .91f, 3f), Triple(.6f, .95f, 1.8f))) if (h * y > top + 8) { line(0x77FFFFFF, 1f); g.drawCircle(w * x, h * y, r, p) }
         val big = min(h * .42f, w * .25f); val y = h * .5f + big * .16f
         text(d.cupsText, 16f, y, big, WHITE, bold = true); p.typeface = fat; p.textSize = big; val tw = p.measureText(d.cupsText)
-        text("из ${d.need}", 16f + tw + 5f, y, big * .45f, WHITE); text(if (d.water >= d.waterGoal) "Норма есть!" else "бокалов воды", 16f, y + min(18f, h * .2f), min(13f, h * .14f), WHITE, fit = w * .54f - 16f)
+        text("из ${d.need}", 16f + tw + 5f, y, big * .45f, WHITE); text(if (d.full) "Норма есть!" else "бокалов воды", 16f, y + min(18f, h * .2f), min(13f, h * .14f), WHITE, fit = w * .54f - 16f)
         val r = min(27f, h * .27f); val bx = w - r - 12f; val by = if (h > w * .8f) h - r - 12f else h / 2
         dot(bx, by + 1.5f, r, 0x33000000); dot(bx, by, r, WHITE); icon(CUP, bx, by, r * 1.1f, SEA)
         g.restore()

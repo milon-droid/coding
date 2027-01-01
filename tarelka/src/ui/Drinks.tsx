@@ -3,7 +3,7 @@ import { DISHES } from '../data/dishes';
 import { FOODS } from '../data/foods';
 import { dayKey, mealByHour, plural, type Item, type Meal } from '../lib/nutrition';
 import { deleteEntry, saveEntry } from '../lib/store';
-import { errText, fmt, Head, Step, toast, useStore } from './kit';
+import { Bar, errText, fmt, Head, Step, toast, useStore } from './kit';
 import { newEntry } from './Review';
 import { When } from './When';
 
@@ -28,7 +28,7 @@ export function Drinks({ date: start, onBack, onDone }: { date: string; onBack: 
         <div class="chips small">{SIZES.map(([v, l]) => <button type="button" key={v} aria-pressed={cup === v} onClick={() => setCup(v)}>{l} {v}</button>)}</div></section>
       {sweet && <section><h2>Сахар на бокал</h2><Step value={sugar} label="Сахар" unit={plural(sugar, 'ложка', 'ложки', 'ложек')} onMinus={() => setSugar(sugar - 1)} onPlus={() => setSugar(Math.min(8, sugar + 1))} /></section>}
       <When date={date} meals={meals} multi onDate={setDate} onMeals={setMeals} />
-      <div class="bar"><button type="button" class="btn wide" disabled={busy} onClick={save}>Записать{k > 1 ? ` ${k} раза`.replace('раза', plural(k, 'раз', 'раза', 'раз')) : ''} · {fmt(kcal * k)} ккал</button></div>
+      <Bar><button type="button" class="btn wide" disabled={busy} onClick={save}>Записать{k > 1 ? ` ${k} раза`.replace('раза', plural(k, 'раз', 'раза', 'раз')) : ''} · {fmt(kcal * k)} ккал</button></Bar>
     </main>
   );
 }

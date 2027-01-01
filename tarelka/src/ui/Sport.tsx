@@ -7,7 +7,7 @@ import { SCENES } from '../lib/rig';
 import { cheer, hush, tell } from '../lib/coach';
 import { saveDay, saveSettings, state } from '../lib/store';
 import { burst, isFest, Snow } from './fest';
-import { errText, fmt, Head, Icon, IconBtn, Num, once, toast, useBack, useStore, Page } from './kit';
+import { Bar, errText, fmt, Head, Icon, IconBtn, Num, once, toast, useBack, useStore, Page } from './kit';
 import { LookBtn, Pic, Show } from './Show';
 import { Watch } from './Watch';
 
@@ -50,14 +50,14 @@ export function Player({ plan, kg, onEnd }: { plan: Plan; kg: number; onEnd: () 
   act.current = (x) => { if (end) return; if (x === 'next') { setPaused(false); go(at.current.n + 1); } else if (x === 'pause') { hush(); setPaused(true); } else if (x === 'go') setPaused(false); else if (x === 'left') say(`Осталось ${Math.ceil(at.current.left)}`); else if (x === 'again') say(`${cur.m.name}. ${cur.m.hint}`); else if (x === 'end') finish(); };
   useEffect(() => { at.current.last = performance.now(); if (paused || end) return; const id = setInterval(() => step.current(), 100); return () => clearInterval(id); }, [paused, end]);
   useEffect(() => { if (!phone) return; const off = [Phone.addListener('tick', () => step.current()), Phone.addListener('act', (x) => act.current(x.do))]; return () => { off.forEach((p) => p.then((x) => x.remove())); Phone.workEnd().catch(() => {}); }; }, []);
-  useEffect(() => { if (!phone) return; if (end) { Phone.workEnd().catch(() => {}); return; } const next = steps[n + 1]; Phone.work({ title: rest ? `Отдых, дальше ${cur.m.name.toLowerCase()}` : cur.m.name, next: !rest && next ? `Дальше: ${next.m.name.toLowerCase()}` : plan.title, color: plan.color, left: Math.round(at.current.left * 1000), full: (n < 0 ? 5 : cur.sec) * 1000, n: no, of, paused, rest }).catch(() => {}); }, [n, paused, end]);
+  useEffect(() => { if (!phone) return; if (end) { Phone.workEnd().catch(() => {}); return; } const next = steps[n + 1]; Phone.work({ title: rest ? `Отдых, дальше ${cur.m.name.toLowerCase()}` : cur.m.name, next: !rest && next ? `Дальше: ${next.m.name.toLowerCase()}` : plan.title, color: '#1f6f75', left: Math.round(at.current.left * 1000), full: (n < 0 ? 5 : cur.sec) * 1000, n: no, of, paused, rest }).catch(() => {}); }, [n, paused, end]);
   useEffect(() => { if (!phone || !ears) return; Phone.ears({ on: true }).then((x) => { if (!x.ok) { toast(x.why ?? 'Голос не включился'); saveSettings({ ears: false }); } }, (e) => toast(errText(e))); return () => { Phone.ears({ on: false }).catch(() => {}); }; }, [ears]);
   useBack(true, () => (end ? onEnd() : paused ? finish() : (hush(), setPaused(true))));
   const felt = once((f: Feel) => saveSettings({ level: { ...state.settings.level, [plan.id]: nextLevel(state.settings.level[plan.id] ?? 0, f) } }).then(onEnd, onEnd));
-  if (end) return <main class="player done" style={{ '--c': plan.color }}>{fest && <Snow box />}<div class="stage"><Show m={DANCE} live /></div><h1>Готово!</h1><p class="big">{fmt(end.kcal)}<small> ккал за {fmt(Math.max(1, end.min))} мин</small></p>{end.reps > 0 && <p class="sub">{fmt(end.reps)} {plural(end.reps, 'повтор', 'повтора', 'повторов')} на камере</p>}
+  if (end) return <main class="player done">{fest && <Snow box />}<div class="stage"><Show m={DANCE} live /></div><h1>Готово!</h1><p class="big">{fmt(end.kcal)}<small> ккал за {fmt(Math.max(1, end.min))} мин</small></p>{end.reps > 0 && <p class="sub">{fmt(end.reps)} {plural(end.reps, 'повтор', 'повтора', 'повторов')} на камере</p>}
     <h2>Как было?</h2><div class="row feel">{([['easy', 'Легко'], ['ok', 'В самый раз'], ['hard', 'Тяжело']] as const).map(([k, l]) => <button type="button" class="btn" key={k} onClick={() => felt(k)}>{l}</button>)}</div></main>;
   const full = n < 0 ? 5 : cur.sec, C = 2 * Math.PI * 47, counted = cam && !rest && counts(cur.m.id);
-  return <main class={`player ${rest ? 'rest' : ''} ${cam ? 'seen' : ''}`} style={{ '--c': plan.color }}>
+  return <main class={`player ${rest ? 'rest' : ''} ${cam ? 'seen' : ''}`}>{fest && !cam && <Snow box />}
     <header class="head"><IconBtn n="close" label="Закончить тренировку" onClick={() => { hush(); setPaused(true); }} /><h1 class="count">{no}/{of}</h1><LookBtn />
       <IconBtn n="video" on={cam} label={cam ? 'Выключить камеру' : 'Считать повторы камерой'} onClick={() => setCam(!cam)} />
       {phone && <IconBtn n="mic" on={ears} label={ears ? 'Не слушать команды' : 'Слушать команды голосом'} onClick={() => saveSettings({ ears: !ears }).catch((e) => toast(errText(e)))} />}
@@ -70,18 +70,18 @@ export function Player({ plan, kg, onEnd }: { plan: Plan; kg: number; onEnd: () 
 }
 
 const OTHER: [string, number][] = [['Ходьба', 3.5], ['Бег', 8.3], ['Велосипед', 6.8], ['Танцы', 5], ['Уборка', 3.3], ['Футбол', 7]];
-const GEAR: [string, string][] = [['w', 'две бутылки воды или гантели'], ['chair', 'стул'], ['wall', 'стена'], ['back', 'стена']];
+const GEAR: [string, string][] = [['w', 'две бутылки воды или гантели'], ['chair', 'стул'], ['wall', 'стена'], ['back', 'стена'], ['behind', 'стена']];
 /** Набор на сегодня: что внутри, и кнопка «Другой набор». */
 export function Workout({ id, onBack, onPlay }: { id: string; onBack: () => void; onPlay: (p: Plan) => void }) {
   const { settings: s, days } = useStore(), g = GROUPS.find((x) => x.id === id)!, [n, setN] = useState(() => setOf(g, dayKey(), days)), level = s.level[id] ?? 0, p = planOf(g, n, s.gear, level), list = p.list.map(move);
   const need = [...new Set(GEAR.filter(([k]) => list.some((m) => m.gear?.split(' ').includes(k))).map((x) => x[1]))];
-  return <main class="workout" style={{ '--c': g.color }}><Head title={g.title} onBack={onBack} t="sport" />
+  return <main class="workout"><Head title={g.title} onBack={onBack} t="sport" />
     <p class="sub">{Math.round(seconds(p) / 60)} мин, {fmt(planKcal(p, s.profile?.weight ?? 65))} ккал{p.rounds > 1 ? `, ${p.rounds} круга` : ''}{level ? `, ${level > 0 ? 'труднее' : 'легче'} обычного` : ''}{need.length ? `. Понадобится: ${need.join(', ')}` : ''}</p>
     {g.sets[n].some(heavy) && <div class="chips seg">{([[false, 'Без груза'], [true, 'С грузом']] as const).map(([v, l]) => <button type="button" key={l} aria-pressed={s.gear === v} onClick={() => saveSettings({ gear: v }).catch((e) => toast(errText(e)))}>{l}</button>)}</div>}
     <LookBtn row />
     <ol class="moves">{list.map((m, i) => <li key={i + m.id}><Pic m={m} /><span><b>{m.name}</b><small>{m.hint}</small></span></li>)}</ol>
     <button type="button" class="btn ghost wide" onClick={() => setN((n + 1) % g.sets.length)}><Icon n="again" />Другой набор<small> {n + 1} из {g.sets.length}</small></button>
-    <div class="bar"><button type="button" class="btn wide" onClick={() => onPlay(p)}><Icon n="play" />Начать</button></div></main>;
+    <Bar><button type="button" class="btn wide" onClick={() => onPlay(p)}><Icon n="play" />Начать</button></Bar></main>;
 }
 
 /** Часы присылают пульс с опозданием, поэтому прошлую тренировку смотрим при следующем входе. */

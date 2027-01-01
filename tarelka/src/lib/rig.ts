@@ -35,13 +35,15 @@ function joint(a: V, t: V, l1: number, l2: number, hint: V, bias: V): V {
   let p = flat(sub(hint, a), u); p = add(p, flat(bias, u), Math.max(0, h - len(p)) + 0.01);
   return add(add(a, u, k), norm(p), h);
 }
+/** Как держат гантель: вдоль взгляда (махи, молоток, упражнения боком) или поперёк тела. */
+const grip = (id: string, arm: V, side: V): V => { if (isFront(id) && id !== 'lateral' && id !== 'hammer') return side; if (id === 'lateral') return [0, 0, 1]; const c = norm(arm), z = isFront(id) ? flat([0, 0, 1], c) : flat([1, 0, 0], c); return len(z) < 0.3 ? norm(flat([0, 1, 0], c)) : norm(z); };
 export interface Extra { hat?: boolean; blink?: boolean; gear?: string; wag?: number; breath?: number; turn?: number }
 export interface Solved { m: Float32Array; feet: V[] }
 
 const mids: Record<string, number> = {};
 const centre = (id: string, q: number[]) => (mids[id] ??= (() => { const s = MOVES.find((m) => m.id === id) ?? SCENES[id] ?? { a: q, b: q }; const h = [s.a, s.b].map((p) => { const x = [p[0], p[4], p[16], p[20]]; return (Math.min(x[0] - 8, ...x) + Math.max(x[0] + 8, ...x)) / 2 - 50; }); return (h[0] + h[1]) / 2; })());
 /** Малыш: шаги, руки и туловище короче, чем у человечка, а голова большая. */
-const WALL = 24, BACK = -27; // где стоит поверхность стены
+const WALL = 24, BACK = -19, REAR = -11; // где стоит поверхность стены: перед ним, за спиной сбоку, за спиной прямо
 const K = 0.63, LOW = 0.48, BODY = 17;
 /** Лёжа голова с колпаком длиннее ног: середину берём по самому малышу в обеих крайних позах. */
 const lays: Record<string, number> = {};
@@ -53,7 +55,13 @@ export function solve(id: string, pose: number[], x: Extra = {}): Solved {
   const m = new Float32Array(16 * N), g = x.gear?.split(' ') ?? [], P = (i: number): V => [pose[i * 2] - 50, 96 - pose[i * 2 + 1], 0], front = isFront(id);
   const sh0 = P(2), up = P(1), hip: V = [sh0[0] * K, Math.max(10.5, sh0[1] * LOW + 1), 0]; if (g.includes('chair') && id !== 'dips') hip[1] = Math.max(hip[1], 20);
   let u = sub(up, sh0); const l = len(u); if (l < 25 && front) u = [u[0], u[1], Math.sqrt(27 * 27 - l * l) * 0.8];
-  if (g.includes('wall')) u = [u[0] * 0.55, u[1], u[2]];
+  // Малыш короче человечка, поэтому здесь позу строим под его рост.
+  const wall = g.includes('wall'), bridge = id === 'bridge' || id === 'onebridge', pike = id === 'pike', k01 = (v: number, a: number, b: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+  const sitWall = g.includes('back'); if (sitWall) hip[1] += 4;
+  const deep = wall ? k01(up[0], -4, 8) : bridge ? k01(sh0[1], 9, 29) : pike ? k01(up[1], 35, 24) : 0, stand: V = [WALL - 31, 5, 0];
+  if (wall) { const a = 0.14 + 0.24 * deep; u = [Math.sin(a), Math.cos(a), 0]; hip.splice(0, 3, ...add(stand, u, 16)); }
+  if (bridge) { hip[1] = 10 + 15 * deep; u = [-1, -0.72 * deep, 0]; }
+  if (pike) { hip[0] = 2; hip[1] = 31 - 2 * deep; u = [-0.78, -0.62 - 0.22 * deep, 0]; }
   const low = Math.max(0, 1 - Math.min(sh0[1], up[1]) / 20); u = norm(u); if (low && Math.abs(u[1]) < 0.3) u = norm([u[0], u[1] + 0.12 * low, u[2]]); const neck = add(hip, u, BODY);
   let f: V = [0, 0, 1];
   if (!front) { const p: V = [-u[1], u[0], 0]; f = faceOf(id, pose) > 0 ? p : [-p[0], -p[1], 0]; }
@@ -62,8 +70,10 @@ export function solve(id: string, pose: number[], x: Extra = {}): Solved {
   // Голова чуть повёрнута к зрителю, чтобы было видно лицо.
   let hd = norm(mix(u, norm(sub(P(0), up)), 0.7)); const flatBack = f[1] > 0.6, down = !front && f[1] < -0.5;
   if (down) hd = norm(add(hd, [0, 1, 0], 0.75)); let hz = norm(flat(down ? [Math.sign(u[0]) || -1, 0, 0] : f, hd));
-  const a = front ? (x.turn ?? 0) : 0.6; hz = norm(add(hz.map((v) => v * Math.cos(a)) as V, norm(front ? side : flat([0, 0, 1], hd)), Math.sin(a)));
-  const head = add(neck, hd, 12.5); if (head[1] < 15.5) head[1] = 15.5;
+  if (pike) { hd = norm([-1, -0.25, 0]); hz = norm(flat([0.3, -1, 0], hd)); }
+  if (wall) hd = norm([-0.05, 1, 0]);
+  const a = front ? (x.turn ?? 0) : pike || wall ? 0.95 : 0.6; hz = norm(add(hz.map((v) => v * Math.cos(a)) as V, norm(front ? side : flat([0, 0, 1], hd)), Math.sin(a)));
+  const head = add(add(neck, hd, 12.5), f, g.includes('back') || g.includes('behind') ? 3.5 : 0); if (head[1] < 15.5) head[1] = 15.5;
   put(m, 1, cross(hd, hz), hd, hz, head); if (x.hat !== false) put(m, 11, cross(hd, hz), hd, hz, head); if (x.blink) put(m, 16, cross(hd, hz), hd, hz, head);
   /** Лапа не проходит сквозь голову, живот и пол. */
   const out = (p: V, s: number, r: number): V => {
@@ -71,25 +81,27 @@ export function solve(id: string, pose: number[], x: Extra = {}): Solved {
     const k = Math.max(0.1, Math.min(0.8, dot(sub(q, hip), u) / BODY)), o = add(hip, u, k * BODY), w = sub(q, o), T = 9.5 + r; if (len(w) < T) q = add(o, norm(add(add(w, side, s * 4), f, 3)), T);
     return q[1] < r ? [q[0], r, q[2]] : q;
   };
-  const propped = g.includes('chair') || g.includes('back'), sits = id !== 'dips', seat: V = [-24 * K - (sits ? 3 : 10.5), 0, 0];
+  const propped = g.includes('chair') || g.includes('back') || g.includes('behind'), sits = id !== 'dips', seat: V = [-24 * K - (sits ? 3 : 10.5), 0, 0];
   const feet: V[] = [hip], smooth = (t: number) => { const v = Math.max(0, Math.min(1, t)); return v * v * (3 - 2 * v); };
   for (const s of [-1, 1]) {
     const L = s < 0, e = L ? 3 : 5, k = L ? 7 : 9, sh = add(add(neck, u, -4.2), side, s * 8.5), wide = (p: V, n: number): V => add(p, side, s * n);
     // На полу лапа стоит на месте, в воздухе движется вместе с плечом.
     const to = (i: number, n: number): V => { const q = P(i), t = smooth((q[1] - 9) / 18), rel = add(sh, sub(q, up), K); return wide([rel[0] * t + q[0] * K * (1 - t), rel[1] * t + Math.max(5, q[1] * LOW) * (1 - t), rel[2]], n); };
-    let aim = to(e + 1, front ? 0 : 1); if (g.includes('wall')) aim = [WALL - 5.6, aim[1], s * 10]; if (id === 'dips') aim = [seat[0] + 7, 16.6, s * 9.5];
-    const fixed = g.includes('wall') || id === 'dips', hand = fixed ? aim : out(aim, s, 5), elbow = out(joint(sh, hand, 8, 8, to(e, 2), add(f.map((v) => -v) as V, side, s * 0.8)), s, 4.5);
+    let aim = to(e + 1, front ? 0 : 1); if (wall) aim = [WALL - 5.4, 31, s * 11]; if (bridge) aim = [sh[0] + 9, 4.5, s * 15]; if (pike) aim = [hip[0] - 21, 5, s * 15]; if (id === 'dips') aim = [seat[0] + 7, 16.6, s * 9.5];
+    const fixed = wall || pike || id === 'dips', hand = fixed ? aim : out(aim, s, 5), arm = wall ? 11.5 : pike ? 9.5 : 8, bent = joint(sh, hand, arm, arm, wall ? add(sh, [0, -12, s * 8]) : pike ? add(sh, [9, 0, s * 12]) : to(e, 2), add(f.map((v) => -v) as V, side, s * 0.8)), elbow = wall || pike ? bent : out(bent, s, 4.5);
     bone(m, L ? 2 : 4, sh, elbow, 8, f, u); bone(m, L ? 3 : 5, elbow, hand, 7.6, f, u);
     const hp = add(add(hip, side, s * 6.4), u, 0.5), leg = (i: number): V => { const q = P(i); return [hp[0] + (q[0] - sh0[0]) * K * 0.85 + (front ? s * 2.2 : 0), Math.max(5, hip[1] + (q[1] - sh0[1]) * (sh0[1] < 20 ? K : LOW)), hp[2]]; };
-    const foot = leg(k + 1), knee = joint(hp, foot, 9, 8.6, leg(k), add(f, side, s * 0.25));
+    let foot = leg(k + 1), knee: V; if (wall) foot = [stand[0], 5, hp[2]]; if (pike) foot = [hip[0] + 15, 5, hp[2] + s * 1.5]; if (sitWall) foot = [hp[0] + 12, 5, hp[2]];
+    const up1 = id === 'onebridge' && !L; if (bridge && !up1) { foot = [hip[0] + 17 + deep, 5, hp[2]]; knee = [foot[0] - 2 + deep, 18 + 4 * deep, hp[2]]; } else if (sitWall) knee = [hp[0] + 11.5, hp[1] + 0.5, hp[2]]; else if (up1) { knee = add(hp, norm([1, 0.45 + 0.1 * deep, 0]), 11); foot = add(knee, norm([1, 0.7, 0]), 11); } else knee = joint(hp, foot, pike ? 14 : 9, pike ? 14 : 8.6, leg(k), add(f, side, s * 0.25));
     bone(m, L ? 6 : 8, hp, knee, 9, f, u); bone(m, L ? 7 : 9, knee, foot, 8.4, f, flatBack ? f : u); feet.push(foot, hand);
-    if (g.includes('w')) put(m, L ? 14 : 15, side, norm(flat(u, side)), cross(side, norm(flat(u, side))), hand);
+    if (g.includes('w')) { const ax = grip(id, sub(hand, elbow), side), y = norm(flat(Math.abs(ax[1]) < 0.8 ? [0, 1, 0] : [1, 0, 0], ax)); put(m, L ? 14 : 15, ax, y, cross(ax, y), front && id !== 'lateral' && id !== 'hammer' ? add(hand, side, s * 2.6) : hand); }
   }
   // Хвост: стоя назад и вверх, лёжа на спине вдоль пола.
-  const w = Math.sin(x.wag ?? 0) * (propped ? 0.1 : 0.35) + (propped ? -1.4 : 0), ty: V = flatBack ? f : u, tz: V = flatBack ? u : f, sx = cross(ty, tz), tz2 = norm(add(tz.map((v) => v * Math.cos(w)) as V, sx, Math.sin(w)));
-  put(m, 10, cross(ty, tz2), ty, tz2, add(add(hip, f, -6.5), u, 0));
+  const w = Math.sin(x.wag ?? 0) * (propped ? 0.1 : 0.35) + (propped ? -1.4 : 0), ty: V = flatBack ? [0, 0, -1] : u, tz: V = flatBack ? [Math.sign(u[0]) || -1, 0, 0] : f, sx = cross(ty, tz), tz2 = norm(add(tz.map((v) => v * Math.cos(w)) as V, sx, Math.sin(w)));
+  put(m, 10, cross(ty, tz2), ty, tz2, flatBack ? [hip[0], 5, hip[2]] : add(hip, f, -6.5));
   const B = (n: number, o: V, k: V) => put(m, n, [k[0], 0, 0], [0, k[1], 0], [0, 0, k[2]], o);
-  if (g.includes('chair')) B(12, seat, [1.05, 0.47, 1.05]); if (g.includes('wall')) B(13, [WALL + 1.6, 0, 0], [0.8, 0.8, 0.68]); if (g.includes('back')) B(13, [BACK - 1.6, 0, -3], [0.8, 0.8, 0.6]);
+  if (g.includes('chair')) B(12, seat, [1.05, 0.47, 1.05]); if (wall) B(13, [WALL + 1.6, 0, 0], [0.8, 0.8, 0.95]); if (g.includes('back')) B(13, [BACK - 1.6, 0, 0], [0.8, 0.8, 0.95]);
+  if (g.includes('behind')) put(m, 13, [0, 0, 0.8], [0, 0.8, 0], [-1.2, 0, 0], [hip[0], 0, REAR - 1.6]);
   // Ставим на середину: лёжа он длинный и иначе уходит за край.
   const mid = middle(id, pose); for (let i = 0; i < N; i++) m[i * 16 + 12] -= mid; for (const q of feet) q[0] -= mid;
   return { m, feet };
@@ -109,8 +121,10 @@ export function joints(id: string, pose: number[], gear = '') {
   for (const s of [-1, 1]) { const e = s < 0 ? 3 : 5, k = s < 0 ? 7 : 9, w = front ? 2 : 8; lines.push([neck, add(add(neck, u, -2), side, s * (front ? 5 : 7)), at(e, s * w), at(e + 1, s * w)], [hip, add(hip, side, s * (front ? 2 : 4)), at(k, s * (front ? 1 : 5)), at(k + 1, s * (front ? 1 : 5))]); near.push(s > 0, s > 0); }
   const g = gear.split(' '), prop: V[][] = [], box = (x0: number, x1: number, y: number, z: number): V[] => [[x0, y, -z], [x1, y, -z], [x1, y, z], [x0, y, z], [x0, y, -z]];
   if (g.includes('chair')) { prop.push(box(-33, -16, 24, 11)); for (const x of [-33, -16]) for (const z of [-11, 11]) prop.push([[x, 0, z], [x, 24, z]]); prop.push([[-33, 24, -11], [-33, 52, -11], [-33, 52, 11], [-33, 24, 11]]); }
-  const wall = g.includes('wall') ? 29 : g.includes('back') ? -22 : 0; if (wall) prop.push([[wall, 0, -20], [wall, 90, -20], [wall, 90, 20], [wall, 0, 20], [wall, 0, -20]]);
-  return { head: P(0), body: [neck, hip] as V[], lines, near, prop, hands: [lines[0][3], lines[2][3]], load: g.includes('w') };
+  const wall = g.includes('wall') ? 27.5 : g.includes('back') ? -18 : 0; if (wall) prop.push([[wall, 0, -22], [wall, 92, -22], [wall, 92, 22], [wall, 0, 22], [wall, 0, -22]]); if (g.includes('behind')) prop.push([[-30, 0, -7], [-30, 97, -7], [30, 97, -7], [30, 0, -7], [-30, 0, -7]]);
+  /** Гантель: ручка и по два блина с каждой стороны. */
+  const load: V[][] = []; if (g.includes('w')) for (const i of [0, 2]) { const h = lines[i][3], ax = grip(id, sub(h, lines[i][2]), side), y = norm(flat(Math.abs(ax[1]) < 0.8 ? [0, 1, 0] : [1, 0, 0], ax)), z = cross(ax, y); load.push([add(h, ax, -8.5), add(h, ax, 8.5)]); for (const t of [-7, -6, -5, 5, 6, 7]) load.push(Array.from({ length: 13 }, (_, j) => add(add(add(h, ax, t), y, Math.cos(j * Math.PI / 6) * 4.6), z, Math.sin(j * Math.PI / 6) * 4.6))); }
+  return { head: P(0), body: [neck, hip] as V[], lines, near, prop, load };
 }
 
 /** Кадры одного повтора для нативного экрана: кости и пятна тени подряд, в base64. */

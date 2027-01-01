@@ -6,20 +6,24 @@ import { allowNotes, Phone, phone } from '../lib/native';
 import { dailyGoal, dayKey, waterGoal, type Aim, type Profile as P, type Sex } from '../lib/nutrition';
 import { asleep, isTime, sorted, timetable } from '../lib/remind';
 import { addPerson, backup, people, removePerson, restore, saveSettings, state, switchTo, toCsv, wipe, type Provider, type Remind, type Settings as S } from '../lib/store';
+import { useDark } from '../lib/theme';
 import { isFest } from './fest';
-import { errText, fmt, Head, Icon, IconBtn, Num, toast, Toggle, useStore } from './kit';
+import { Moon, Santa, Sun } from './faces';
+import { errText, Flip, fmt, Head, Icon, IconBtn, Num, toast, Toggle, useStore } from './kit';
 
 const START: P = { sex: 'f', age: 30, height: 168, weight: 65, activity: 1.375, aim: 'keep' };
 export type Part = 'norm' | 'remind' | 'ai' | 'phone' | 'people' | 'data';
 
 export function Settings({ start, onBack }: { start?: Part; onBack: () => void }) {
-  const { settings: s } = useStore(), [open, setOpen] = useState<Part | null>(start ?? (s.profile ? null : 'norm')), fest = isFest(s);
+  const { settings: s } = useStore(), [open, setOpen] = useState<Part | null>(start ?? (s.profile ? null : 'norm')), fest = isFest(s), dark = useDark(s.theme);
   const put = (x: Partial<S>, ok?: string) => saveSettings(x).then(() => { if (ok) toast(ok); }).catch((e) => toast(errText(e)));
   const part = (id: Part, icon: string, title: string, now: string, body: () => ComponentChildren) => <section class="fold"><button type="button" class="line" aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}><Icon n={icon} /><span class="grow"><b>{title}</b><small>{now}</small></span><Icon n="next" /></button>{open === id && <div class="inside">{body()}</div>}</section>;
   const r = s.remind, on = [r.meals && 'еда', r.water && 'вода', r.move && 'движение'].filter(Boolean).join(', ');
   return (
     <main class="settings"><Head title="Настройки" onBack={onBack} />
-      <section class="fold look-s"><h3>Вид</h3><div class="chips seg">{([['auto', 'Как в телефоне'], ['light', 'Светлый'], ['dark', 'Тёмный']] as const).map(([v, l]) => <button type="button" key={v} aria-pressed={s.theme === v} onClick={() => put({ theme: v })}>{l}</button>)}</div><Toggle on={fest} label="Новогодний вид" hint={'Снег, гирлянда и колпак'} onChange={(v) => put({ fest: isFest({ fest: 'auto' }) === v ? 'auto' : v ? 'on' : 'off' })} /></section>
+      <section class="fold look-s">
+        <Flip kind="sky" on={dark} label="Тёмный вид" text={dark ? 'Тёмный вид' : 'Светлый вид'} off={<Sun />} yes={<Moon />} onChange={(v) => put({ theme: v ? 'dark' : 'light' })} />
+        <Flip kind="ny" on={fest} label="Новогодний вид" text="Новогодний вид" hint="Снег, гирлянда и колпак" off={<Icon n="snow" />} yes={<Santa />} onChange={(v) => put({ fest: isFest({ fest: 'auto' }) === v ? 'auto' : v ? 'on' : 'off' })} /></section>
       {part('norm', 'user', 'Моя норма', `${fmt(s.goal.kcal)} ккал в день`, () => <Norm s={s} put={put} />)}
       {part('remind', 'bell', 'Режим и напоминания', `Сон с ${r.bed} до ${r.wake}${on ? `. Напомню: ${on}` : ''}`, () => <Reminders r={r} put={put} />)}
       {part('ai', 'spark', s.provider === 'gemini' || !hasLlm(s) ? 'Бесплатный ИИ' : 'ИИ', hasLlm(s) ? `Подключён ${PROVIDERS[s.provider as keyof typeof PROVIDERS].name}` : 'Точнее узнаёт еду и придумывает рецепты', () => <Ai s={s} put={put} />)}

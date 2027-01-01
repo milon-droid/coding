@@ -94,7 +94,7 @@ export function App() {
             : <button type="button" key="add" class="shoot" aria-label="Добавить" onClick={() => { if (tab !== 'today') { setTab('today'); setDate(dayKey()); } add(); }}><Icon n="plus" /></button>)}
         </nav>
       )}
-      {fest && !hero && <Snow />}
+      {fest && <Snow />}
       <Toast />
     </>
   );

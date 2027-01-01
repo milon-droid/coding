@@ -6,7 +6,7 @@ import { readPhoto } from '../lib/files';
 import { products, SURE_SEEN } from '../lib/offline';
 import { add, dayKey, entryMacro, ZERO } from '../lib/nutrition';
 import { saveSettings } from '../lib/store';
-import { errText, fmt, Head, Icon, toast, useBack, useStore, Page } from './kit';
+import { Bar, errText, fmt, Head, Icon, toast, useBack, useStore, Page } from './kit';
 import { newEntry, type Draft } from './Review';
 
 const TINT: Record<string, string> = { Помидоры: '#e0412f', Морковь: '#f08a24', Свёкла: '#8e1f4f', Зелень: '#4c9a2a', Огурцы: '#63a83c', Яйца: '#f7c331', Сыр: '#f5b82e', Курица: '#f0c9a0', Говядина: '#8d3b2a', Баранина: '#9a4a35', Конина: '#7c2f24', Рис: '#fbf6e6', Картофель: '#e8cf8a', Лук: '#e9dcc4', Капуста: '#b9d98a', 'Перец сладкий': '#e8651a', Грибы: '#c9ab8b', Рыба: '#b9cbd6', 'Красная рыба': '#f28b6b', Тыква: '#f29a2e', Макароны: '#f3d27a', Гречка: '#9c6b43', Творог: '#fffaf0', Мука: '#f6ead2', Молоко: '#fdfdfb', Бананы: '#f8d948', Яблоки: '#d9473c', Фарш: '#a85a45', Баклажаны: '#5a2f6b', Кабачки: '#8fbf5a', Брокколи: '#3f8f3a' };
@@ -26,7 +26,7 @@ export function Recipe({ d, onBack, onEat }: { d: Dish; onBack: () => void; onEa
     {d.miss.length > 0 && <p class="note">Докупить: {d.miss.join(', ').toLowerCase()}</p>}
     {d.parts.length > 0 && <section><h2>Продукты</h2><p>{d.parts.join(', ')}</p></section>}
     <section><h2>Как готовить</h2><ol class="cooking">{d.steps.map((s, i) => <li key={i}><button type="button" aria-pressed={done.includes(i)} onClick={() => setDone(done.includes(i) ? done.filter((x) => x !== i) : [...done, i])}><i>{done.includes(i) ? <Icon n="check" /> : i + 1}</i><span>{s}</span></button></li>)}</ol></section>
-    <div class="bar"><button type="button" class="btn wide" onClick={() => onEat({ entry: newEntry(dayKey(), d.title, [{ name: d.title, grams: f.portion, per100: f.per100 }], 'Рецепт') })}>Съел порцию</button></div></main>;
+    <Bar><button type="button" class="btn wide" onClick={() => onEat({ entry: newEntry(dayKey(), d.title, [{ name: d.title, grams: f.portion, per100: f.per100 }], 'Рецепт') })}>Съел порцию</button></Bar></main>;
 }
 
 export function Cook({ active, onOpen, onAi }: { active: boolean; onOpen: (d: Dish) => void; onAi: () => void }) {

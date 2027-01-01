@@ -10,7 +10,7 @@ import { Pic } from './Dish';
 import { Find } from './Find';
 import { FoodSearch } from './FoodSearch';
 import { Phone, phone } from '../lib/native';
-import { errText, fmt, Head, Icon, IconBtn, Night, Num, toast, useBack } from './kit';
+import { Bar, errText, fmt, Head, Icon, IconBtn, Night, Num, toast, useBack } from './kit';
 import { When } from './When';
 
 export interface Draft { entry: Entry; saved?: boolean; guesses?: Guess[]; goods?: Food[]; text?: string; vec?: string; learn?: boolean; comment?: string; full?: string }
@@ -125,7 +125,7 @@ export function Review({ draft, onBack, onDone }: { draft: Draft; onBack: (lost?
 
       <When date={e.date} meals={meals} can={!draft.saved} onDate={(date) => patch({ date })} onMeals={setMeals} />
       <p class="src">Источник: {e.source}</p>
-      <div class="bar"><button type="button" class="btn wide" disabled={!e.items.length || !!busy} onClick={save}>{busy ? <><i class="spin" />{busy}</> : draft.saved ? 'Сохранить' : 'Записать в дневник'}</button></div>
+      <Bar><button type="button" class="btn wide" disabled={!e.items.length || !!busy} onClick={save}>{busy ? <><i class="spin" />{busy}</> : draft.saved ? 'Сохранить' : 'Записать в дневник'}</button></Bar>
     </main>
   );
 }

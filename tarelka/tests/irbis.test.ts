@@ -24,6 +24,11 @@ test('переедание, вода и движение меняют Барси
   expect(look(at(g * 1.3, 0, 0))).toBe('odl');
   expect(need(at(g, 0, 10), DEFAULTS.cup, w)).toContain('пить');
 });
+test('вода засчитана только целиком', () => {
+  const g = DEFAULTS.goal.kcal, noon = new Date(2027, 0, 4, 12, 0), c = (n: number) => care(day(g, n * DEFAULTS.cup, 10), D, D, noon);
+  expect(c(3).full).toBe(false); expect(c(3).joy).toBe(false); expect(need(c(5), DEFAULTS.cup, DEFAULTS.water)).toContain('Осталось воды: 3');
+  expect(c(7).full).toBe(false); expect(c(8).full).toBe(true); expect(c(8).joy).toBe(true); expect(c(10).full).toBe(true);
+});
 test('голодный день Барсика не радует', () => expect(at(DEFAULTS.goal.kcal * 0.3, DEFAULTS.water, 10, '2027-01-05').joy).toBe(false));
 test('для каждого вида есть картинка', () => { for (const n of ['calm', 'o', 'd', 'l', 'od', 'ol', 'dl', 'odl', 'joy', 'sleep']) for (const h of ['', '-h']) expect(existsSync(`public/irbis/${n}${h}.webp`), n + h).toBe(true); });
 test('иконки: файл есть, слова не путаются', () => {

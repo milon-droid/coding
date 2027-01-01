@@ -6,6 +6,7 @@ import java.io.File
 import java.time.LocalDateTime
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -20,7 +21,7 @@ class WidgetTest {
     private fun day(eaten: Int, water: Int, min: Int, hour: Int = 15, fest: Boolean = true) = Day(JSONObject("""{"goal":2000,"eaten":$eaten,"left":${2000 - eaten},"has":${eaten > 0},"water":$water,"waterGoal":2000,"cup":250,"min":$min,"fest":$fest,"wake":"07:00","bed":"23:00","waterAt":["07:30","09:30","11:30","13:30","15:30","17:30","19:30","21:30"],"parts":${if (eaten > 0) """[{"c":"#f5b82e","k":${eaten * .3}},{"c":"#e8651a","k":${eaten * .7}}]""" else "[]"}}"""), LocalDateTime.of(2027, 1, 4, hour, 0))
 
     @Test fun rules() {
-        assertEquals("joy", day(1500, 1250, 10).look); assertEquals("o", day(2400, 1250, 10).look); assertEquals("d", day(1500, 0, 10).look)
+        assertEquals("joy", day(1500, 2000, 10).look); assertEquals("calm", day(1500, 1250, 10).look); assertTrue(day(1500, 1250, 10).says(true).contains("Осталось воды: 3")); assertEquals(false, day(1500, 750, 10).full); assertEquals("o", day(2400, 1250, 10).look); assertEquals("d", day(1500, 0, 10).look)
         assertEquals("l", day(1500, 1250, 0).look); assertEquals("odl", day(2400, 0, 0).look); assertEquals("sleep", day(1500, 1250, 10, 23).look); assertEquals("l", day(0, 0, 0, 8).look)
     }
 

@@ -4,7 +4,7 @@ import { shareImage } from '../lib/files';
 import { look, week } from '../lib/care';
 import type { State } from '../lib/store';
 import { isFest } from './fest';
-import { errText, Head, Icon, toast, useStore } from './kit';
+import { Bar, errText, Head, Icon, toast, useStore } from './kit';
 
 
 const W = 1080, H = 1350;
@@ -43,5 +43,5 @@ export function Postcard({ onBack }: { onBack: () => void }) {
   useEffect(() => { paint(s, t).then(setSrc, (e) => toast(errText(e))); }, [s, t]);
   return <main class="review card-page"><Head title="Открытка недели" onBack={onBack} />{src ? <img src={src} alt="Семь тарелок за неделю, вода и движение" /> : <p class="sub"><i class="spin" />Рисую</p>}
     <p class="sub pad">Калорий и веса на открытке нет.</p>
-    <div class="bar"><button type="button" class="btn wide" disabled={!src} onClick={() => shareImage(`nedelya-${t}.png`, src).catch((e) => toast(errText(e)))}><Icon n="heart" />Отправить</button></div></main>;
+    <Bar><button type="button" class="btn wide" disabled={!src} onClick={() => shareImage(`nedelya-${t}.png`, src).catch((e) => toast(errText(e)))}><Icon n="heart" />Отправить</button></Bar></main>;
 }

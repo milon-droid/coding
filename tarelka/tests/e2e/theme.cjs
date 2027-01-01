@@ -5,8 +5,8 @@ const { chromium } = require('playwright'), assert = require('assert'); const [u
   await Promise.all(['light', 'dark'].map(async (mode) => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, colorScheme: mode === 'light' ? 'dark' : 'light' }), p = await c.newPage(), B = (n, o) => p.getByRole('button', { name: n, ...o }), shot = (n) => p.screenshot({ path: `${out}/th-${mode}-${n}.png` });
     await p.goto(url); await p.locator('.tabs, nav').first().waitFor(); await p.locator('#hello').waitFor({ state: 'detached' });
-    await B('Настройки').first().click(); await B(mode === 'light' ? 'Светлый' : 'Тёмный').click(); await p.waitForTimeout(600);
-    const sw = p.getByRole('switch', { name: /Новогод/ }); if (await sw.getAttribute('aria-checked') === 'true') await sw.click(); await p.waitForTimeout(500); await p.getByText('Вид', { exact: true }).scrollIntoViewIfNeeded(); await shot('set');
+    await B('Настройки').first().click(); { const v = p.getByRole('switch', { name: 'Тёмный вид' }); if ((await v.getAttribute('aria-checked') === 'true') !== (mode === 'dark')) await v.click(); } await p.waitForTimeout(600);
+    const sw = p.getByRole('switch', { name: /Новогод/ }); if (await sw.getAttribute('aria-checked') === 'true') await sw.click(); await p.waitForTimeout(500); await p.getByText('Новогодний вид', { exact: true }).scrollIntoViewIfNeeded(); await shot('set');
     const css = () => p.evaluate(() => { const s = getComputedStyle(document.body), h = document.querySelector('.hero'); return [s.backgroundColor, s.color, h && getComputedStyle(h).backgroundImage].join(' '); });
     for (const fest of [false, true]) {
       if (fest) { await B('Настройки').first().click(); await sw.click(); await p.waitForTimeout(500); }

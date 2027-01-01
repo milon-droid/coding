@@ -17,16 +17,16 @@ export function Snow({ box }: { box?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current!, g = cv.getContext('2d')!, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w = 0, h = 0, id = 0, last = 0, list: Flake[] = [];
-    const make = (y = -10): Flake => ({ x: Math.random() * w, y, r: 1.2 + Math.random() * 3, v: 14 + Math.random() * 30, sway: 6 + Math.random() * 16, t: Math.random() * 6, spin: Math.random() - 0.5, star: Math.random() < 0.3, vx: 0 });
-    const size = () => { const k = Math.min(box ? 2 : 1, devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * k; cv.height = h * k; g.setTransform(k, 0, 0, k, 0, 0); const n = Math.min(40, Math.round((w * h) / (box ? 5500 : 12000))); list = Array.from({ length: n }, () => make(Math.random() * h)); if (calm) draw(); };
+    let w = 0, h = 0, id = 0, last = 0, tone = 0, ink = '#fff', list: Flake[] = [];
+    const make = (y = -10): Flake => ({ x: Math.random() * w, y, r: 1.8 + Math.random() * 3.2, v: 14 + Math.random() * 30, sway: 6 + Math.random() * 16, t: Math.random() * 6, spin: Math.random() - 0.5, star: Math.random() < 0.45, vx: 0 });
+    const size = () => { const k = Math.min(box ? 2 : 1.5, devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * k; cv.height = h * k; g.setTransform(k, 0, 0, k, 0, 0); const n = Math.min(46, Math.round((w * h) / (box ? 5500 : 8000))); list = Array.from({ length: n }, () => make(Math.random() * h)); if (calm) draw(); };
     const draw = () => {
-      g.clearRect(0, 0, w, h); g.lineCap = 'round';
+      g.clearRect(0, 0, w, h); g.lineCap = 'round'; if (tone-- <= 0) { tone = 30; ink = getComputedStyle(cv).color; }
       for (const f of list) {
         const x = f.x + Math.sin(f.t) * f.sway * 0.4; g.globalAlpha = Math.min(1, f.life ?? 0.9);
-        // Белая снежинка с голубой кромкой видна и на тёмном, и на светлом.
-        if (f.star) { g.save(); g.translate(x, f.y); g.rotate(f.t * f.spin); const R = f.r * 1.9; for (const [c, lw] of [['#7fb4d9', 2.6], ['#fff', 1.4]] as const) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3; g.moveTo(Math.cos(a) * R, Math.sin(a) * R); g.lineTo(-Math.cos(a) * R, -Math.sin(a) * R); } g.stroke(); } g.restore(); }
-        else { g.fillStyle = '#fff'; g.strokeStyle = '#8fbfe0'; g.lineWidth = 0.7; g.beginPath(); g.arc(x, f.y, f.r, 0, 7); g.fill(); g.stroke(); }
+        // На тёмном снег белый, на светлом — голубой: иначе его не видно.
+        if (f.star) { g.save(); g.translate(x, f.y); g.rotate(f.t * f.spin); const R = f.r * 2; g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3, c = Math.cos(a), s = Math.sin(a); g.moveTo(0, 0); g.lineTo(c * R, s * R); for (const t of [0.6, -0.6]) { g.moveTo(c * R * 0.58, s * R * 0.58); g.lineTo(c * R * 0.58 + Math.cos(a + t) * R * 0.36, s * R * 0.58 + Math.sin(a + t) * R * 0.36); } } g.stroke(); g.restore(); }
+        else { g.fillStyle = ink; g.globalAlpha *= 0.8; g.beginPath(); g.arc(x, f.y, f.r * 0.85, 0, 7); g.fill(); }
       }
       g.globalAlpha = 1;
     };

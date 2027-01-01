@@ -75,6 +75,15 @@ export function useBack(on: boolean, back: () => void) {
 }
 export const Step = ({ value, label, unit, onMinus, onPlus, min = 0 }: { value: number; label: string; unit: string; min?: number; onMinus: () => void; onPlus: () => void }) => (
   <div class="step" role="group" aria-label={label}><button type="button" aria-label={`${label}: меньше`} disabled={value <= min} onClick={onMinus}><Icon n="minus" /></button><b>{value.toLocaleString('ru-RU')} <small>{unit}</small></b><button type="button" aria-label={`${label}: больше`} onClick={onPlus}><Icon n="plus" /></button></div>);
+/** Кнопка внизу экрана. Страница оставляет под неё ровно столько места, сколько она занимает при любом шрифте. */
+export function Bar({ children }: { children: ComponentChildren }) {
+  const r = useRef<HTMLDivElement>(null);
+  useEffect(() => { const b = r.current!, m = b.closest('main'); if (!m) return; const f = () => { m.style.paddingBottom = `${b.offsetHeight + 20}px`; }, o = new ResizeObserver(f); o.observe(b); f(); return () => o.disconnect(); }, []);
+  return <div class="bar" ref={r}>{children}</div>;
+}
+/** Переключатель-сценка: в кружке одна картинка, сдвинули — другая. */
+export const Flip = ({ on, kind, label, text, hint, off, yes, onChange }: { on: boolean; kind: string; label: string; text: string; hint?: string; off: ComponentChildren; yes: ComponentChildren; onChange: (v: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={on} aria-label={label} class={`flip ${kind}`} onClick={() => onChange(!on)}><span class="grow"><b>{text}</b>{hint && <small>{hint}</small>}</span><i><u /><span key={String(on)}>{on ? yes : off}</span></i></button>);
 export const Toggle = ({ on, label, hint, onChange }: { on: boolean; label: string; hint?: string; onChange: (v: boolean) => void }) => (
   <button type="button" role="switch" aria-checked={on} class="toggle" onClick={() => onChange(!on)}><span><b>{label}</b>{hint && <small>{hint}</small>}</span><i /></button>);
 /** Два быстрых нажатия на одну кнопку — одно действие. */

@@ -4,7 +4,7 @@ import { FOODS } from '../data/foods';
 import { TABLE } from '../data/table';
 import { isDrink, type Item, type Meal } from '../lib/nutrition';
 import { deleteEntry, saveEntry } from '../lib/store';
-import { errText, fmt, Head, Icon, toast, useStore } from './kit';
+import { Bar, errText, fmt, Head, Icon, toast, useStore } from './kit';
 import { newEntry } from './Review';
 import { Dish } from './Dish';
 import { When } from './When';
@@ -26,5 +26,5 @@ export function Table({ date: start, onBack, onDone }: { date: string; onBack: (
     <div class="cloth"><div>{TABLE[tab][1].map((t) => <button type="button" key={t.food} aria-label={`${t.label}, ${t.unit}`} onClick={() => { put(t.food, 1); navigator.vibrate?.(15); }}><Dish t={t} />{took[t.food] > 0 && <em key={took[t.food]}>{took[t.food]}</em>}<b>{t.label}</b><small>{t.unit}</small></button>)}</div></div>
     {mine.length > 0 && <section><h2>Вы взяли<span>{fmt(items.reduce((s, i) => s + (isDrink(i) ? 0 : i.grams), 0))} г</span></h2><div class="chips took">{mine.map((t) => <button type="button" key={t.food} aria-label={`Меньше: ${t.label}`} onClick={() => put(t.food, -1)}>{t.label} × {took[t.food]}<Icon n="minus" /></button>)}</div></section>}
     <When date={date} meals={meals} can={false} onDate={setDate} onMeals={setMeals} />
-    <div class="bar"><button type="button" class="btn wide" disabled={!mine.length || busy} onClick={save}>{mine.length ? `Записать · ${fmt(kcal)} ккал` : 'Выберите, что взяли'}</button></div></main>;
+    <Bar><button type="button" class="btn wide" disabled={!mine.length || busy} onClick={save}>{mine.length ? `Записать · ${fmt(kcal)} ккал` : 'Выберите, что взяли'}</button></Bar></main>;
 }

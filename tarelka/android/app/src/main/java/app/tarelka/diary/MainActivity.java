@@ -45,6 +45,8 @@ public class MainActivity extends BridgeActivity {
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         tint();
+        // Размер шрифта меняем на ходу: экран не пересоздаётся, и тренировка продолжается.
+        if (getBridge() != null) getBridge().getWebView().getSettings().setTextZoom(Math.round(c.fontScale * 100));
     }
 
     @Override
