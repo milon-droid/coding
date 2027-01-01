@@ -36,7 +36,7 @@ export function Settings({ start, onBack }: { start?: Part; onBack: () => void }
       {part('people', 'heart', 'Ещё один человек', people.list.length ? `Сейчас: ${people.list.find((p) => p.id === people.who)?.name ?? 'я'}` : 'Отдельный дневник на этом телефоне', () => <Persons />)}
       {part('data', 'save', 'Мои данные', 'Копия, восстановление, сброс', () => <Data />)}
       <Update />
-      <p class="sub pad">Тарелочник {__VERSION__}. Дневник хранится только на этом телефоне.{phone && <button type="button" class="link" onClick={once(() => look(true).then((x) => { if (!x) toast('У вас последняя версия'); }).catch((e) => toast(errText(e))))}>Проверить обновление</button>}</p>
+      <p class="sub pad">Тарелочник {__VERSION__}. Дневник хранится только на этом телефоне.</p>{phone && <p class="sub pad"><button type="button" class="link" onClick={once(() => look(true).then((x) => { if (!x) toast('У вас последняя версия'); }).catch((e) => toast(errText(e))))}>Проверить обновление</button></p>}
     </main>
   );
 }
