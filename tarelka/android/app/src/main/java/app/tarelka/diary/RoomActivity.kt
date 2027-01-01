@@ -62,7 +62,7 @@ class RoomActivity : Activity(), GLSurfaceView.Renderer {
     private var asked = false
     private var textureSet = false
     private var aspect = 0 to 0
-    private val scene get() = kit!!
+    private lateinit var scene: Scene
 
     @Volatile private var tap: Pair<Float, Float>? = null
     @Volatile private var photo = false
@@ -75,7 +75,7 @@ class RoomActivity : Activity(), GLSurfaceView.Renderer {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        if (kit == null) { finish(); return }
+        scene = kit ?: run { fail("simple"); return }
         val d = resources.displayMetrics.density
         fun dp(x: Int) = (x * d).roundToInt()
         fun round(c: Int, r: Int) = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat() }

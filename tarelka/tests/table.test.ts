@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { DISHES } from '../src/data/dishes';
 import { readMeal } from '../src/lib/ai';
 import { isSandwich, mixed, mixOf, sandwich, shareOf, TOPS, topsOf } from '../src/lib/mix';
+import { edible } from '../src/lib/rank';
 import { pieces, places, settle, type Box } from '../src/lib/spot';
 
 test('мяса больше обычного — блюдо сытнее', () => {
@@ -27,4 +29,11 @@ test('еда на столе', () => {
   const i = (name: string, box: number[]) => ({ name, grams: 100, grams_min: 80, grams_max: 120, kcal_100g: 90, protein_100g: 1, fat_100g: 1, carbs_100g: 20, pieces: 0, box });
   const r = readMeal({ title: 'Стол', many: true, comment: '', items: [i('Банан', [100, 200, 300, 600]), i('Сыр', [500, 500, 700, 700])] }); expect(r.many).toBe(true); expect(r.spots![0].box.slice(0, 4).map((x) => +x.toFixed(2))).toEqual([0.4, 0.2, 0.4, 0.2]);
   expect(readMeal({ title: 'x', items: [i('Банан', []), i('Сыр', [1])] }).spots).toBeUndefined();
+});
+
+test('не еда не получает калории', () => {
+  const net = new Float32Array(769); net[0] = 4; net[768] = -2;
+  const v = (x: number) => { const a = new Float32Array(768); a[0] = x; a[1] = 1; return a; };
+  expect(edible(v(5), net)).toBe(true); expect(edible(v(0), net)).toBe(false); expect(edible(v(-5), net)).toBe(false);
+  expect(readFileSync('public/model/food.bin').length).toBe(769 * 4);
 });

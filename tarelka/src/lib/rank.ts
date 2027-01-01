@@ -56,3 +56,9 @@ export function merge(p: number[], dishes: Known[], mine: Guess[], limit = 7): G
   for (const x of [...sure, g[0], ...maybe, ...g.slice(1)]) if (out.length < limit && !out.some((o) => o.food.name === x.food.name)) out.push(x);
   return out;
 }
+
+/** Похоже ли на еду. net: 768 весов и сдвиг из ml/food.py; на проверке проходит 99% еды и меньше 1% остального. */
+export function edible(vec: Float32Array, net: Float32Array, cut = -0.5): boolean {
+  const D = vec.length; let len = 0, s = 0; for (let i = 0; i < D; i++) { len += vec[i] * vec[i]; s += vec[i] * net[i]; }
+  return s / (Math.sqrt(len) || 1) + net[D] > cut;
+}

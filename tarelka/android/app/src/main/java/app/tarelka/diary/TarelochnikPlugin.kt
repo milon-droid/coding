@@ -248,11 +248,18 @@ class TarelochnikPlugin : Plugin() {
         activity.runOnUiThread { look(0) }
     }
 
+    /** Движения весят мегабайты. Вызов, открывающий экран, система сохраняет целиком и при таком весе закрывает приложение, поэтому их передаём заранее. */
     @PluginMethod
-    fun room(call: PluginCall) {
+    fun roomKit(call: PluginCall) {
         val d = call.data; val f = d.getJSONArray("frames")
         val moves = List(f.length()) { i -> Base64.decode(f.getString(i), Base64.DEFAULT).let { b -> FloatArray(b.size / 4).also { ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(it) } } }
         RoomActivity.kit = RoomActivity.Scene(d.optString("vert"), d.optString("frag"), d.optString("sv"), d.optString("sf"), d.getInt("bones"), d.getInt("fps"), moves)
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun room(call: PluginCall) {
+        if (RoomActivity.kit == null) { call.reject("Барсик не загрузился"); return }
         startActivityForResult(call, Intent(context, RoomActivity::class.java), "roomed")
     }
 

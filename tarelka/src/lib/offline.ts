@@ -7,15 +7,17 @@ import { loadGoods } from './goods';
 import { findPack, isPack, loadPacks, SURE, type Hit } from './packs';
 import { mixOf } from './mix';
 import { OLD_MSG, oldWebView } from './old';
-import { merge, NOT_FOOD, pack, probs, remembered, type Guess, type Meta } from './rank';
+import { edible, merge, NOT_FOOD, pack, probs, remembered, type Guess, type Meta } from './rank';
 import { state } from './store';
 
 export type { Guess };
 const SIZE = 224;
 const url = (p: string) => new URL(p, document.baseURI).href;
-let table: Promise<{ meta: Meta; mat: Float32Array }> | undefined, ready: Promise<{ model: CompiledModel; Tensor: typeof import('@litertjs/core').Tensor }> | undefined;
+let table: Promise<{ meta: Meta; mat: Float32Array }> | undefined, foodNet: Promise<Float32Array> | undefined, ready: Promise<{ model: CompiledModel; Tensor: typeof import('@litertjs/core').Tensor }> | undefined;
 /** Список блюд нужен всегда, а движок страницы — только если родного нет. */
 const names = () => (table ??= (async () => ({ meta: (await (await fetch(url('model/dishes.json'))).json()) as Meta, mat: new Float32Array(await (await fetch(url('model/dishes.bin'))).arrayBuffer()) }))().catch((e) => { table = undefined; throw e; }));
+/** Отличает еду от всего остального: руки, ткани, розетки, утюга. */
+const taste = () => (foodNet ??= (async () => new Float32Array(await (await fetch(url('model/food.bin'))).arrayBuffer()))().catch((e) => { foodNet = undefined; throw e; }));
 /** Старый WebView не умеет считать на странице, но с родным движком и он справляется. */
 const stuck = () => oldWebView && !native();
 
@@ -31,7 +33,7 @@ function load() {
 /** Готовим всё заранее и по очереди: к первому снимку модели уже в памяти. */
 export async function warm() {
   if (stuck()) return;
-  try { await names(); if (!(await onPhone(() => Eyes.warm().then(() => true)))) await load(); await loadPacks(); await loadGoods(); if (!native()) await (await import('./ocr')).load(); } catch { /* загрузится при снимке, там и покажем ошибку */ }
+  try { await names(); await taste(); if (!(await onPhone(() => Eyes.warm().then(() => true)))) await load(); await loadPacks(); await loadGoods(); if (!native()) await (await import('./ocr')).load(); } catch { /* загрузится при снимке, там и покажем ошибку */ }
 }
 
 /** Отпечаток квадратного куска снимка. */
@@ -88,7 +90,7 @@ function bread(list: Guess[]): Guess[] {
 }
 export async function classify(dataUrl: string, onStep: (part: number) => void = () => {}): Promise<Look> {
   if (stuck()) throw new Error(`Распознать фото без интернета не получилось. ${OLD_MSG}`);
-  const { meta, mat } = await names(), none = meta.names.indexOf(NOT_FOOD);
+  const { meta, mat } = await names(), net = await taste(), none = meta.names.indexOf(NOT_FOOD);
   const img = new Image(); img.src = dataUrl; await img.decode();
   const m = Math.min(img.width, img.height); let cells: Float32Array | undefined;
   const vec = await see(img, (img.width - m) / 2, (img.height - m) / 2, m, (c) => { cells = c; });
@@ -96,17 +98,18 @@ export async function classify(dataUrl: string, onStep: (part: number) => void =
   const all = await spot(img).catch((e) => { console.warn('предметы:', e); return [] as Box[]; });
   const spots: (Spot & { name: string; score: number })[] = [];
   // Одна пачка крупным планом: делить нечего.
-  const list = wrap > 0.9 && places(all).filter((b) => !isWrap(b)).length < 2 ? [] : places(all); let packs = 0;
+  const list = wrap > 0.9 && places(all).filter((b) => !isWrap(b)).length < 2 ? [] : places(all); let packs = 0; const food = edible(vec, net);
   for (const [n, box] of list.entries()) {
     const at = cut(img, box); let c: Float32Array | undefined;
     const v = await see(img, ...at, (x) => { c = x; }), q = probs(v, meta, mat, DISHES), own = remembered(v, state.entries), seen = merge(q, DISHES, own), guesses = onBread(all, box) ? bread(seen) : seen, g = guesses[0], packed = index ? isPack(v, index) : 0;
     onStep((n + 1) / (list.length + 1)); await new Promise((r) => setTimeout(r));
     const base = { box, guesses, vec: pack(v), text: '', dots: centers(pieces(all, g.food.name, box)) };
+    if (!food && !own.length && !edible(v, net, 1.5)) continue; // кадр не про еду: мелочь в углу должна быть едой наверняка
     if (packed > 0.6 && packs < 4) {
       packs++; const found = await findPack(v, await crop(img, at), state.entries).catch(() => null);
       if (found && (found.hits[0]?.score ?? 0) >= SURE) { spots.push({ ...base, goods: found.hits, text: found.text, dots: [], name: found.hits[0].good.name, score: 0.95 }); continue; }
     }
-    if ((q[none] > 0.3 && !own.length) || g.score < (isWrap(box) ? 0.5 : 0.2)) continue;
+    if (((q[none] > 0.3 || !edible(v, net)) && !own.length) || g.score < (isWrap(box) ? 0.5 : 0.2)) continue;
     spots.push({ ...base, name: g.food.name, score: g.mine ? 0.9 : g.score, ...(c && mixOf(g.food.name) ? { meat: await meat(c) } : {}) });
   }
   const found = settle(spots).slice(0, 9), big = (b: Box) => b[2] * b[3];
@@ -115,8 +118,13 @@ export async function classify(dataUrl: string, onStep: (part: number) => void =
     return { guesses: whole, vec: pack(vec), pack: false, hits: [], text: '', empty: false, spots: found.sort((a, b) => b.score - a.score) };
   const one = found.length === 1 && big(found[0].box) < 0.4 && found[0].score > whole[0].score && !mine.length ? found[0] : undefined;
   if (one) return { guesses: one.guesses, vec: one.vec, pack: !!one.goods, hits: one.goods ?? [], text: one.text, empty: false, dots: one.dots, meat: one.meat };
+  // Ни целиком, ни по частям на еду не похоже. Упаковку с узнанной надписью оставляем.
+  // Человек крупным планом, а тарелок и продуктов рядом нет: спрашиваем строже, кожа цветом похожа на выпечку.
+  const person = all.some((b) => b[5] === 1 && b[4] > 0.4 && b[2] * b[3] > 0.3) && !places(all).length;
+  const odd = !found.length && !mine.length && (!food || (person && !edible(vec, net, 1.5)));
   const label = await findPack(vec, img, state.entries).catch(() => ({ pack: 0, hits: [], text: '' }));
-  return { guesses: whole, vec: pack(vec), pack: label.pack > 0.5, hits: label.hits, text: label.text, empty: label.pack <= 0.5 && !mine.length && p[none] > 0.6, dots: centers(pieces(all, whole[0].food.name)), ...(cells && mixOf(whole[0].food.name) ? { meat: await meat(cells) } : {}) };
+  const known = label.pack > 0.5 && (!odd || (label.hits[0]?.score ?? 0) >= SURE);
+  return { guesses: whole, vec: pack(vec), pack: known, hits: label.hits, text: label.text, empty: !known && !mine.length && (odd || p[none] > 0.6), dots: centers(pieces(all, whole[0].food.name)), ...(cells && mixOf(whole[0].food.name) ? { meat: await meat(cells) } : {}) };
 }
 
 let shelf: Promise<Float32Array> | undefined;
@@ -125,6 +133,7 @@ export interface Seen { name: string; score: number }
 export async function products(dataUrl: string, onStep: (part: number) => void = () => {}): Promise<Seen[]> {
   if (stuck()) throw new Error(`Узнать продукты по фото не получилось. ${OLD_MSG} Пока отметьте их вручную.`);
   const mat = await (shelf ??= fetch(new URL('model/pantry.bin', document.baseURI)).then(async (r) => new Float32Array(await r.arrayBuffer())));
+  const net = await taste(); let any = false;
   const img = new Image(); img.src = dataUrl; await img.decode();
   const w = img.width, h = img.height, lo = Math.min(w, h), long = Math.max(w, h) > lo * 1.2, box: [number, number, number][] = [];
   for (const [g, k] of [[1, 1], [2, 0.62], [3, 0.42]]) {
@@ -133,11 +142,12 @@ export async function products(dataUrl: string, onStep: (part: number) => void =
   }
   const best = new Array<number>(PANTRY.length).fill(0), rows = mat.length / 768;
   for (let n = 0; n < box.length; n++) {
-    const v = await see(img, ...box[n]); let len = 0; for (const x of v) len += x * x; len = Math.sqrt(len) || 1;
+    const v = await see(img, ...box[n]); any ||= edible(v, net); let len = 0; for (const x of v) len += x * x; len = Math.sqrt(len) || 1;
     const z = Array.from({ length: rows }, (_, r) => { let s = 0; for (let i = 0, o = r * 768; i < 768; i++) s += v[i] * mat[o + i]; return Math.exp((90 * s) / len); }), sum = z.reduce((a, b) => a + b, 0);
     for (let i = 0; i < best.length; i++) best[i] = Math.max(best[i], z[i] / sum);
     onStep((n + 1) / box.length); await new Promise((r) => setTimeout(r)); // экран не замирает
   }
+  if (!any) return [];
   return best.map((score, i) => ({ name: PANTRY[i].name, score })).filter((x) => x.score > 0.25).sort((a, b) => b.score - a.score).slice(0, 14);
 }
 /** Выше — отмечаем сами, ниже — только предлагаем. На 160 проверочных снимках уверенные ответы верны примерно в семи случаях из десяти. */

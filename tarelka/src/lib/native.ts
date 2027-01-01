@@ -15,7 +15,8 @@ interface Plugin {
   workEnd(): Promise<void>;
   /** Команды голосом. ok: false — почему-то нельзя слушать. */
   ears(o: { on: boolean }): Promise<{ ok: boolean; why?: string }>;
-  room(o: { vert: string; frag: string; sv: string; sf: string; bones: number; frames: string[]; fps: number }): Promise<{ ok: boolean }>;
+  roomKit(o: { vert: string; frag: string; sv: string; sf: string; bones: number; frames: string[]; fps: number }): Promise<void>;
+  room(): Promise<{ ok: boolean }>;
   roomCan(): Promise<{ ok: boolean }>;
   desk(o: { on: boolean; wake: string; bed: string; moved: number }): Promise<{ ok: boolean; why?: string }>;
   heart(o: { from: number; to: number }): Promise<{ avg: number; max: number }>;

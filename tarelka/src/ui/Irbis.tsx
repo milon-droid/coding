@@ -26,7 +26,7 @@ export function Irbis({ onBack, onMove }: { onBack: () => void; onMove: () => vo
   // Где телефон понимает пол и стол, Барсик стоит на них; на остальных — поверх картинки с камеры.
   const visit = async () => {
     if (!phone) return setRoom(true); setBusy(true);
-    try { const can = (await Phone.roomCan()).ok; if (!can || !(await Phone.room({ vert: VERT, frag: FRAG, sv: SV, sf: SF, bones: N, fps: 30, frames: ['hi', 'sit', 'dance'].map((id) => frames(id, 30, hat)) })).ok) setRoom(true); } catch (e) { toast(errText(e)); } finally { setBusy(false); }
+    try { const can = (await Phone.roomCan()).ok; if (can) await Phone.roomKit({ vert: VERT, frag: FRAG, sv: SV, sf: SF, bones: N, fps: 30, frames: ['hi', 'sit', 'dance'].map((id) => frames(id, 30, hat)) }); if (!can || !(await Phone.room()).ok) setRoom(true); } catch (e) { toast(errText(e)); } finally { setBusy(false); }
   };
   if (room) return <Room onBack={() => setRoom(false)} />;
   const drink = () => saveDay(t, { water: Math.min(10000, c.water + cup) }).catch((e) => toast(errText(e)));

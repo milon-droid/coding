@@ -57,7 +57,7 @@ cd android && ./gradlew assembleRelease
 | `src/data/nutrients.json` | Витамины: `ml/vitamins.py` из USDA SR28 |
 | `src/lib/nutrition.ts` | Норма, суммы, подбор еды |
 | `src/data` | Справочник: усреднённые значения, составлены вручную и сверены по формуле 4/9/4 |
-| `ml/` | `export.py` — модель в tflite, `squeeze.py` — её сжатие, `spot.py` — поиск еды, `parts.py` — мясо и гарнир, `features.py` — вектора фото, `build.py` — обучение и сборка, `goods.py` — база товаров из выгрузки Open Food Facts и `local.tsv` (товары Казахстана, собраны вручную), `packs.py` — отпечатки упаковок, `report.json` — точность |
+| `ml/` | `export.py` — модель в tflite, `squeeze.py` — её сжатие, `spot.py` — поиск еды, `parts.py` — мясо и гарнир, `food.py` — еда или не еда, `features.py` — вектора фото, `build.py` — обучение и сборка, `goods.py` — база товаров из выгрузки Open Food Facts и `local.tsv` (товары Казахстана, собраны вручную), `packs.py` — отпечатки упаковок, `report.json` — точность |
 
 Ключи API лежат в хранилище приложения без дополнительного шифрования. Они не попадают в копию дневника и облако Android.
 
@@ -69,6 +69,7 @@ cd android && ./gradlew assembleRelease
 | PP-OCRv5 (PaddleOCR) | Apache 2.0 |
 | [D-FINE-S](https://github.com/Peterande/D-FINE), обучена на [Objects365](https://www.objects365.org) | Apache 2.0; набор фото CC BY 4.0 |
 | [FoodSeg103](https://huggingface.co/datasets/EduardoPacheco/FoodSeg103), по нему модель отличает мясо от гарнира | Apache 2.0 |
+| [COCO](https://cocodataset.org), по нему модель отличает еду от остального | Аннотации CC BY 4.0 |
 | Звуки воды, записи и успеха | Свои, синтезированы |
 | ONNX Runtime (на странице и родной для Android) | MIT |
 | [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), иконки еды; часть нарисована здесь: `tools/food-icons.mjs` | MIT |
