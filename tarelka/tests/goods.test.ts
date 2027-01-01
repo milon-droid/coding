@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readFound } from '../src/lib/ai';
-import { Goods, sound } from '../src/lib/goods';
+import { gist, twin, Goods, sound } from '../src/lib/goods';
 import { boxes } from '../src/lib/ocr';
 import { headline, isPack, parseIndex, query, rank, similar, SURE } from '../src/lib/packs';
 
@@ -17,7 +17,7 @@ describe('товары', () => {
   it('русское и латинское написание звучат одинаково', () => {
     for (const [a, b] of [['Твикс', 'Twix'], ['Сникерс', 'Snickers'], ['Пикник', 'Picnic'], ['Марс', 'Mars']]) expect(sound(a)).toBe(sound(b));
   });
-  it.each([['твикс', /twix/i], ['сникерс', /snickers/i], ['пикник', /picnic/i], ['марс', /^mars/i], ['баунти', /bounty|баунти/i], ['лейс краб', /lay|лейс/i], ['арахис караван', /Караван/], ['чокопай', /чоко|choco/i], ['кириешки', /кириешки|kirieshki/i]])('поиск «%s»', (q, want) => {
+  it.each([['твикс', /twix/i], ['сникерс', /snickers|сникерс/i], ['пикник', /picnic/i], ['марс', /^mars/i], ['баунти', /bounty|баунти/i], ['лейс краб', /lay|лейс/i], ['арахис караван', /Караван/], ['чокопай', /чоко|choco/i], ['кириешки', /кириешки|kirieshki/i]])('поиск «%s»', (q, want) => {
     expect(goods.search(q)[0].name).toMatch(want);
   });
   it('арахис «Караван» узнаётся по надписям, даже без фото в базе', () => {
@@ -48,4 +48,17 @@ describe('ответ ИИ о товаре', () => {
   it('без адреса не выдаёт оценку за найденное', () => expect(readFound({ ...ok, source_url: 'сайт' })).toMatchObject({ basis: 'estimate', url: '' }));
   it('опасная ссылка не проходит', () => expect(readFound({ ...ok, source_url: 'javascript:alert(1)' }).url).toBe(''));
   it('не еда — ошибка', () => expect(() => readFound({ ...ok, found: false })).toThrow());
+});
+
+describe('без дублей', () => {
+  it('«Баунти минис» — один раз, и находится по-русски', () => {
+    for (const q of ['баунти минис', 'Bounty minis', 'баунти мини']) { const l = goods.search(q, 40).map((g) => g.name); expect(l.filter((n) => /^bounty (minis?|мини)(,|$)/i.test(n)).length, `${q}: ${l}`).toBe(1); expect(l.every((n) => /bounty|баунти/i.test(n))).toBe(true); }
+  });
+  it.each(['баунти', 'молоко', 'твикс', 'йогурт', 'кола', 'чипсы лейс', 'марс', 'сметана'])('«%s»: в списке нет двух одинаковых названий', (q) => {
+    const l = goods.search(q, 40).map((g) => gist(g.name, g.brand).join(' ')); expect(new Set(l).size).toBe(l.length);
+  });
+  it('разные вкусы и жирность не склеиваются', () => {
+    expect(twin(gist('Чипсы Lays краб'), gist('Чипсы Lays сыр'), 523, 523)).toBe(false); expect(gist('Молоко 2,5%')).not.toEqual(gist('Молоко 3,5%')); expect(gist('Bounty 5x2', 'MARS')).toEqual(gist('Шоколад Bounty')); expect(gist('mars', 'Mars').length).toBe(1);
+  });
+  it('чтение кусочками даёт ту же базу', async () => { const g = await Goods.load(readFileSync('public/goods/goods.tsv', 'utf8')); expect(g.list.length).toBe(goods.list.length); expect(g.search('баунти минис')[0].name).toBe(goods.search('баунти минис')[0].name); });
 });

@@ -72,10 +72,18 @@ test('штрихкоды', () => {
 });
 test('копия без ключей, чужой файл отклоняется', () => {
   const e: N.Entry = { id: 'a', date: '2026-01-01', time: 1, meal: 'lunch', title: '=1+1', eaten: 1, source: 's', items: [{ name: 'Рис; "x"', grams: 100, per100: { kcal: 130, p: 2.7, f: 0.3, c: 28 } }] };
-  const t = backup({ entries: [e], days: {}, products: {}, settings: { ...DEFAULTS, keys: { claude: 'SECRET' } } });
+  const t = backup({ plans: [], entries: [e], days: {}, products: {}, settings: { ...DEFAULTS, keys: { claude: 'SECRET' } } });
   expect(t).not.toContain('SECRET');
   expect(parseBackup(t).entries).toEqual([e]);
   expect(() => parseBackup('{}')).toThrow();
   expect(parseBackup(JSON.stringify({ app: 'tarelka', entries: [{ id: 1 }], days: [null] })).entries).toEqual([]);
   expect(toCsv([e])).toContain(`"'=1+1";"Рис; ""x"""`);
 });
+
+// План и журнал
+test('журнал написан для этой версии', async () => { const { LOG } = await import('../src/data/log'); const pkg = (await import('../package.json')).default; expect(`${LOG.version}.0`).toBe(pkg.version); });
+test('предупреждает о лишних жирах и называет причину', async () => {
+    const { forecast } = await import('../src/lib/plan'), e = (title: string, f: number, kcal: number) => ({ id: title, date: '2027-01-02', at: 0, meal: 'lunch', title, source: '', fav: false, eaten: 1, items: [{ id: title, name: title, grams: 100, per100: { kcal, p: 5, f, c: 5 } }] }) as never, goal = { kcal: 2000, p: 100, f: 68, c: 250 };
+    expect(forecast([e('Яйцо', 10, 150)], goal).over).toBeUndefined();
+    const r = forecast([e('Яйцо', 10, 150), e('Плов', 70, 700)], goal); expect(r.over?.k).toBe('f'); expect(r.over?.text).toMatch(/Жиров на 12.г больше нормы.*Плов/);
+  });

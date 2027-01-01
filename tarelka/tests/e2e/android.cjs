@@ -153,7 +153,7 @@ setInterval(async () => {
   for (let i = 0; i < 4 && tap(/text="(Next|NEXT|Got it|While using the app|OK|Turn on|No thanks)"/i); i++) await sleep(2500);
   let snap = 'снимок не сделан';
   if (tap(/(content-desc="(Shutter|Take photo|Capture)[^"]*"|resource-id="[^"]*shutter_button")/i)) { await sleep(6000); shot('04b-shot');
-    if (tap(/(content-desc="Done"|resource-id="[^"]*done_button")/i)) { await p.locator('#title, #fq, .fail').first().waitFor({ timeout: 90000 }); snap = 'снято камерой: ' + ((await p.locator('#title').count()) ? await p.inputValue('#title') : (await p.locator('main').innerText()).slice(0, 80)); shot('04c-result'); sh('input keyevent 4'); await sleep(1500); await btn('Добавить', { exact: true }).click().catch(() => {}); } }
+    if (tap(/(content-desc="Done"|resource-id="[^"]*done_button")/i)) { await p.locator('#title, #fq, .fail').first().waitFor({ timeout: 90000 }); snap = 'снято камерой: ' + ((await p.locator('#title').count()) ? await p.inputValue('#title') : (await p.locator('main:visible').innerText()).slice(0, 80)); shot('04c-result'); sh('input keyevent 4'); await sleep(1500); await btn('Добавить', { exact: true }).click().catch(() => {}); } }
   for (let i = 0; i < 3 && !top().includes(PKG); i++) { sh('input keyevent 4'); await sleep(2500); }
   assert(top().includes(PKG), 'не вернулись: ' + top());
 

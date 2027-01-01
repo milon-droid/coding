@@ -19,7 +19,8 @@ export interface Settings {
 export interface Remind { meals: boolean; water: boolean; move: boolean; breakfast: string; lunch: string; dinner: string; moveAt: string;
   /** Режим: подъём, отбой, подъём в выходные (пусто — как в будни); вода по списку; предупреждать о еде ночью. */
   wake: string; bed: string; wakeOff: string; waterAt: string[]; night: boolean }
-export interface State { entries: Entry[]; days: Record<string, Day>; settings: Settings; products: Record<string, Food> }
+/** plans — задуманная еда: отдельный список, чтобы её никто не посчитал съеденной. */
+export interface State { entries: Entry[]; plans: Entry[]; days: Record<string, Day>; settings: Settings; products: Record<string, Food> }
 
 export const DEFAULTS: Settings = {
   goal: { kcal: 2000, p: 100, f: 67, c: 249 }, water: 2000,
@@ -27,7 +28,7 @@ export const DEFAULTS: Settings = {
   cup: 250, fest: 'auto', pantry: [], health: false, coach: true, sound: true, theme: 'auto', look: 'cub', gear: false, ears: false, level: {}, desk: false, hidden: {}, asked: false,
   remind: { meals: false, water: false, move: false, breakfast: '08:30', lunch: '13:00', dinner: '19:00', moveAt: '18:00', wake: '07:30', bed: '23:00', wakeOff: '', waterAt: ['08:00', '10:15', '12:35', '14:50', '17:05', '19:15', '21:30'], night: true },
 };
-export let state: State = { entries: [], days: {}, settings: DEFAULTS, products: {} };
+export let state: State = { entries: [], plans: [], days: {}, settings: DEFAULTS, products: {} };
 
 const listeners = new Set<() => void>();
 export const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
@@ -85,23 +86,23 @@ export async function openStore() {
     req<Entry[]>(tx.objectStore('entries').getAll()), req<Day[]>(tx.objectStore('days').getAll()),
     req<Settings | undefined>(tx.objectStore('kv').get('settings')), req<Record<string, Food> | undefined>(tx.objectStore('kv').get('products')),
   ]);
-  state = { entries, days: Object.fromEntries(days.map((d) => [d.date, d])), settings: { ...DEFAULTS, ...settings, remind: { ...DEFAULTS.remind, ...settings?.remind, ...fromOld(settings?.remind) } }, products: products ?? {} };
+  state = { entries: entries.filter((e) => !e.plan), plans: entries.filter((e) => e.plan), days: Object.fromEntries(days.map((d) => [d.date, d])), settings: { ...DEFAULTS, ...settings, remind: { ...DEFAULTS.remind, ...settings?.remind, ...fromOld(settings?.remind) } }, products: products ?? {} };
   navigator.storage?.persist?.().catch(() => {});
   emit();
 }
 
 /** Сброс: стирает один день или весь дневник. Норма, ИИ и режим остаются. Возвращает отмену. */
 export async function wipe(date?: string): Promise<() => Promise<void>> {
-  const hit = (x: { date: string }) => !date || x.date === date, entries = state.entries.filter(hit), days = Object.values(state.days).filter(hit);
+  const hit = (x: { date: string }) => !date || x.date === date, entries = [...state.entries, ...state.plans].filter(hit), days = Object.values(state.days).filter(hit);
   const run = async (fn: (e: IDBObjectStore, d: IDBObjectStore) => void) => {
     const tx = db.transaction(['entries', 'days'], 'readwrite'); fn(tx.objectStore('entries'), tx.objectStore('days'));
     await new Promise<void>((ok, no) => { tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => no(tx.error); });
   };
   await run((e, d) => { entries.forEach((x) => e.delete(x.id)); days.forEach((x) => d.delete(x.date)); });
-  state = { ...state, entries: state.entries.filter((x) => !hit(x)), days: Object.fromEntries(Object.entries(state.days).filter(([, x]) => !hit(x))) }; emit();
+  state = { ...state, entries: state.entries.filter((x) => !hit(x)), plans: state.plans.filter((x) => !hit(x)), days: Object.fromEntries(Object.entries(state.days).filter(([, x]) => !hit(x))) }; emit();
   return async () => {
     await run((e, d) => { entries.forEach((x) => e.put(x)); days.forEach((x) => d.put(x)); });
-    state = { ...state, entries: [...state.entries, ...entries], days: { ...state.days, ...Object.fromEntries(days.map((x) => [x.date, x])) } }; emit();
+    state = { ...state, entries: [...state.entries, ...entries.filter((e) => !e.plan)], plans: [...state.plans, ...entries.filter((e) => e.plan)], days: { ...state.days, ...Object.fromEntries(days.map((x) => [x.date, x])) } }; emit();
   };
 }
 
@@ -114,11 +115,12 @@ async function write(store: string, fn: (s: IDBObjectStore) => void) {
 
 export async function saveEntry(e: Entry) {
   await write('entries', (s) => s.put(e));
-  state = { ...state, entries: [...state.entries.filter((x) => x.id !== e.id), e] }; emit();
+  const rest = (l: Entry[]) => l.filter((x) => x.id !== e.id);
+  state = { ...state, entries: e.plan ? rest(state.entries) : [...rest(state.entries), e], plans: e.plan ? [...rest(state.plans), e] : rest(state.plans) }; emit();
 }
 export async function deleteEntry(id: string) {
   await write('entries', (s) => s.delete(id));
-  state = { ...state, entries: state.entries.filter((x) => x.id !== id) }; emit();
+  state = { ...state, entries: state.entries.filter((x) => x.id !== id), plans: state.plans.filter((x) => x.id !== id) }; emit();
 }
 /** Правки одного дня и настроек идут по очереди: иначе два быстрых нажатия прочтут одно старое число, и одно пропадёт. */
 let line: Promise<unknown> = Promise.resolve();
@@ -143,7 +145,7 @@ export async function saveProduct(code: string, food: Food) {
 /** Резервная копия. Ключи API в неё не попадают. */
 export function backup(s: State): string {
   const { keys: _keys, ...settings } = s.settings;
-  return JSON.stringify({ app: 'tarelka', version: 1, entries: s.entries, days: Object.values(s.days), settings, products: s.products });
+  return JSON.stringify({ app: 'tarelka', version: 1, entries: [...s.entries, ...s.plans], days: Object.values(s.days), settings, products: s.products });
 }
 
 const num = (x: unknown) => typeof x === 'number' && Number.isFinite(x);

@@ -1,5 +1,6 @@
 import { look } from '../lib/update';
 import { Update } from './Update';
+import { LogList } from './Log';
 import { Link } from './Link';
 import { pull } from '../lib/health';
 import { useEffect, useRef, useState, type Dispatch } from 'preact/hooks';
@@ -17,7 +18,7 @@ import { Moon, Santa, Sun } from './faces';
 import { errText, once, Flip, fmt, Head, Icon, IconBtn, Num, toast, Toggle, useStore } from './kit';
 
 const START: P = { sex: 'f', age: 30, height: 168, weight: 65, activity: 1.375, aim: 'keep' };
-export type Part = 'norm' | 'remind' | 'ai' | 'phone' | 'people' | 'data';
+export type Part = 'norm' | 'remind' | 'ai' | 'phone' | 'people' | 'data' | 'log';
 
 export function Settings({ start, onBack }: { start?: Part; onBack: () => void }) {
   const { settings: s } = useStore(), [open, setOpen] = useState<Part | null>(start ?? (s.profile ? null : 'norm')), fest = isFest(s), dark = useDark(s.theme);
@@ -36,8 +37,9 @@ export function Settings({ start, onBack }: { start?: Part; onBack: () => void }
       {part('phone', 'widget', 'Виджеты и часы', s.health ? 'Часы подключены' : 'Экран телефона, Samsung Health, Xiaomi', () => <OnPhone s={s} put={put} />)}
       {part('people', 'heart', 'Ещё один человек', people.list.length ? `Сейчас: ${people.list.find((p) => p.id === people.who)?.name ?? 'я'}` : 'Отдельный дневник на этом телефоне', () => <Persons />)}
       {part('data', 'save', 'Мои данные', 'Копия, восстановление, сброс', () => <Data />)}
+      {part('log', 'again', `Версия ${__VERSION__}`, 'Что нового', () => <LogList />)}
       <Update />
-      <p class="sub pad">Тарелочник {__VERSION__}. Дневник хранится только на этом телефоне.</p>{phone && <p class="sub pad"><button type="button" class="link" onClick={once(() => look(true).then((x) => { if (!x) toast('У вас последняя версия'); }).catch((e) => toast(errText(e))))}>Проверить обновление</button></p>}
+      <p class="sub pad">Дневник хранится только на этом телефоне.</p>{phone && <p class="sub pad"><button type="button" class="link" onClick={once(() => look(true).then((x) => { if (!x) toast('У вас последняя версия'); }).catch((e) => toast(errText(e))))}>Проверить обновление</button></p>}
     </main>
   );
 }

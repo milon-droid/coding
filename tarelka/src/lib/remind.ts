@@ -36,7 +36,10 @@ export function plan(s: State, now = new Date()): Note[] {
     if (r.meals) FOOD.forEach(([meal, key, name], i) => {
       // В выходной завтрак сдвигается вслед за подъёмом.
       const t = asleep(r[key], sleep) && meal === 'breakfast' ? hm(mins(wake) + 30) : r[key];
-      if (!asleep(t, sleep) && !s.entries.some((e) => e.date === date && e.meal === meal)) out.push({ id: id + i, at: when(t), kind: 'food', title: `${name}: что на тарелке?`, body: 'Сфотографируйте или скажите вслух' });
+      if (!asleep(t, sleep) && !s.entries.some((e) => e.date === date && e.meal === meal)) {
+        const list = (s.plans ?? []).filter((e) => e.date === date && e.meal === meal).map((e) => e.title);
+        out.push({ id: id + i, at: when(t), kind: 'food', ...(list.length ? { title: `${name}: ${list.join(', ')}`, body: 'Так вы решили в плане' } : { title: `${name}: что на тарелке?`, body: 'Сфотографируйте или скажите вслух' }) });
+      }
     });
     if (r.water) {
       const list = sorted(r.waterAt, r.wake).filter((t) => !asleep(t, sleep)).slice(0, 15);

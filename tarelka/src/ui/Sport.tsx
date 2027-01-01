@@ -8,7 +8,7 @@ import { SCENES } from '../lib/rig';
 import { cheer, hush, tell } from '../lib/coach';
 import { saveDay, saveSettings, state } from '../lib/store';
 import { burst, isFest, Snow } from './fest';
-import { Bar, errText, fmt, Head, Icon, IconBtn, Num, once, toast, useBack, useStore, Page } from './kit';
+import { Bar, errText, fmt, Head, Icon, IconBtn, Step, once, toast, useBack, useStore, Page } from './kit';
 import { Link } from './Link';
 import { LookBtn, Pic, Show } from './Show';
 import { Watch } from './Watch';
@@ -101,18 +101,21 @@ export function Sport({ onOpen }: { onOpen: (id: string) => void }) {
   const [label, met] = HAND[what] ?? ['', 4], own = !HAND[what], title = own ? name.trim() : label, spent = burn(met * PACE[pace][1], kg, min * 60);
   useEffect(() => { if (!phone || !s.health) return; const d = new Date(); d.setHours(0, 0, 0, 0); Phone.healthRead({ from: +d, to: Date.now() }).then(setH, () => setH(null)); Phone.healthApps().then((r) => setSrc(r.apps.filter((a) => a.on).map((a) => a.name)), () => {}); }, [s.health]);
   useEffect(() => { pulse().catch(() => {}); pull(true).catch(() => {}); }, []);
-  const [part, setPart] = useState(parts), all = GROUPS.filter((g) => !!g.part === part && (!g.fest || fest)), did = new Set(moves.map((m) => m.set?.split(':')[0])), plus = earned([{ title, kcal: Math.round(spent), own }], s.profile?.activity);
+  const [open, setOpen] = useState(false), [part, setPart] = useState(parts), all = GROUPS.filter((g) => !!g.part === part && (!g.fest || fest)), did = new Set(moves.map((m) => m.set?.split(':')[0])), plus = earned([{ title, kcal: Math.round(spent), own }], s.profile?.activity);
   return (
     <main class="sport"><Page title="Движение" t="sport" />
       {(moves.length > 0 || h) && <section class={h && h.kcal > 0 && moves.length ? 'facts four' : 'facts'}>{h && <div><b>{fmt(h.steps)}</b><span>шагов</span></div>}{h && h.kcal > 0 && <div><b>{fmt(h.kcal)}</b><span>активных ккал за день</span></div>}{moves.length > 0 && <><div><b>{fmt(moves.reduce((a, m) => a + m.kcal, 0))}</b><span>ккал на тренировках</span></div><div><b>{fmt(moves.reduce((a, m) => a + m.min, 0))}</b><span>мин тренировок</span></div></>}</section>}
       {h && <p class="sub from">Шаги{h.kcal > 0 ? ' и активные ккал' : ''}: {src.length ? src.join(', ') : 'Health Connect'}</p>}
-      <section class="own"><details><summary>Записать своё<small>Снег, прогулка, уборка</small></summary><div class="chips">{[...HAND.map((o) => o[0]), 'Своё'].map((l, i) => <button type="button" key={l} aria-pressed={what === i} onClick={() => setWhat(i)}>{l}</button>)}</div>
+      <section class="fold own"><button type="button" class="line" aria-expanded={open} onClick={() => setOpen(!open)}><i class="dot"><Icon n="plus" /></i><span class="grow"><b>Записать своё занятие</b><small>Снег, прогулка, уборка</small></span><Icon n="next" /></button>
+        {open && <div class="inside"><h3>Чем занимались<span>ккал за {min} мин</span></h3><div class="acts" role="group" aria-label="Занятие">{[...HAND.map((o) => [o[0], o[1]] as const), ['Своё', 4] as const].map(([l, met], i) => <button type="button" key={l} aria-pressed={what === i} onClick={() => setWhat(i)}><b>{l}</b><small>{fmt(burn(met * PACE[pace][1], kg, min * 60))} ккал</small></button>)}</div>
         {own && <label class="field own-name" for="own"><span>Чем занимались</span><input id="own" maxLength={40} placeholder="Например, мыл машину" value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>}
-        <div class="seg pace" role="group" aria-label="Темп">{PACE.map(([l], i) => <button type="button" key={l} aria-pressed={pace === i} onClick={() => setPace(i)}>{l}</button>)}</div>
-        <Num id="mv" label="Сколько минут" min={1} max={600} value={min} onSet={setMin} /><button type="button" class="btn wide" disabled={!title} onClick={once(() => record(title, min, spent, undefined, own).then(() => toast(plus ? `Записано, +${fmt(plus)} ккал к остатку` : 'Записано. Это уже учтено в вашей норме')).catch((e) => toast(errText(e))))}>Записать · {fmt(spent)} ккал</button></details><Link /></section>
+        <h3>Темп</h3><div class="seg pace" role="group" aria-label="Темп">{PACE.map(([l], i) => <button type="button" key={l} aria-pressed={pace === i} onClick={() => setPace(i)}>{l}</button>)}</div>
+        <h3>Сколько минут</h3><div class="mins"><Step value={min} label="Минуты" unit="мин" min={5} onMinus={() => setMin(Math.max(5, min - 5))} onPlus={() => setMin(Math.min(600, min + 5))} /><div class="chips small">{[15, 30, 45, 60, 90].map((m) => <button type="button" key={m} aria-pressed={min === m} onClick={() => setMin(m)}>{m}</button>)}</div></div>
+        <button type="button" class="btn wide" disabled={!title} onClick={once(() => record(title, min, spent, undefined, own).then(() => { setOpen(false); toast(plus ? `Записано, +${fmt(plus)} ккал к остатку` : 'Записано. Это уже учтено в вашей норме'); }).catch((e) => toast(errText(e))))}>Записать · {fmt(spent)} ккал</button></div>}</section>
+      {moves.length > 0 && <section><h2>Сегодня</h2>{moves.map((m, i) => <div class="entry" key={m.hc ?? m.time}><span class="ph" style={{ background: 'var(--leaf)' }}><Icon n="run" /></span><span class="grow"><b>{m.title}</b><small>{fmt(m.min)} мин{m.hc ? `, ${m.app ?? 'Health Connect'}` : ''}</small></span><strong>{fmt(m.kcal)}</strong><IconBtn n="close" label={`Убрать: ${m.title}`} onClick={() => saveDay(dayKey(), (d) => ({ moves: d.moves?.filter((x) => x.time !== m.time || x.hc !== m.hc), ...(m.hc ? { gone: [...(d.gone ?? []), m.hc] } : {}) })).catch((e) => toast(errText(e)))} /></div>)}</section>}
+      <Link />
       <div class="chips seg">{([[false, 'Всё тело'], [true, 'По частям']] as const).map(([v, l]) => <button type="button" key={l} aria-pressed={part === v} onClick={() => { parts = v; setPart(v); }}>{l}</button>)}</div>
       <section class={part ? 'plans parts' : 'plans'}>{all.map((g) => { const p = planOf(g, setOf(g, dayKey(), days), s.gear, s.level[g.id]); return <button type="button" key={g.id} style={{ '--c': g.color }} onClick={() => onOpen(g.id)}><span class="grow"><b>{g.title}</b><small>{g.sub}</small><em>{did.has(g.id) ? 'Сделано' : `${Math.round(seconds(p) / 60)} мин`}</em></span><Pic m={move(g.fest ? 'snow' : p.list[1])} /></button>; })}</section>
-      {moves.length > 0 && <section><h2>Сегодня</h2>{moves.map((m, i) => <div class="entry" key={m.hc ?? m.time}><span class="ph" style={{ background: 'var(--leaf)' }}><Icon n="run" /></span><span class="grow"><b>{m.title}</b><small>{fmt(m.min)} мин{m.hc ? `, ${m.app ?? 'Health Connect'}` : ''}</small></span><strong>{fmt(m.kcal)}</strong><IconBtn n="close" label={`Убрать: ${m.title}`} onClick={() => saveDay(dayKey(), (d) => ({ moves: d.moves?.filter((x) => x.time !== m.time || x.hc !== m.hc), ...(m.hc ? { gone: [...(d.gone ?? []), m.hc] } : {}) })).catch((e) => toast(errText(e)))} /></div>)}</section>}
     </main>
   );
 }

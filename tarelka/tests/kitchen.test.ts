@@ -64,7 +64,7 @@ test('набор меняется каждый день и не повторяе
 });
 test('режим дня', () => {
   const t = timetable('10:00', '01:00'); expect(t.waterAt[0]).toBe('10:30'); expect(t.waterAt.at(-1)).toBe('23:30'); expect(t.breakfast).toBe('11:00');
-  const r = { ...DEFAULTS.remind, wake: '10:00', bed: '01:00', ...t, water: true, meals: true, move: true }, s: State = { entries: [], days: {}, products: {}, settings: { ...DEFAULTS, remind: r } };
+  const r = { ...DEFAULTS.remind, wake: '10:00', bed: '01:00', ...t, water: true, meals: true, move: true }, s: State = { plans: [], entries: [], days: {}, products: {}, settings: { ...DEFAULTS, remind: r } };
   const hours = plan(s, new Date(2027, 0, 4, 12)).map((x) => x.at.getHours() + x.at.getMinutes() / 60); expect(hours.length).toBeGreaterThan(40); expect(hours.every((h) => h >= 10 || h < 1)).toBe(true);
   // Суббота: встаёт в 12, раньше не будим, завтрак сдвигается.
   r.wakeOff = '12:00'; const sat = plan(s, new Date(2027, 0, 9, 1, 30)).filter((x) => x.at.getDate() === 9); expect(Math.min(...sat.map((x) => x.at.getHours()))).toBe(12); expect(sat.some((x) => x.title.startsWith('Завтрак'))).toBe(true);
@@ -73,7 +73,7 @@ test('режим дня', () => {
   const late = { ...s, settings: { ...s.settings, remind: { ...r, waterAt: ['00:30'] } } }; expect(plan(late, new Date(2027, 0, 5, 0, 10)).filter((x) => x.kind === 'water')[0].at.getDate()).toBe(5);
 });
 test('напоминания', () => {
-  const s = (over: object): State => ({ entries: [], days: {}, products: {}, settings: { ...DEFAULTS, remind: { ...DEFAULTS.remind, ...over } } }), now = new Date(2026, 11, 31, 12, 0);
+  const s = (over: object): State => ({ plans: [], entries: [], days: {}, products: {}, settings: { ...DEFAULTS, remind: { ...DEFAULTS.remind, ...over } } }), now = new Date(2026, 11, 31, 12, 0);
   expect(plan(s({}), now)).toEqual([]);
   const m = plan(s({ meals: true }), now); expect(m.length).toBe(20); expect(m[0].at.getHours()).toBe(13); expect(m.at(-1)!.at.getMonth()).toBe(0);
   const w = s({ water: true }); const all = plan(w, now).filter((n) => n.at.getDate() === 31).length;
@@ -83,7 +83,7 @@ test('напоминания', () => {
   expect(plan(s({ water: true, waterAt: ['03:00', '04:00'] }), now)).toEqual([]);
 });
 test('копия: полдник, тренировки и свои товары', () => {
-  const s: State = { entries: [{ id: '1', date: '2026-12-31', time: 1, meal: 'party', title: 'a', eaten: 1, source: '', items: [] }], days: { '2026-12-31': { date: '2026-12-31', water: 1, moves: [{ title: 'x', min: 5, kcal: 20, time: 1 }] } }, products: { x: { name: 'x', portion: 1, per100: { kcal: 1, p: 1, f: 1, c: 1 } } }, settings: DEFAULTS };
+  const s: State = { plans: [], entries: [{ id: '1', date: '2026-12-31', time: 1, meal: 'party', title: 'a', eaten: 1, source: '', items: [] }], days: { '2026-12-31': { date: '2026-12-31', water: 1, moves: [{ title: 'x', min: 5, kcal: 20, time: 1 }] } }, products: { x: { name: 'x', portion: 1, per100: { kcal: 1, p: 1, f: 1, c: 1 } } }, settings: DEFAULTS };
   const b = parseBackup(backup(s)); expect(b.entries).toEqual(s.entries); expect(b.days).toEqual(Object.values(s.days)); expect(b.products).toEqual(s.products);
   expect(parseBackup(JSON.stringify({ app: 'tarelka', entries: [], days: [] })).products).toEqual({});
 });

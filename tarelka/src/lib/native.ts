@@ -82,15 +82,17 @@ function sync(fest: () => boolean) {
     if (state.settings.desk) { const all = state.days[date]?.moves ?? []; await Phone.desk({ on: true, wake: wakeOn(date, r), bed: r.bed, moved: all.length ? all[all.length - 1].time : 0 }).catch(() => {}); }
   }, 400);
 }
-let busy: Promise<void> = Promise.resolve();
+let busy: Promise<void> = Promise.resolve(), planned = '';
 function schedule() {
   busy = busy.catch(() => {}).then(async () => {
     const r = state.settings.remind, on = r.meals || r.water || r.move;
     const { LocalNotifications: N } = await import('@capacitor/local-notifications');
+    // Те же напоминания заново не ставим: это десятки обращений к телефону после каждой записи.
+    const next = on ? plan(state) : [], sign = JSON.stringify(next), allowed = on && (await N.checkPermissions()).display === 'granted'; if (sign + allowed === planned) return; planned = '';
     const old = (await N.getPending()).notifications; if (old.length) await N.cancel({ notifications: old.map((n) => ({ id: n.id })) });
-    if (!on || (await N.checkPermissions()).display !== 'granted') return;
-    const list = plan(state); if (!list.length) return;
+    const list = allowed ? next : []; if (!list.length) { planned = sign + allowed; return; }
     await N.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true }, /* точный будильник не нужен: за ним Android 14+ уводит в системные настройки */ isExactNotification: false, extra: { go: n.kind }, channelId: 'remind', smallIcon: 'ic_note' })) });
+    planned = sign + allowed;
   });
   return busy;
 }

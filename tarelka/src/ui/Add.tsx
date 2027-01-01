@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { loadGoods, type Good } from '../lib/goods';
+import { gist, loadGoods, type Good } from '../lib/goods';
 import { understand } from '../lib/say';
 import { aiName, analyze, hasAi, hasLlm, PROVIDERS, type Photo } from '../lib/ai';
 import { lookup } from '../lib/barcode';
 import { readPhoto, thumb } from '../lib/files';
 import { classify, type Look, trust, warm } from '../lib/offline';
 import { SURE } from '../lib/packs';
-import { dayKey, shiftDay, type Entry, type Food } from '../lib/nutrition';
+import { dayKey, MEALS, shiftDay, type Entry, type Food, type Meal } from '../lib/nutrition';
+import { planned } from '../lib/plan';
 import { addWater, deleteEntry, saveEntry, saveSettings } from '../lib/store';
+import { DISHES } from '../data/dishes';
+import { FOODS } from '../data/foods';
 import { shared } from '../lib/shared';
 import { Pic } from './Dish';
 import { Find } from './Find';
@@ -20,9 +23,11 @@ import { dayTitle } from './Today';
 import { chime, drank } from '../lib/native';
 
 type View = 'menu' | 'scan' | 'search' | 'say' | 'find';
+/** С чего обычно начинают план: лёгкое и привычное. */
+const EASY: Record<Meal, string[]> = { breakfast: ['Яйцо варёное', 'Овсянка на молоке', 'Творог 5%', 'Омлет', 'Хлеб белый', 'Банан', 'Чай с молоком', 'Кофе с молоком', 'Сыр'], lunch: ['Борщ', 'Гречка отварная', 'Куриная грудка отварная', 'Рис отварной', 'Плов с курицей', 'Салат овощной с маслом', 'Лагман', 'Бешбармак', 'Компот'], dinner: ['Куриная грудка отварная', 'Гречка отварная', 'Салат овощной с маслом', 'Творог 5%', 'Омлет', 'Рыба запечённая', 'Картофельное пюре', 'Кефир 2,5%', 'Яйцо варёное'], snack: ['Яблоко', 'Банан', 'Кефир 2,5%', 'Творог 5%', 'Грецкий орех', 'Йогурт греческий', 'Мандарин', 'Груша', 'Чай без сахара'], noon: ['Яблоко', 'Банан', 'Кефир 2,5%', 'Творог 5%', 'Чай без сахара', 'Груша'], party: ['Бешбармак', 'Плов с бараниной', 'Баурсаки', 'Салат овощной с маслом', 'Компот', 'Чай с молоком'] };
 export type Start = 'cam' | 'say' | 'again' | 'find';
 
-export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: string; start?: Start; onDrinks: () => void; onBack: () => void; onDraft: (d: Draft) => void; onDone: () => void }) {
+export function Add({ date, start, plan, onBack, onDraft, onDone, onDrinks }: { /** Составляем план на этот приём. */ plan?: Meal; date: string; start?: Start; onDrinks: () => void; onBack: () => void; onDraft: (d: Draft) => void; onDone: () => void }) {
   const { settings, entries, products } = useStore();
   const [view, setView] = useState<View>(start === 'say' ? 'say' : start === 'find' ? 'search' : 'menu'), [busy, setBusy] = useState<{ t: string; src?: string } | null>(null);
   const [failed, setFailed] = useState<{ msg: string; photo?: Photo } | null>(null);
@@ -89,7 +94,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
   /** Сказанное разбираем на телефоне. Чего не поняли, отдаём ИИ, если он подключён. */
   const describe = async (text: string) => {
     const id = ++run.current, goods = await loadGoods().catch(() => null);
-    const said = understand(text, settings.cup, Object.values(products), (q) => goods?.exact(q)), day = said.back ? shiftDay(dayKey(), -said.back) : date;
+    const said = understand(text, settings.cup, Object.values(products), (q) => goods?.exact(q)), day = said.back && !plan ? shiftDay(dayKey(), -said.back) : date;
     if (llm && (said.miss.length || !said.items.length)) {
       setBusy({ t: 'Считаю калории' });
       try { const r = await analyze(settings, { mode: 'text', photos: [], note: text }); if (run.current === id) { const e = newEntry(day, r.title, r.items, src); onDraft({ entry: { ...e, meal: said.meal ?? e.meal }, comment: r.comment }); } return; }
@@ -97,7 +102,7 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
     }
     // Воду считаем бокалами воды, а не едой.
     const ml = said.items.filter((i) => i.name === 'Вода').reduce((s, i) => s + i.grams, 0); said.items = said.items.filter((i) => i.name !== 'Вода');
-    if (ml) { await sip(day, ml); if (!said.items.length && !said.miss.length) return onDone(); }
+    if (ml && !plan) { await sip(day, ml); if (!said.items.length && !said.miss.length) return onDone(); }
     if (!said.items.length) return toast('Не узнал еду. Скажите проще: «два банана»');
     const e = newEntry(day, said.items.map((i) => i.name).slice(0, 2).join(', '), said.items, 'Голос');
     onDraft({ entry: { ...e, meal: said.meal ?? e.meal }, comment: said.miss.length ? `Не нашёл: ${said.miss.join(', ')}. Добавьте вручную.` : '' });
@@ -111,8 +116,8 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
     } catch (e) { if (run.current === id) setFailed({ msg: errText(e) }); } finally { if (run.current === id) setBusy(null); }
   };
   const again = once(async (e: Entry) => {
-    const n = newEntry(date, e.title, e.items, e.source, e.photo);
-    try { await saveEntry(n); chime('saved'); toast('Записано в дневник', () => { deleteEntry(n.id).catch((x) => toast(errText(x))); }); onDone(); } catch (x) { toast(errText(x)); }
+    const fresh = newEntry(date, e.title, e.items, e.source, e.photo), n = plan ? planned(fresh, plan) : fresh;
+    try { await saveEntry(n); chime('saved'); toast(plan ? 'Добавлено в план' : 'Записано в дневник', () => { deleteEntry(n.id).catch((x) => toast(errText(x))); }); onDone(); } catch (x) { toast(errText(x)); }
   });
   const input = (ref: typeof cam, id: string, mode: 'meal' | 'label', capture: boolean) => (
     <input ref={ref} id={id} type="file" accept="image/*" {...(capture ? { capture: 'environment' as const } : {})} hidden onChange={(x) => { onPhoto(x.currentTarget.files?.[0], mode); x.currentTarget.value = ''; }} />);
@@ -124,23 +129,25 @@ export function Add({ date, start, onBack, onDraft, onDone, onDrinks }: { date: 
     const small = ask.photo ? await thumb(ask.photo.dataUrl).catch(() => undefined) : undefined;
     onDraft({ entry: newEntry(date, f.name, [foodItem(f)], source, small), full: ask.photo?.dataUrl, comment, text: ask.text, vec: ask.vec, learn: true, goods: [f] });
   }} />;
-  if (view === 'search') return <FoodSearch title="Поиск еды" onBack={() => setView('menu')} onPick={(f) => (f.name === 'Вода' ? sip(date, settings.cup).then(onDone) : onDraft({ entry: newEntry(date, f.name, [foodItem(f)], 'Справочник') }))} />;
+  if (view === 'search') return <FoodSearch title="Поиск еды" onBack={() => setView('menu')} onPick={(f) => (f.name === 'Вода' && !plan ? sip(date, settings.cup).then(onDone) : onDraft({ entry: newEntry(date, f.name, [foodItem(f)], 'Справочник') }))} />;
 
   // Избранное, затем недавнее без повторов.
-  const seen = new Set<string>(), quick = entries.filter((e) => e.time > (settings.hidden[e.title] ?? 0)).sort((a, b) => Number(!!b.fav) - Number(!!a.fav) || b.time - a.time).filter((e) => !seen.has(e.title) && seen.add(e.title)).slice(0, start === 'again' ? 24 : 8);
+  const seen = new Set<string>(), fresh = (t: string) => { if (seen.has(t)) return false; seen.add(t); const k = `=${gist(t).join(' ')}`; return !seen.has(k) && !!seen.add(k); }, quick = entries.filter((e) => e.time > (settings.hidden[e.title] ?? 0)).sort((a, b) => Number(!!b.fav) - Number(!!a.fav) || b.time - a.time).filter((e) => fresh(e.title)).slice(0, start === 'again' ? 24 : 8);
   // Убранное вернётся, если съесть это снова.
   const hide = (title: string) => { const was = settings.hidden; saveSettings({ hidden: { ...was, [title]: Date.now() } }).then(() => toast('Убрано из списка', () => { saveSettings({ hidden: was }); })).catch((x) => toast(errText(x))); };
   const way = (i: string, l: string, on: () => void) => <button type="button" class="way" onClick={on}><Icon n={i} /><b>{l}</b></button>;
   return (
-    <main><Head title={date === dayKey() ? 'Добавить еду' : `Добавить: ${dayTitle(date).toLowerCase()}`} onBack={onBack} t="add" />
+    <main><Head title={plan ? `${MEALS[plan]}, план` : date === dayKey() ? 'Добавить еду' : `Добавить: ${dayTitle(date).toLowerCase()}`} onBack={onBack} t="add" />
       {failed && <section class="fail" role="alert"><p>{failed.msg}</p>{failed.photo && <button type="button" class="btn ghost" onClick={() => tryOffline(failed.photo!)}>Узнать блюдо без интернета</button>}</section>}
-      <Offer />
+      {!plan && <Offer />}
       <section class="ways">
+        {plan ? <><button type="button" class="way main" onClick={() => setView('search')}><Icon n="search" /><b>Найти еду</b></button>{way('mic', 'Голос', () => setView('say'))}{way('cup', 'Напиток', onDrinks)}{way('barcode', 'Штрихкод', () => setView('scan'))}</> : <>
         <button type="button" class="way main" onClick={() => cam.current!.click()}><Icon n="camera" /><b>Сфотографировать</b></button>
         {way('image', 'Галерея', () => gal.current!.click())}{way('barcode', 'Штрихкод', () => setView('scan'))}{way('search', 'Найти', () => setView('search'))}
-        {way('mic', 'Голос', () => setView('say'))}{way('cup', 'Напиток', onDrinks)}{llm ? way('label', 'Этикетка', () => lab.current!.click()) : way('plus', 'Свой продукт', () => setView('search'))}
+        {way('mic', 'Голос', () => setView('say'))}{way('cup', 'Напиток', onDrinks)}{llm ? way('label', 'Этикетка', () => lab.current!.click()) : way('plus', 'Свой продукт', () => setView('search'))}</>}
       </section>
-      {quick.length > 0 && <section ref={recent}><h2>Ещё раз</h2><div class="list">{quick.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => again(e)}><Pic name={e.title} src={e.photo} /><span class="grow"><b>{e.title}</b>{e.fav && <small>Избранное</small>}</span><strong>{fmt(e.items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0))}</strong></button><IconBtn n="close" label={`Убрать из списка: ${e.title}`} onClick={() => hide(e.title)} /></div>)}</div></section>}
+      {plan && <section><h2>Быстрый выбор</h2><div class="often">{EASY[plan].map((n) => FOODS.find((f) => f.name === n) ?? DISHES.find((f) => f.name === n)).filter((f): f is Food => !!f).map((f) => <button type="button" key={f.name} onClick={() => onDraft({ entry: newEntry(date, f.name, [foodItem(f)], 'Справочник') })}><Pic name={f.name} /><span>{f.name}</span></button>)}</div></section>}
+      {quick.length > 0 && <section ref={recent}><h2>{plan ? 'Что вы едите чаще' : 'Ещё раз'}</h2><div class="list">{quick.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => again(e)}><Pic name={e.title} src={e.photo} /><span class="grow"><b>{e.title}</b>{e.fav && <small>Избранное</small>}</span><strong>{fmt(e.items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0))}</strong></button><IconBtn n="close" label={`Убрать из списка: ${e.title}`} onClick={() => hide(e.title)} /></div>)}</div></section>}
       {input(cam, 'cam', 'meal', true)}{input(gal, 'gal', 'meal', false)}{input(lab, 'lab', 'label', true)}
     </main>
   );

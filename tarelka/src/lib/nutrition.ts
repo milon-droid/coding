@@ -16,6 +16,8 @@ export interface Entry {
   items: Item[]; eaten: number; photo?: string; source: string; fav?: boolean;
   /** Отпечаток фото, если человек поправил блюдо: по нему приложение узнаёт похожее в следующий раз. */
   vec?: string;
+  /** Ещё не съедено, только задумано. Такие записи живут отдельно и в съеденное не входят. */
+  plan?: boolean;
 }
 export interface Move { title: string; min: number; kcal: number; time: number; set?: string; hr?: number; /** Номер в Health Connect. */ hc?: string; app?: string; /** Своё занятие: прибавляется к норме всегда. */ own?: boolean }
 export interface Day { date: string; water: number; weight?: number; moves?: Move[]; /** Тренировки с часов, которые человек убрал. */ gone?: string[] }

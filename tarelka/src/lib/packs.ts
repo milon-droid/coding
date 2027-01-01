@@ -7,7 +7,7 @@ import { remembered } from './rank';
 
 interface Meta { rows: number[]; dim: number; mean: string; proj: string; pack: string; bias: number }
 interface Index { rows: number[]; dim: number; mean: Float32Array; proj: Float32Array; pack: Float32Array; bias: number; mat: Int8Array }
-const floats = (s: string) => new Float32Array(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
+const floats = (s: string) => { const t = atob(s), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return new Float32Array(b.buffer); };
 export const parseIndex = (m: Meta, mat: Int8Array): Index => ({ ...m, mean: floats(m.mean), proj: floats(m.proj), pack: floats(m.pack), mat });
 
 let ready: Promise<Index> | undefined;
