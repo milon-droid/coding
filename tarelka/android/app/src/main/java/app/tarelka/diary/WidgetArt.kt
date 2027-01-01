@@ -149,7 +149,7 @@ class Art(private val c: Context, private val g: Canvas) {
             path.lineTo(w, h); path.close(); fill(Color.WHITE); p.shader = LinearGradient(0f, top, 0f, h, a, b, Shader.TileMode.CLAMP); g.drawPath(path, p)
         }
         wave(-3f, 2.2f, 0x8857C4E8.toInt(), 0x8857C4E8.toInt()); wave(2f, 0f, 0xFF3FB4DF.toInt(), 0xFF13739F.toInt())
-        for ((x, y, r) in listOf(Triple(.14f, .9f, 2.4f), Triple(.3f, .8f, 1.6f), Triple(.47f, .92f, 3f), Triple(.55f, .74f, 1.8f))) if (h * y > top + 8) { line(0x77FFFFFF, 1f); g.drawCircle(w * x, h * y, r, p) }
+        for ((x, y, r) in listOf(Triple(.14f, .9f, 2.4f), Triple(.3f, .95f, 1.6f), Triple(.47f, .91f, 3f), Triple(.6f, .95f, 1.8f))) if (h * y > top + 8) { line(0x77FFFFFF, 1f); g.drawCircle(w * x, h * y, r, p) }
         val big = min(h * .42f, w * .25f); val y = h * .5f + big * .16f
         text(d.cupsText, 16f, y, big, WHITE, bold = true); p.typeface = fat; p.textSize = big; val tw = p.measureText(d.cupsText)
         text("из ${d.need}", 16f + tw + 5f, y, big * .45f, WHITE); text(if (d.water >= d.waterGoal) "Норма есть!" else "бокалов воды", 16f, y + min(18f, h * .2f), min(13f, h * .14f), WHITE, fit = w * .54f - 16f)
