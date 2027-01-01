@@ -29,10 +29,14 @@ setInterval(async () => {
   const start = async () => {
     sh(`am start -W -n ${PKG}/.MainActivity`);
     // Сразу после открытия связь со страницей может оборваться. Подключаемся снова, только если приложение то же самое: падение сменило бы процесс.
-    const id = sh(`pidof ${PKG} || true`).trim(); let p;
+    let id = sh(`pidof ${PKG} || true`).trim(), p, again = 0;
     for (let n = 1; ; n++) {
       try { p = await (await dev.webView({ pkg: PKG })).page(); p.setDefaultTimeout(60000); await p.locator('#app > *').first().waitFor({ state: 'attached' }); await sleep(1500); await p.evaluate(() => document.title); break; }
-      catch (e) { const now = sh(`pidof ${PKG} || true`).trim(); assert(id && now === id, `приложение упало при запуске: ${id} → ${now || 'мёртво'}; ${e.message}`); if (n === 3) throw e; note(`${step}: связь оборвалась сразу после запуска, процесс ${id} жив, подключаюсь снова`, 'warning'); await sleep(2000); }
+      catch (e) { const now = sh(`pidof ${PKG} || true`).trim();
+        // WebView сам берёт шрифт у сервисов Google. Если они перезапустились в эту секунду, Android закрывает и нас. Это не наше падение: записываем и открываем снова, но только один раз и только по точной причине.
+        const gms = id && !now && adb('logcat', '-d', '-b', 'events').toString().split('\n').find((l) => l.includes(`am_kill`) && l.includes(`,${id},${PKG},`) && /FontsProvider in dying proc com\.google\.android\.gms/.test(l));
+        if (gms && !again++) { note(`${step}: сервисы Google перезапустились, Android закрыл приложение вместе с ними; открываю снова`, 'warning'); sh(`am start -W -n ${PKG}/.MainActivity`); id = sh(`pidof ${PKG} || true`).trim(); continue; }
+        assert(id && now === id, `приложение упало при запуске: ${id} → ${now || 'мёртво'}; ${e.message}`); if (n === 3) throw e; note(`${step}: связь оборвалась сразу после запуска, процесс ${id} жив, подключаюсь снова`, 'warning'); await sleep(2000); }
     }
     p.on('pageerror', (e) => errs.push(String(e))); page = p; return p;
   };
