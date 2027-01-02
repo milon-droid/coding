@@ -1,28 +1,35 @@
 {
- "code": 20,
- "version": "2.9",
- "text": "Еда на фото узнаётся точнее, надписи на упаковках читаются",
+ "code": 21,
+ "version": "3.0",
+ "text": "План еды на завтра, поиск без повторов, всё быстрее",
  "from": {
+  "ca3fd3645efd4d6400db3cae4ec48cfb6c16c1b769af6bb75da564d5990a4359": {
+   "file": "21-ca3fd3645efd.bin",
+   "size": 332406,
+   "sha": "291b697a935fe351cca78adfa18e483a2d54c5f93d508ff99998588ab935a2ad",
+   "apk": "7cf7c8accafc86e5aa12321cf22579d4be7a32b9ba69fbcf0bf419d43b5f1b9d",
+   "full": 128724398
+  },
   "93d9ada24352176486adc19bd52d7d55412ca121d59efb4a2fe19be994df016b": {
-   "file": "20-93d9ada24352.bin",
-   "size": 3399554,
-   "sha": "7899a891f67da6932e22e352a700c0589d7712bf4dfc9ee3f8d7d8d2cb20243b",
-   "apk": "ca3fd3645efd4d6400db3cae4ec48cfb6c16c1b769af6bb75da564d5990a4359",
-   "full": 128717922
+   "file": "21-93d9ada24352.bin",
+   "size": 3405976,
+   "sha": "62bf3fff057c56c02344199c082979eb7b1e4a8750b14f18c847c51a5d14f045",
+   "apk": "7cf7c8accafc86e5aa12321cf22579d4be7a32b9ba69fbcf0bf419d43b5f1b9d",
+   "full": 128724398
   },
   "d4c27bc8f08a6174bcbb6d12665984226aed5f613cfc5d343a789556f8d9935f": {
-   "file": "20-d4c27bc8f08a.bin",
-   "size": 3399534,
-   "sha": "9a04faf3dd50195877aade6df66155ffff4111c0a780d5eea5043b4044b0de0d",
-   "apk": "ca3fd3645efd4d6400db3cae4ec48cfb6c16c1b769af6bb75da564d5990a4359",
-   "full": 128717922
+   "file": "21-d4c27bc8f08a.bin",
+   "size": 3405956,
+   "sha": "add5358b0d3390083343ae7ae5c78414491381bfee31c82b9cd86db7abb5f70b",
+   "apk": "7cf7c8accafc86e5aa12321cf22579d4be7a32b9ba69fbcf0bf419d43b5f1b9d",
+   "full": 128724398
   },
   "e1b0eaf32d3269ccc9acb0bd951a89b5e5ec7bbeb13a58dfec44f0685d080abc": {
-   "file": "20-e1b0eaf32d32.bin",
-   "size": 3399551,
-   "sha": "cc1198a8dc70bad0d9bc5d8ecc8d32789d74de84b824a66757681d36596a3772",
-   "apk": "ca3fd3645efd4d6400db3cae4ec48cfb6c16c1b769af6bb75da564d5990a4359",
-   "full": 128717922
+   "file": "21-e1b0eaf32d32.bin",
+   "size": 3405975,
+   "sha": "c9bf77da524a3832f9303cb2f8cffe729390d6acd8bdc98b0c16a5e9041c9906",
+   "apk": "7cf7c8accafc86e5aa12321cf22579d4be7a32b9ba69fbcf0bf419d43b5f1b9d",
+   "full": 128724398
   }
  }
 }
