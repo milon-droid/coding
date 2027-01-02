@@ -5,10 +5,10 @@ import { setShared } from './shared';
 /** Новая версия: size — сколько докачать, ready — уже скачано. */
 export interface News { version: string; text: string; size: number; ready: boolean }
 let news: News | null = null, first = true;
-const ears = new Set<() => void>(), EVERY = 6 * 3600e3;
+const ears = new Set<() => void>(), EVERY = 30 * 60e3;
 const set = (x: News | null) => { news = x; ears.forEach((f) => f()); };
 
-/** Есть ли новая версия. Сам спрашивает не чаще раза в шесть часов и при неудаче молчит. */
+/** Есть ли новая версия. Спрашивает, когда открыли приложение, но не чаще раза в полчаса, при неудаче молчит. */
 export async function look(now = false) {
   // Если новая версия уже найдена раньше, после запуска спрашиваем сразу, чтобы строка не пропала.
   const wait = first && localStorage.getItem('fresh') ? 0 : EVERY; first = false;

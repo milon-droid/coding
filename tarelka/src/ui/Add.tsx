@@ -132,7 +132,9 @@ export function Add({ date, start, plan, onBack, onDraft, onDone, onDrinks }: { 
   if (view === 'search') return <FoodSearch title="Поиск еды" onBack={() => setView('menu')} onPick={(f) => (f.name === 'Вода' && !plan ? sip(date, settings.cup).then(onDone) : onDraft({ entry: newEntry(date, f.name, [foodItem(f)], 'Справочник') }))} />;
 
   // Избранное, затем недавнее без повторов.
-  const seen = new Set<string>(), fresh = (t: string) => { if (seen.has(t)) return false; seen.add(t); const k = `=${gist(t).join(' ')}`; return !seen.has(k) && !!seen.add(k); }, quick = entries.filter((e) => e.time > (settings.hidden[e.title] ?? 0)).sort((a, b) => Number(!!b.fav) - Number(!!a.fav) || b.time - a.time).filter((e) => fresh(e.title)).slice(0, start === 'again' ? 24 : 8);
+  const seen = new Set<string>(), fresh = (t: string) => { if (seen.has(t)) return false; seen.add(t); const k = `=${gist(t).join(' ')}`; return !seen.has(k) && !!seen.add(k); }, week = Date.now() - 7 * 864e5, past = entries.filter((e) => e.time > (settings.hidden[e.title] ?? 0)), late = past.filter((e) => e.fav || e.time > week),
+    // Список сам себя чистит: неделя и не больше шести, избранное остаётся.
+    quick = (late.length ? late : past).sort((a, b) => Number(!!b.fav) - Number(!!a.fav) || b.time - a.time).filter((e) => fresh(e.title)).filter((e, i, l) => e.fav || l.slice(0, i).filter((x) => !x.fav).length < 6);
   // Убранное вернётся, если съесть это снова.
   const hide = (title: string) => { const was = settings.hidden; saveSettings({ hidden: { ...was, [title]: Date.now() } }).then(() => toast('Убрано из списка', () => { saveSettings({ hidden: was }); })).catch((x) => toast(errText(x))); };
   const way = (i: string, l: string, on: () => void) => <button type="button" class="way" onClick={on}><Icon n={i} /><b>{l}</b></button>;
@@ -147,7 +149,7 @@ export function Add({ date, start, plan, onBack, onDraft, onDone, onDrinks }: { 
         {way('mic', 'Голос', () => setView('say'))}{way('cup', 'Напиток', onDrinks)}{llm ? way('label', 'Этикетка', () => lab.current!.click()) : way('plus', 'Свой продукт', () => setView('search'))}</>}
       </section>
       {plan && <section><h2>Быстрый выбор</h2><div class="often">{EASY[plan].map((n) => FOODS.find((f) => f.name === n) ?? DISHES.find((f) => f.name === n)).filter((f): f is Food => !!f).map((f) => <button type="button" key={f.name} onClick={() => onDraft({ entry: newEntry(date, f.name, [foodItem(f)], 'Справочник') })}><Pic name={f.name} /><span>{f.name}</span></button>)}</div></section>}
-      {quick.length > 0 && <section ref={recent}><h2>{plan ? 'Что вы едите чаще' : 'Ещё раз'}</h2><div class="list">{quick.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => again(e)}><Pic name={e.title} src={e.photo} /><span class="grow"><b>{e.title}</b>{e.fav && <small>Избранное</small>}</span><strong>{fmt(e.items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0))}</strong></button><IconBtn n="close" label={`Убрать из списка: ${e.title}`} onClick={() => hide(e.title)} /></div>)}</div></section>}
+      {quick.length > 0 && <section ref={recent}><h2>{plan ? 'Что вы ели' : 'Ещё раз'}<span>за неделю</span></h2><div class="list">{quick.map((e) => <div class="row-x" key={e.id}><button type="button" class="entry" onClick={() => again(e)}><Pic name={e.title} src={e.photo} /><span class="grow"><b>{e.title}</b>{e.fav && <small>Избранное</small>}</span><strong>{fmt(e.items.reduce((s, i) => s + (i.per100.kcal * i.grams) / 100, 0))}</strong></button><IconBtn n="close" label={`Убрать из списка: ${e.title}`} onClick={() => hide(e.title)} /></div>)}</div></section>}
       {input(cam, 'cam', 'meal', true)}{input(gal, 'gal', 'meal', false)}{input(lab, 'lab', 'label', true)}
     </main>
   );

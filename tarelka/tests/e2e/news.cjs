@@ -9,10 +9,10 @@ const { chromium } = require('playwright'), assert = require('assert'); const [u
     window.Capacitor = { PluginHeaders: [{ name: 'Tarelochnik', methods: Object.keys(api).map((name) => ({ name, rtype: 'promise' })) }], nativePromise: async (_p, m, o) => api[m]?.(o) ?? {} };
   });
   const go = async (mode) => { await p.evaluate((m) => localStorage.setItem('mode', m), mode); await p.reload(); await p.locator('#hello').waitFor({ state: 'detached' }); await p.waitForTimeout(500); };
-  await p.goto(url); await p.locator('#hello').waitFor({ state: 'detached' }); await p.getByText('Обновление 2.9').waitFor(); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/news-day.png` });
+  await p.goto(url); await p.locator('#hello').waitFor({ state: 'detached' }); await p.getByRole('dialog', { name: 'Вышло обновление' }).waitFor(); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/news-pop.png` }); await B('Позже').click(); await p.getByText('Обновление 2.9', { exact: true }).waitFor(); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/news-day.png` });
   await B('Обновить', { exact: true }).click(); await p.getByText('Разрешите установку и нажмите ещё раз').waitFor(); assert.equal(await p.evaluate(() => window.T.go), 1);
   await p.evaluate(() => { for (let i = 0; i < 5; i++) document.dispatchEvent(new Event('visibilitychange')); }); assert.equal(await p.evaluate(() => window.T.asks), 1, 'спрашивает слишком часто');
-  await go('big'); await B('3,4 МБ', { exact: true }).waitFor();
+  await go('big'); assert.equal(await p.getByRole('dialog').count(), 0, 'окно второй раз'); await B('3,4 МБ', { exact: true }).waitFor();
   await go('none'); assert.equal(await p.getByText(/Обновление 2/).count(), 0); await B('Настройки').first().click(); await B('Проверить обновление').click(); await p.getByText('У вас последняя версия').waitFor(); await B('Проверить обновление').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/news-set.png` });
   await go('bad'); assert.equal(await p.getByText(/Не получилось/).count(), 0, 'сам жалуется'); await B('Настройки').first().click(); await B('Проверить обновление').click(); await p.getByText(/Не получилось проверить/).waitFor();
   console.log('OK news'); await b.close();

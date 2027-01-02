@@ -169,3 +169,4 @@ button{touch-action:manipulation}.line:active,.card.line:active,.entry:active,.w
 @media(prefers-reduced-motion:reduce){.pop,.pop>div,.own .inside{animation:none}}
 .bar .btn+.btn{margin-top:10px}.list+.btn.wide,.list+.sub+.btn.wide{margin-top:16px}.btn.wide+.btn.wide{margin-top:10px}.own h3{display:flex;justify-content:space-between;align-items:baseline}.own h3 span{font-weight:400;font-size:14px;color:var(--mut)}.own .inside>h3:first-child{margin-top:0}.sport .seg:not(.pace){margin-top:20px}
 .fold>.line{padding:11px 0}[data-fest] .fold>.line{padding-top:14px}
+.addplan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.wants h2+.addplan{margin-top:0}.addplan .more{min-height:50px}.today>.news{margin:16px 0 0;background:var(--acc);color:var(--on)}.today>.news .ic{color:inherit;flex:none}.today>.news small{color:inherit;opacity:.85}.today>.news .btn{background:var(--on);color:var(--acc)}.pop p{margin:0 0 8px;line-height:1.4}

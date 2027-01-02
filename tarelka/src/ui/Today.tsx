@@ -71,6 +71,7 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
           <span key={k}><small>{l}</small><b class={k !== 'p' && seen[k] > goal[k] * 1.05 ? 'hot' : ''}>{fmt(seen[k])}<small>/{fmt(goal[k])}</small></b><i>{fore.sum[k] > seen[k] && <u class="soon" style={{ width: `${Math.min(100, (fore.sum[k] / Math.max(1, goal[k])) * 100)}%` }} />}<u style={{ width: `${Math.min(100, (seen[k] / Math.max(1, goal[k])) * 100)}%` }} /></i></span>))}
           <span class="vit"><Icon n="leaf" /><small>Витамины</small></span></button>
       </section>
+      {today && <Update ask />}
 
       {ahead ? <>
         {wants.length > 0 && <p class={fore.over ? 'verdict much' : 'verdict'} role="status"><Icon n={fore.over ? 'info' : 'check'} /><span>{fore.over ? fore.over.text : `Укладываетесь в норму, свободно ещё ${fmt(goal.kcal - fore.sum.kcal)} ккал.`}</span></p>}
@@ -78,11 +79,11 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
         {MEAL_KEYS.filter((m) => slots(false, 0).includes(m) || wants.some((e) => e.meal === m)).map((m) => { const es = wants.filter((e) => e.meal === m); return <section key={m} class="meal slot"><h2><i style={{ background: MEAL_COLOR[m] }} />{MEALS[m]}{es.length > 0 && <span>{fmt(sumOf(es).kcal)}</span>}</h2>{es.map((e) => want(e))}
           <button type="button" class="more" aria-label={`Запланировать: ${MEALS[m].toLowerCase()}`} onClick={() => onAdd(undefined, m)}><Icon n="plus" />{es.length ? 'Ещё' : 'Запланировать'}</button></section>; })}
       </> : <>
-      <div class="quick">{([['camera', 'Фото', () => onAdd('cam')], ['mic', 'Голос', () => onAdd('say')], ['cup', 'Напиток', () => open('drinks')], ['again', 'Ещё раз', () => onAdd('again')]] as const).map(([i, l, on]) => <button type="button" key={l} onClick={on}><i><Icon n={i} /></i>{l}</button>)}</div>
+      <div class="quick">{([['camera', 'Фото', () => onAdd('cam')], ['mic', 'Голос', () => onAdd('say')], ['search', 'Найти', () => onAdd('find')], ['again', 'Ещё раз', () => onAdd('again')]] as const).map(([i, l, on]) => <button type="button" key={l} onClick={on}><i><Icon n={i} /></i>{l}</button>)}</div>
 
-      {today && <Update />}
-      {wants.length > 0 && <section class="meal wants"><h2>{today ? 'По плану' : 'Было в плане'}<span>{fmt(sumOf(wants).kcal)}</span></h2>{wants.map((e) => want(e, true))}
-        {today && <p class={fore.over ? 'verdict much' : 'verdict'}><Icon n={fore.over ? 'info' : 'check'} /><span>{fore.over ? fore.over.text : `Вместе с планом выйдет ${fmt(fore.sum.kcal)} из ${fmt(goal.kcal + plus)} ккал.`}</span></p>}</section>}
+      {(today || wants.length > 0) && <section class="meal wants"><h2>{today ? 'План на сегодня' : 'Было в плане'}{wants.length > 0 && <span>{fmt(sumOf(wants).kcal)}</span>}</h2>{wants.map((e) => want(e, true))}
+        {today && wants.length > 0 && <p class={fore.over ? 'verdict much' : 'verdict'}><Icon n={fore.over ? 'info' : 'check'} /><span>{fore.over ? fore.over.text : `Вместе с планом выйдет ${fmt(fore.sum.kcal)} из ${fmt(goal.kcal + plus)} ккал.`}</span></p>}
+        {today && <div class="addplan">{slots(false, 0).map((m) => <button type="button" class="more" key={m} aria-label={`Запланировать: ${MEALS[m].toLowerCase()}`} onClick={() => onAdd(undefined, m)}><Icon n="plus" />{MEALS[m]}</button>)}</div>}</section>}
       <section class="pair">
         <div class="card water" style={{ '--fill': `${Math.min(100, (water / settings.water) * 100)}%` }}><i class="wave" />
           <b>{cups.toLocaleString('ru-RU')}<small> из {need}</small></b><span>{plural(need, 'бокал', 'бокала', 'бокалов')} воды</span>
@@ -93,7 +94,6 @@ export function Today({ date, setDate, onEdit, onDraft, onAdd, open }: { date: s
 
       {!list.length && !wants.length && <section class="empty"><h2>Тарелка пустая</h2>
         {!yesterday.length && <p class="sub">Добавьте первую еду, и на ней появится цвет.</p>}
-        {today && <button type="button" class="btn" onClick={() => onAdd(undefined, hole)}><Icon n="plan" />Запланировать {MEALS[hole].toLowerCase()}</button>}
         {yesterday.length > 0 && <button type="button" class="btn ghost" onClick={repeat}><Icon n="again" />Повторить вчера</button>}</section>}
       <div ref={rows}>{MEAL_KEYS.map((m) => { const es = list.filter((e) => e.meal === m); return es.length > 0 && (
         <section key={m} class="meal"><h2><i style={{ background: MEAL_COLOR[m] }} />{MEALS[m]}<span>{fmt(es.reduce((s, e) => s + entryMacro(e).kcal, 0))}</span></h2>
